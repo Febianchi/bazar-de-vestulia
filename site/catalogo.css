@@ -97,34 +97,34 @@ button { cursor: pointer; }
 .panel { min-height: 6rem; }
 .sec { padding-top: clamp(18px, 3vw, 34px); }
 .section-rule {
+  --ornament: light-dark(#8e7543, #c7ad74);
+  --rule-height: clamp(47px, 5.2vw, 62px);
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
   align-items: center;
-  gap: 12px;
+  max-width: 690px;
+  margin-inline: auto;
   margin-bottom: clamp(10px, 1.4vw, 17px);
-  color: var(--moss);
+  color: var(--ornament);
 }
 .section-rule::before, .section-rule::after {
   content: "";
-  height: 4px;
-  border-block: 1px solid transparent;
-  border-image: linear-gradient(90deg, transparent, var(--line) 20%, var(--brass)) 1;
+  height: var(--rule-height);
+  background-color: currentColor;
+  mask: url("assets/entrelaco.svg") center / 100% 100% no-repeat;
 }
 .section-rule::after { transform: scaleX(-1); }
 .section-rule svg {
   display: block;
-  width: clamp(45px, 5vw, 56px);
-  aspect-ratio: 1;
-  padding: 6px;
-  border: 1px solid var(--line);
-  border-radius: 50%;
-  background: var(--box);
+  height: var(--rule-height);
+  width: auto;
   fill: none;
   stroke: currentColor;
-  stroke-width: 1.65;
+  stroke-width: 1.35;
   stroke-linecap: round;
   stroke-linejoin: round;
 }
+.section-rule .section-symbol { color: var(--moss); stroke-width: 1.9; }
 .sec > h2 { margin: 0 0 2px; color: var(--moss); font: 700 clamp(36px, 4.6vw, 59px)/.98 var(--display); letter-spacing: -.025em; }
 .lede { max-width: 70ch; margin: 7px 0 19px; color: var(--mut); font-size: 17px; }
 .cols { display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; }
@@ -223,5 +223,6 @@ button { cursor: pointer; }
   .wordmark { filter: brightness(.25) grayscale(1); }
   .sub { color: var(--ink); text-shadow: none; }
   .hin { min-height: 0; padding-block: 10px; }
+  .section-rule { print-color-adjust: exact; }
   .tb th { print-color-adjust: exact; }
 }
