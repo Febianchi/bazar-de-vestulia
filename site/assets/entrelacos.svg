@@ -1,0 +1,112 @@
+<svg xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <path id="fios" d="M210 23c31 17 44 17 62 7 10-6 19-8 28-7m-90 18c31-17 44-17 62-7 10 6 19 8 28 7"/>
+  </defs>
+
+  <!-- Cada desenho mede 300 por 64 e termina nos dois fios da peça central. -->
+  <symbol id="armas" viewBox="0 0 300 64">
+    <g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M5 21 45 8l-7 13 7 13L5 21h59m-17-4h17v8H47m17-4c30 0 43-11 63-8 26 3 45 27 63 27 8 0 14 0 20 1"/>
+      <path d="M15 44c8-3 15-3 23 0m-7-5-3 5 3 5m7-5h37m-29-3 5 6m5-6 5 6m5-6 5 6m4-13c-4 3-4 6 0 10-4 4-4 7 0 10m1-17h64l35 7-35 7H76m15-7h84c17 0 22-15 35-21"/>
+      <use href="#fios"/>
+    </g>
+  </symbol>
+
+  <symbol id="armaduras" viewBox="0 0 300 64">
+    <g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M4 32h10m21-9h19m-19 18h19m29-18h25m-25 18h25m29-18h26m-26 18h26m29-18h18m-18 18h18"/>
+      <path d="M35 23H22a9 9 0 0 0 0 18h13a9 9 0 0 0 0-18Zm48 0H70a9 9 0 0 0 0 18h13a9 9 0 0 0 0-18Zm54 0h-13a9 9 0 0 0 0 18h13a9 9 0 0 0 0-18Zm55 0h-13a9 9 0 0 0 0 18h13a9 9 0 0 0 0-18Z"/>
+      <path d="M50 31c6-9 13-9 19-3m0 8c-6 6-13 6-19-3m52-2c6-9 13-9 19-3m0 8c-6 6-13 6-19-3m54-2c6-9 13-9 19-3m0 8c-6 6-13 6-19-3"/>
+      <use href="#fios"/>
+    </g>
+  </symbol>
+
+  <symbol id="itens-gerais" viewBox="0 0 300 64">
+    <g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M6 32l20-10h71m-91 10 20 10h71m41-20h33c20 0 25 2 39 1m-72 19h33c20 0 25-2 39-1"/>
+      <path d="M97 21q0-4 5-4h31q5 0 5 4v22q0 4-5 4h-31q-5 0-5-4Zm4 4h32v14h-32m-6-7h22m54-10c-8 10-8 10 0 20m7-18c-7 8-7 8 0 16"/>
+      <path d="M33 26h58m-58 12h58m52-12h20m-20 12h20" stroke-dasharray="3 5"/>
+      <circle cx="48" cy="32" r="1.5"/>
+      <circle cx="65" cy="32" r="1.5"/>
+      <circle cx="82" cy="32" r="1.5"/>
+      <use href="#fios"/>
+    </g>
+  </symbol>
+
+  <symbol id="alquimia" viewBox="0 0 300 64">
+    <g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M5 32h21c17 0 18-20 46-20 23 0 29 16 43 16h30c19 0 23-9 41-9 10 0 17 2 24 4M5 38h21c17 0 18 15 46 15 23 0 29-17 43-17h30c19 0 23 9 41 9 10 0 17-2 24-4"/>
+      <path d="M43 30c11-8 21 12 35 4s15-8 24-4m17-2v8m10-8v8m42-6c10-4 19 8 31 3"/>
+      <circle cx="68" cy="24" r="2.5"/>
+      <circle cx="76" cy="42" r="2"/>
+      <circle cx="84" cy="22" r="1.5"/>
+      <circle cx="185" cy="26" r="2"/>
+      <use href="#fios"/>
+    </g>
+  </symbol>
+
+  <symbol id="vestuario" viewBox="0 0 300 64">
+    <g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M6 36c30-1 61-6 90-10l29-1-28 9C68 36 37 44 6 36Zm9 1c10-3 20-5 29-6m-26 7c-18 11 15 20 42 10s30-27 60-27 34 21 66 21h24"/>
+      <path d="M69 43c18-13 25-25 51-25 33 0 35 26 62 12 10-6 19-7 28-7m-75 3c-14 12-10 23 12 22 13 0 13-8 6-9"/>
+      <path d="M77 48c17-8 26-10 40-10m64-12c9-5 16-7 23-7" stroke-dasharray="2 5"/>
+      <use href="#fios"/>
+    </g>
+  </symbol>
+
+  <symbol id="alimentacao" viewBox="0 0 300 64">
+    <g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M5 32c43 0 73-20 113-14 36 5 62 27 92 23M5 32c43 0 73 20 113 14 36-5 62-27 92-23"/>
+      <path d="M28 30c8-7 13-17 27-18-4 7-10 14-18 16m15-4C62 16 63 7 79 7c-4 8-10 14-18 15m16-3C87 12 91 7 105 8c-5 7-12 10-20 10m29 0c9-9 20-9 32-7-7 6-15 8-24 8"/>
+      <path d="M34 35c7 8 12 15 26 15-4-7-10-13-19-14m18 5c7 8 13 16 28 15-4-7-10-12-20-13m24 4c8 9 18 10 30 7-6-5-13-7-22-7m32-4c11 7 20 6 30 3-7-4-14-5-22-5"/>
+      <use href="#fios"/>
+    </g>
+  </symbol>
+
+  <symbol id="animais-veiculos" viewBox="0 0 300 64">
+    <g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M4 20c26-5 43 23 69 23 18 0 22-5 34-5m-103 6c26 5 43-23 69-23 18 0 22 5 34 5m41 0c21 0 36-11 62-3m-62 15c21 0 36 11 62 3"/>
+      <circle cx="127" cy="32" r="21"/>
+      <circle cx="127" cy="32" r="17"/>
+      <circle cx="127" cy="32" r="3"/>
+      <path d="M127 15v14m0 6v14m-17-17h14m6 0h14m-29-12 10 10m4 4 10 10m0-24-10 10m-4 4-10 10m-77-15 6 6m2-11 6 11m2-11 6 6"/>
+      <use href="#fios"/>
+    </g>
+  </symbol>
+
+  <symbol id="servicos" viewBox="0 0 300 64">
+    <g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M4 41h24V25l16-15 18 15v16h16V27l17-13 17 13v14h98M23 27l21-20 23 20m6 1 22-17 22 17m-75 0v-4h4v4m-6 13v-8h8v8m44 0V30h6v11"/>
+      <path d="M112 27c12 0 16-10 29-10h24c20 0 27 9 45 6m-69-6v9m17-9v9"/>
+      <path d="M136 26h27l4 5-4 5h-27l-4-5Zm7 5h13m22 10c-9 0-13 5-13 9s5 6 10 4"/>
+      <use href="#fios"/>
+    </g>
+  </symbol>
+
+  <symbol id="itens-superiores" viewBox="0 0 300 64">
+    <g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M5 23h25l6-6h22v13H36l-6-7m28-3h44c13 0 21 3 30 3m-74 4h39c11 0 22-4 35-4 30 0 51-11 78 0"/>
+      <path d="M5 43h24l12-9h59c-6 7-15 10-26 10v7h8v5H46v-5h9v-7c-8 0-12-5-17-7m62-3c24 0 29 13 52 13 21 0 37-9 58-6"/>
+      <path d="m113 9 2 5m9-8-2 6m13 0-6 3m-20 26 7 4m-10 3 3 5"/>
+      <use href="#fios"/>
+    </g>
+  </symbol>
+
+  <symbol id="itens-magicos" viewBox="0 0 300 64">
+    <g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M4 32h24l21-15h29l17 15 25-21h31l23 21c12-1 21-11 36-9M4 32h24l21 15h29l17-15 25 21h31l23-21c12 1 21 11 36 9"/>
+      <path d="M28 32h146M49 17l5 15-5 15m29-30-8 15 8 15m42-36 8 21-8 21m31-42-13 21 13 21m-39-45v8m-4-4h8m51 31v8m-4-4h8"/>
+      <use href="#fios"/>
+    </g>
+  </symbol>
+
+  <symbol id="esotericos" viewBox="0 0 300 64">
+    <g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M4 32h17l32-13 28 17 26-5m44 0 27-15 32 7m-59 8 27 16 32-6"/>
+      <ellipse cx="129" cy="31" rx="22" ry="18"/>
+      <ellipse cx="129" cy="31" rx="29" ry="8" transform="rotate(-22 129 31)"/>
+      <path d="m129 21 3 7 7 3-7 3-3 7-3-7-7-3 7-3Zm-76-7 2 5-2 5-2-5Zm28 18 2 4-2 4-2-4Zm97-21 2 5-2 5-2-5Zm0 31 2 5-2 5-2-5Z"/>
+      <use href="#fios"/>
+    </g>
+  </symbol>
+</svg>
