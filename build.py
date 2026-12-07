@@ -12,10 +12,10 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE / "dados"))
-from data2 import T  # noqa: E402  (data2 importa e estende data1.T)
+from data3 import T  # noqa: E402  (data3 importa e estende data2.T, que estende data1.T)
 
 SITE = HERE / "site"
-WIDTH = {"A": 10, "M": 6, "R": 7, "G": 5, "E": 6, "P": 4}
+WIDTH = {"A": 10, "M": 6, "R": 7, "G": 5, "E": 6, "P": 4, "N": 4, "S": 8}
 BOOKS = {"LB", "HA", "DA", "AM"}
 
 
@@ -53,9 +53,10 @@ for tkey, kind, sort, groups in T:
             for c in cols:
                 if not c:
                     problems.append(f"{n}: coluna vazia")
-            price = cols[0]
-            if price != "—" and not re.fullmatch(r"T\$ [\d.]+(,\d+)?( por km)?", price):
-                problems.append(f"{n}: preço estranho {price!r}")
+            if kind != "N":  # em "N" (melhorias), a 1ª coluna é o efeito, não um preço
+                price = cols[0]
+                if price != "—" and not re.fullmatch(r"[+]?T\$ [\d.]+(,\d+)?( por km)?", price):
+                    problems.append(f"{n}: preço estranho {price!r}")
             rec = {"t": tkey, "g": gname, "n": n, "s": parse_src(src), "c": cols, "d": desc}
             if x:
                 rec["x"] = x

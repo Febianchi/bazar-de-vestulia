@@ -9,6 +9,7 @@ Deuses de Arton e Ameaças de Arton — numa página só, no visual dos livros. 
 ```
 dados/data1.py   armas, munições, armaduras e escudos, itens gerais
 dados/data2.py   alquimia, esotéricos, vestuário, alimentação, animais e veículos, serviços
+dados/data3.py   itens superiores: melhorias e materiais especiais
 build.py         gera site/itens.json a partir dos dados e confere erros
 site/index.html  a página (visual, busca, filtros e pop-ups)
 site/itens.json  gerado pelo build.py — não edite à mão
@@ -24,12 +25,12 @@ Os itens moram em `dados/`. Cada linha é uma tupla. Um exemplo de arma:
 - **Fonte:** `LB` Livro Básico, `HA` Heróis de Arton, `DA` Deuses de Arton, `AM` Ameaças de Arton,
   seguido da página impressa (`LB147`). Item em dois livros: `LB163+HA243`.
 - **Nome com `~`:** o texto depois do `~` aparece pequeno ao lado do nome (`"Abraço da noite~Tenebra"`).
-- **Formato de cada tabela:** está explicado no topo de `data1.py` e `data2.py`.
+- **Formato de cada tabela:** está explicado no topo de `data1.py`, `data2.py` e `data3.py`.
 - A ordem alfabética é feita automaticamente.
 
 ## Adicionando ou corrigindo itens
 
-1. Edite `dados/data1.py` ou `dados/data2.py`.
+1. Edite `dados/data1.py`, `dados/data2.py` ou `dados/data3.py`.
 2. Rode `python3 build.py` — ele regenera `site/itens.json` e aponta erros (campo faltando,
    preço em formato estranho, item repetido, grupo que não existe na página).
 3. Para ver a página: `cd site && python3 -m http.server` e abra http://localhost:8000.

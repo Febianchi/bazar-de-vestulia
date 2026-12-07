@@ -127,6 +127,7 @@ button,input{font:inherit}
       <a href="#alimentacao">Alimentação <i></i></a>
       <a href="#animais-veiculos">Animais <i></i></a>
       <a href="#servicos">Serviços <i></i></a>
+      <a href="#itens-superiores">Itens Superiores <i></i></a>
     </nav>
   </div>
 </div>
@@ -382,6 +383,36 @@ button,input{font:inherit}
       </aside>
     </div>
   </section>
+
+  <section class="sec" id="itens-superiores">
+    <h2>Itens Superiores</h2>
+    <p class="lede">Melhorias (uma a quatro por item) e os materiais especiais que podem banhá-los ou constituí-los. O preço e a CD de fabricação sobem pelo número de melhorias do item, não por qual melhoria é — veja a tabela ao lado.</p>
+    <div class="cols">
+      <div class="frame">
+        <div class="scroll"><table class="tb" data-t="melhorias" data-g="Armas|Armaduras e Escudos|Esotéricos|Ferramentas e Vestuário|Armaduras, Escudos, Ferramentas e Vestuários|Material Especial|Qualquer Categoria" data-e="1" data-c="Melhorias">
+          <thead><tr><th>Melhoria</th><th>Efeito</th><th class="src">Fonte</th></tr></thead>
+          <tbody><tr><td class="ld" colspan="3">Carregando…</td></tr></tbody></table></div>
+        <div class="scroll"><table class="tb" data-t="materiais" data-c="Materiais Especiais">
+          <thead><tr><th>Material</th><th>Arma</th><th><span class="lg">Armadura Leve</span><span class="sm">Arm. Leve</span></th><th><span class="lg">Armadura Pesada</span><span class="sm">Arm. Pesada</span></th><th>Escudo</th><th><span class="lg">Esotérico</span><span class="sm">Esot.</span></th><th class="src">Fonte</th></tr></thead>
+          <tbody><tr><td class="ld" colspan="7">Carregando…</td></tr></tbody></table></div>
+        <p class="note">Preço dos materiais: acréscimo sobre o preço do item base, por tipo de item. “—”: material raro demais para ter preço de venda — só se obtém abatendo a criatura de origem.</p>
+      </div>
+      <aside class="side">
+        <div class="q">
+          <h3>Preço por número de melhorias</h3>
+          <p>Cada item superior tem de uma a quatro melhorias; o preço e a CD de fabricação sobem com a quantidade, não com quais melhorias são escolhidas.</p>
+          <dl>
+            <dt>1 melhoria</dt><dd>+T$ 300, CD +5</dd>
+            <dt>2 melhorias</dt><dd>+T$ 3.000, CD +10</dd>
+            <dt>3 melhorias</dt><dd>+T$ 9.000, CD +15</dd>
+            <dt>4 melhorias</dt><dd>+T$ 18.000, CD +20</dd>
+          </dl>
+          <h3>Material Especial</h3>
+          <p>É uma melhoria como qualquer outra (entra na contagem acima), mas tem também um preço adicional próprio, por material e por tipo de item — veja a tabela de Materiais Especiais.</p>
+        </div>
+      </aside>
+    </div>
+  </section>
 </main>
 
 <style>
@@ -401,7 +432,7 @@ button,input{font:inherit}
 <footer class="foot">
   <div class="wrap">
     <dl class="srcs">
-      <div><dt><span class="b LB">Básico</span></dt><dd>Tormenta20, Livro Básico — Capítulo 3: Equipamento, p. 140–163</dd></div>
+      <div><dt><span class="b LB">Básico</span></dt><dd>Tormenta20, Livro Básico — Capítulo 3: Equipamento, p. 140–167</dd></div>
       <div><dt><span class="b HA">Heróis</span></dt><dd>Heróis de Arton — Capítulo 3: Arsenal dos Heróis, p. 216–243</dd></div>
       <div><dt><span class="b DA">Deuses</span></dt><dd>Deuses de Arton — Capítulo 1: Equipamentos Religiosos, p. 48–54</dd></div>
       <div><dt><span class="b AM">Ameaças</span></dt><dd>Ameaças de Arton — itens, p. 392–403</dd></div>
@@ -484,7 +515,8 @@ function show(el){
   const r=R[el.dataset.i];if(!r)return;
   const k=(r.k||[]).map(t=>TAG[t]||t),chips=[r.x,...k].filter(Boolean);
   tip.style.setProperty("--c",`var(--${r.s[0][0]})`);
-  tip.innerHTML=`<div class="tn">${esc(r.n)}</div><div class="tm">${r.s.map(([b,p])=>`${esc(BK[b][1])}, p. ${p}`).join("<br>")}<br>${esc(r.cat||"")}</div>${chips.length?`<div class="tk">${chips.map(t=>`<span>${esc(t)}</span>`).join("")}</div>`:""}<p>${esc(r.d)}</p>`;
+  const paras=r.d.split("\n\n").map(p=>`<p>${esc(p)}</p>`).join("");
+  tip.innerHTML=`<div class="tn">${esc(r.n)}</div><div class="tm">${r.s.map(([b,p])=>`${esc(BK[b][1])}, p. ${p}`).join("<br>")}<br>${esc(r.cat||"")}</div>${chips.length?`<div class="tk">${chips.map(t=>`<span>${esc(t)}</span>`).join("")}</div>`:""}${paras}`;
   tip.hidden=false;cur=el;place();
 }
 function hide(){tip.hidden=true;cur=null}
