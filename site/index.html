@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Empório de Arton</title>
+<title>Bazar de Vestúlia</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Crimson+Pro:ital,wght@0,400;0,600;1,400&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
@@ -43,7 +43,7 @@ button,input{font:inherit}
 </style>
 <header class="hero">
   <div class="wrap hin">
-    <h1>Empório de Arton</h1>
+    <h1>Bazar de Vestúlia</h1>
     <p class="sub">Todos os itens compráveis do Livro Básico, de Heróis de Arton, Deuses de Arton e Ameaças de Arton numa lista só. Passe o mouse sobre o nome de um item (ou toque nele) para ler o que ele faz.</p>
     <ul class="facts">
       <li><b>Moedas</b>T$ 1 = 10 TC; 1 TO = T$ 10</li>
@@ -422,7 +422,7 @@ const norm=s=>String(s).normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase();
 const tip=$("#tip"),q=$("#q"),qd=$("#qd"),cnt=$("#cnt"),none=$("#none"),tables=$$("table[data-t]"),secs=$$("main .sec"),books=new Set(Object.keys(BK));
 let R=[],cur=null,lastPT="mouse",timer=0;
 
-try{const s=JSON.parse(localStorage.getItem("emporio-arton")||"null");if(s&&Array.isArray(s.b)){books.clear();s.b.forEach(b=>{if(BK[b])books.add(b)});qd.checked=s.d!==false}}catch(e){}
+try{const s=JSON.parse(localStorage.getItem("bazar-vestulia")||"null");if(s&&Array.isArray(s.b)){books.clear();s.b.forEach(b=>{if(BK[b])books.add(b)});qd.checked=s.d!==false}}catch(e){}
 
 const abbr=v=>v.replace(/corte/gi,"C").replace(/impacto/gi,"I").replace(/perfuração/gi,"P");
 const badges=s=>s.map(([b,p])=>`<span class="b ${b}" title="${esc(BK[b][1])}, p. ${p}"><span class="bl">${BK[b][0]}</span><span class="bs">${b}</span> ${p}</span>`).join("");
@@ -477,7 +477,7 @@ function apply(){
   cnt.textContent=shown===R.length?`${R.length} itens`:`${shown} de ${R.length} itens`;
   none.hidden=shown>0;
   if(cur&&cur.closest("[hidden]"))hide();
-  try{localStorage.setItem("emporio-arton",JSON.stringify({b:[...books],d:qd.checked}))}catch(e){}
+  try{localStorage.setItem("bazar-vestulia",JSON.stringify({b:[...books],d:qd.checked}))}catch(e){}
 }
 
 function show(el){
