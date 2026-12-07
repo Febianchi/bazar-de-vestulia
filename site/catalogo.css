@@ -159,9 +159,9 @@ body:has(#mapa:not([hidden])) .sub { max-width: 70ch; font-size: 16px; text-wrap
 }
 .map-label svg { flex: 0 0 auto; width: 22px; height: 22px; stroke: #d8bd82; stroke-width: 2; fill: none; }
 /* A área de cada link segue o viewBox do seu contorno, nas coordenadas da ilustração. */
-.map-bazar { --map-x: 0; --map-y: 225; --map-width: 716; --map-height: 610; --label-x: 44%; --label-y: 59%; }
-.map-cidade { --map-x: 450; --map-y: 8; --map-width: 806; --map-height: 440; --label-x: 49%; --label-y: 66%; }
-.map-emporio { --map-x: 914; --map-y: 120; --map-width: 672; --map-height: 645; --label-x: 50%; --label-y: 78%; }
+.map-bazar { --map-x: 55; --map-y: 238; --map-width: 736; --map-height: 492; --label-x: 43%; --label-y: 65%; }
+.map-cidade { --map-x: 532; --map-y: 35; --map-width: 534; --map-height: 394; --label-x: 51%; --label-y: 78%; }
+.map-emporio { --map-x: 744; --map-y: 270; --map-width: 770; --map-height: 454; --label-x: 64%; --label-y: 63%; }
 .map-district:focus-visible { outline: none; }
 .map-district:is(:hover, :focus-visible) { z-index: 1; }
 .map-district:is(:hover, :focus-visible) .map-relief {
