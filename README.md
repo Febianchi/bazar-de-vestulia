@@ -1,4 +1,4 @@
-# Bazar de Vestúlia
+# Bazar de Vestulia
 
 Compêndio de todos os itens compráveis de **Tormenta20** — Livro Básico, Heróis de Arton,
 Deuses de Arton e Ameaças de Arton — numa página só, no visual dos livros. Passe o mouse
