@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg">
+  <symbol id="armas" viewBox="0 0 48 48">
+    <path d="m17 28 20-20 4-1-1 4-20 20m-5-5 7 7m-4-3-6 6m-2-2 4 4m17-11L11 7l-4-1 1 4 20 20m-3 2 7-7m-4 5 6 6m-2 2 4-4"/>
+  </symbol>
+  <symbol id="armaduras" viewBox="0 0 48 48">
+    <path d="M24 6c5 4 11 5 16 5v13c0 8-6 14-16 18C14 38 8 32 8 24V11c5 0 11-1 16-5Z"/>
+    <path d="M24 11c3 2 7 3 11 4v9c0 6-4 10-11 14-7-4-11-8-11-14v-9c4-1 8-2 11-4Zm0 5v16m-6-10h12"/>
+  </symbol>
+  <symbol id="itens-gerais" viewBox="0 0 48 48">
+    <rect x="11" y="13" width="26" height="28" rx="5"/>
+    <path d="M20 13V9a4 4 0 0 1 8 0v4m-17 5 5 5h16l5-5m-20 7v4h4v-6m6 0v6h4v-4m-13 8h12m-19 3H7v-9h4m26 9h4v-9h-4"/>
+  </symbol>
+  <symbol id="alquimia" viewBox="0 0 48 48">
+    <path d="M19 7h10m-8 0v11L10 35a4 4 0 0 0 3 6h22a4 4 0 0 0 3-6L27 18V7M15 28c5-4 12 4 18 0"/>
+    <circle cx="21" cy="34" r="1.75"/>
+    <circle cx="31" cy="35" r="1.25"/>
+    <circle cx="35" cy="13" r="2"/>
+  </symbol>
+  <symbol id="vestuario" viewBox="0 0 48 48">
+    <path d="M18 10c1 3 3 5 6 5s5-2 6-5l9 7-4 7-4-3 3 19c-7-2-13-2-20 0l3-19-4 3-4-7 9-7Z"/>
+    <path d="M20 17c0 8-2 16-2 21m10-21c0 8 2 16 2 21m-6-20v19"/>
+  </symbol>
+  <symbol id="alimentacao" viewBox="0 0 48 48">
+    <path d="M7 26h34c-1 8-7 13-17 13S8 34 7 26Zm11 13v3h12v-3m-6-17v-9m0 4c-5 0-8-3-8-7 5 0 8 3 8 7Zm0 0c5 0 8-3 8-7-5 0-8 3-8 7Zm0-4c-3-3-3-6 0-9 3 3 3 6 0 9Z"/>
+  </symbol>
+  <symbol id="animais-veiculos" viewBox="0 0 48 48">
+    <path d="M15 10c-3 3-5 8-5 13a14 14 0 0 0 28 0c0-5-2-10-5-13l-5 4c3 3 4 6 4 9a8 8 0 0 1-16 0c0-3 1-6 4-9l-5-4Z"/>
+    <path d="M13.5 22h.1m1 5h.1m3.5 5h.1m5.5 2h.1m5.5-2h.1m3.5-5h.1m1-5h.1"/>
+  </symbol>
+  <symbol id="servicos" viewBox="0 0 48 48">
+    <path d="M7 22 24 8l17 14m-30-3v21h26V19m-22-3V8h5v4m1 28V28h6v12m-12-16h4m10 0h4M7 40h34"/>
+    <circle cx="24" cy="19" r="2.5"/>
+  </symbol>
+  <symbol id="itens-superiores" viewBox="0 0 48 48">
+    <path d="M7 28h34c-3 4-7 6-13 6v5h5v3H15v-3h5v-5c-6 0-10-2-13-6Z"/>
+    <path d="m14 13 5-5 7 7-5 5-7-7Zm10 5 7 7m4-12 5-4m-6 10 6-1m-10-7 2-5"/>
+  </symbol>
+  <symbol id="itens-magicos" viewBox="0 0 48 48">
+    <path d="M24 12 36 24 24 41 12 24l12-12Zm-12 12h24m-12-12-4 12 4 17 4-17-4-12Zm13-7v8m-4-4h8M10 9v8m-4-4h8m27 15v8m-4-4h8"/>
+  </symbol>
+  <symbol id="esotericos" viewBox="0 0 48 48">
+    <circle cx="24" cy="20" r="13"/>
+    <path d="M16 33h16m-13 0v3l-4 4h18l-4-4v-3m-5-20 2 5 5 2-5 2-2 5-2-5-5-2 5-2 2-5Z"/>
+  </symbol>
+</svg>
