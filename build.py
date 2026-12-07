@@ -1,4 +1,4 @@
-"""Gera site/itens.json a partir de dados/data1.py + dados/data2.py e confere os dados.
+"""Gera site/itens.json a partir dos módulos de dados e confere o catálogo.
 
 Uso: python3 build.py [--check-pdf]
 """
@@ -12,7 +12,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE / "dados"))
-from data3 import T  # noqa: E402  (data3 importa e estende data2.T, que estende data1.T)
+from data4 import T  # noqa: E402
 
 SITE = HERE / "site"
 WIDTH = {"A": 10, "M": 6, "R": 7, "G": 5, "E": 6, "P": 4, "N": 4, "S": 8}

@@ -514,8 +514,6 @@ tab("animais", "P", [
          "Arreios de couro ajustáveis para animais de tração: contam como item vestido do animal e dão +3 m ao deslocamento do veículo. Ocupa 1 espaço."),
         ("Caparazão", "HA238", "T$ 75",
          "Cobertura de tecido decorado que adorna e protege a montaria: ela passa a fornecer +1 em Diplomacia e Intimidação, além do normal. Ocupa 1 espaço."),
-        ("Estábulo (por dia)", "LB162", "T$ 0,1",
-         "Pernoite do animal, com alimentação incluída."),
         ("Estribos", "HA238", "T$ 60",
          "Apoios para os pés, vestidos pela montaria. Suas investidas montadas causam +1d8 de dano. Ocupa 1 espaço."),
         ("Ornamento", "HA238", "T$ 50",
@@ -552,6 +550,10 @@ tab("servicos", "P", [
          "Quarto pequeno e privativo com cama de palha e baú; refeição com cozido e cerveja ou vinho. Recupera 2 PV e 2 PM por nível."),
         ("Estadia luxuosa", "LB163", "T$ 20",
          "Quarto amplo com colchão de penas, banho quente e refeição farta. Só nas melhores estalagens, em cidades e metrópoles. Recupera 3 PV e 3 PM por nível."),
+    ]),
+    ("Estábulos", [
+        ("Estábulo (por dia)", "LB162", "T$ 0,1",
+         "Pernoite do animal, com alimentação incluída."),
     ]),
     ("Viagens e Mensagens", [
         ("Condução terrestre", "LB163", "T$ 0,5 por km", "Viagem de carroça."),
