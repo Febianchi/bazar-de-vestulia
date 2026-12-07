@@ -17,12 +17,13 @@
 
 <div class="bar">
   <div class="wrap">
-    <div class="districts" role="tablist" aria-label="Áreas do catálogo">
-      <button type="button" role="tab" id="aba-bazar" aria-selected="true" aria-controls="bazar">Bazar</button>
+    <div class="districts" role="tablist" aria-label="Mapa e distritos de Vestulia">
+      <button type="button" role="tab" id="aba-mapa" aria-selected="true" aria-controls="mapa">Mapa</button>
+      <button type="button" role="tab" id="aba-bazar" aria-selected="false" aria-controls="bazar" tabindex="-1">Bazar</button>
       <button type="button" role="tab" id="aba-cidade" aria-selected="false" aria-controls="cidade" tabindex="-1">Cidade</button>
       <button type="button" role="tab" id="aba-emporio" aria-selected="false" aria-controls="emporio" tabindex="-1">Empório do Ithelos</button>
     </div>
-    <div class="ctl">
+    <div class="ctl" hidden>
       <label class="srch"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="m15.5 15.5 5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><input id="q" type="search" placeholder="Buscar item, efeito ou perícia" autocomplete="off" spellcheck="false" aria-label="Buscar no catálogo"></label>
       <div class="bks" role="group" aria-label="Filtrar por livro">
         <button type="button" class="bk" data-b="LB" aria-pressed="true">Básico</button>
@@ -33,7 +34,7 @@
       <label class="chk"><input type="checkbox" id="qd" checked> Buscar nas descrições</label>
       <span class="cnt" id="cnt" aria-live="polite"></span>
     </div>
-    <nav class="toc" aria-label="Categorias">
+    <nav class="toc" aria-label="Categorias" hidden>
       <a href="#armas">Armas <i></i></a>
       <a href="#armaduras">Armaduras <i></i></a>
       <a href="#itens-gerais">Itens Gerais <i></i></a>
@@ -52,7 +53,73 @@
 <main class="wrap">
   <p class="none" id="none" hidden>Nenhum resultado nesta aba. <button type="button" id="clr">Limpar busca e filtros</button></p>
 
-  <div class="panel" id="bazar" role="tabpanel" aria-labelledby="aba-bazar" tabindex="0">
+  <div class="panel map-panel" id="mapa" role="tabpanel" aria-labelledby="aba-mapa" tabindex="0">
+    <figure class="city-map">
+      <figcaption class="map-heading">
+        <h2>Distritos de Vestulia</h2>
+        <p>Escolha um distrito no mapa.</p>
+      </figcaption>
+      <div class="map-scene">
+        <img class="map-art" src="assets/mapa-vestulia.webp" width="1586" height="992" alt="Vista ilustrada de Vestulia, com três distritos ligados por pontes sobre os canais do pântano.">
+
+        <a class="map-district map-bazar" href="#bazar">
+          <svg class="map-outline" viewBox="0 225 716 610" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+            <defs>
+              <path id="contorno-bazar" d="M0 316 26 310 28 297 51 266 62 239 68 265 102 302 102 323 126 322 129 278 143 277 145 302 155 303 159 273 176 275 174 294 214 306 233 322 250 327 252 307 262 304 268 321 294 333 303 313 315 319 331 338 352 346 372 352 386 328 404 345 421 372 430 372 434 350 446 346 453 385 469 392 484 367 498 375 520 398 534 406 535 389 548 392 554 418 578 450 602 451 608 425 620 443 621 479 641 500Q673 530 679 581L680 610 697 613 686 659 656 675 629 698 588 716 531 737 484 753 440 749 394 756 350 775 302 795 249 810 191 811 142 794 112 776 70 781 33 798 0 788Z"/>
+              <clipPath id="recorte-bazar"><use href="#contorno-bazar"></use></clipPath>
+            </defs>
+            <g class="map-relief">
+              <image href="assets/mapa-vestulia.webp" width="1586" height="992" clip-path="url(#recorte-bazar)"/>
+              <use class="map-rim" href="#contorno-bazar"></use>
+            </g>
+            <use class="map-hit" href="#contorno-bazar"></use>
+          </svg>
+          <span class="map-label">
+            <svg viewBox="0 0 48 48" aria-hidden="true" focusable="false"><use href="assets/separadores.svg#itens-gerais"></use></svg>
+            <span>Bazar</span>
+          </span>
+        </a>
+
+        <a class="map-district map-cidade" href="#cidade">
+          <svg class="map-outline" viewBox="450 8 806 440" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+            <defs>
+              <path id="contorno-cidade" d="M468 270 466 221 477 202 480 181 500 191 514 148 524 146 525 168 548 170 555 123 567 125 571 142 591 138 602 154 625 153 626 82 621 79 652 43 661 17 671 17 669 39 699 79 703 82 708 139 723 132 735 142 742 95 757 95 760 127 772 113 794 139 805 85 817 86 823 120 842 135 849 121 861 124 868 99 879 94 882 82 898 83 901 99 951 100 963 94 974 97 981 103 997 104 997 116 1020 121 1042 120 1074 159 1085 125 1099 130 1104 154 1110 124 1120 128 1124 150 1138 170 1144 168 1151 192 1171 177 1180 170 1190 183 1191 197 1208 171 1214 176 1220 195 1236 211 1232 273 1241 295 1231 315 1204 335 1165 355 1133 359 1117 377 1084 386 1057 401 1016 409 968 425 924 428 886 424 851 412 808 412 746 404 704 406 657 393 615 386 577 376 551 363 520 339 497 318 479 306Z"/>
+              <clipPath id="recorte-cidade"><use href="#contorno-cidade"></use></clipPath>
+            </defs>
+            <g class="map-relief">
+              <image href="assets/mapa-vestulia.webp" width="1586" height="992" clip-path="url(#recorte-cidade)"/>
+              <use class="map-rim" href="#contorno-cidade"></use>
+            </g>
+            <use class="map-hit" href="#contorno-cidade"></use>
+          </svg>
+          <span class="map-label">
+            <svg viewBox="0 0 48 48" aria-hidden="true" focusable="false"><use href="assets/separadores.svg#servicos"></use></svg>
+            <span>Cidade</span>
+          </span>
+        </a>
+
+        <a class="map-district map-emporio" href="#emporio">
+          <svg class="map-outline" viewBox="914 120 672 645" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+            <defs>
+              <path id="contorno-emporio" d="M930 578 948 542 969 521 985 485 994 467 1014 469 1021 434 1034 436 1035 459 1052 444 1068 453 1084 479 1096 472 1099 450 1113 434Q1130 410 1158 407L1163 377 1172 374 1175 406 1201 417 1215 398 1209 375 1200 377 1225 337 1226 298 1235 304 1240 309 1250 281 1256 263 1252 246 1261 245 1267 231 1272 205 1278 229 1283 209 1280 182 1284 134 1291 162 1293 188 1296 236 1307 248 1312 215 1318 245 1319 270 1326 284 1330 229 1336 255 1339 289 1349 321 1376 341 1367 347 1361 366 1373 380 1392 376 1406 379 1417 390 1426 415 1443 406 1450 395 1458 399 1459 420 1478 429 1485 398 1496 396 1499 423 1517 435 1535 456 1537 501 1553 530 1575 557 1585 582 1580 608 1545 629 1504 646 1462 655 1423 671 1396 690 1369 692 1341 714 1297 733 1253 744 1205 747 1148 741 1094 726 1045 711 1002 694 958 672 938 646 949 610Z"/>
+              <clipPath id="recorte-emporio"><use href="#contorno-emporio"></use></clipPath>
+            </defs>
+            <g class="map-relief">
+              <image href="assets/mapa-vestulia.webp" width="1586" height="992" clip-path="url(#recorte-emporio)"/>
+              <use class="map-rim" href="#contorno-emporio"></use>
+            </g>
+            <use class="map-hit" href="#contorno-emporio"></use>
+          </svg>
+          <span class="map-label">
+            <svg viewBox="0 0 48 48" aria-hidden="true" focusable="false"><use href="assets/separadores.svg#itens-magicos"></use></svg>
+            <span>Empório do Ithelos</span>
+          </span>
+        </a>
+      </div>
+    </figure>
+  </div>
+
+  <div class="panel" id="bazar" role="tabpanel" aria-labelledby="aba-bazar" tabindex="0" hidden>
     <section class="sec" id="armas">
       <div class="section-rule" aria-hidden="true">
         <svg class="section-rule-wing" viewBox="0 0 300 64" preserveAspectRatio="none" focusable="false">

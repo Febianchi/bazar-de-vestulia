@@ -95,6 +95,89 @@ button { cursor: pointer; }
 .toc i { font-style: normal; font-size: 13px; font-weight: 400; color: var(--mut); }
 
 .panel { min-height: 6rem; }
+.map-panel { padding-top: clamp(14px, 2vw, 24px); }
+body:has(#mapa:not([hidden])) .hin { min-height: 0; padding-block: 12px 16px; gap: 0; }
+body:has(#mapa:not([hidden])) .hero h1 { width: min(100%, 275px); }
+body:has(#mapa:not([hidden])) .sub { max-width: 70ch; font-size: 16px; text-wrap: balance; }
+.city-map {
+  max-width: max(730px, calc((100svh - 345px) * 1.6));
+  margin: 0 auto;
+  overflow: hidden;
+  border: 1px solid var(--brass);
+  border-radius: 6px;
+  background: #29382e;
+  box-shadow: 0 5px 19px #1d30251f;
+}
+.map-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 2px 16px;
+  padding: 10px clamp(13px, 2vw, 24px);
+  border-bottom: 3px double #ad9868;
+  color: #f4eed9;
+}
+.map-heading h2 { margin: 0; font: 700 clamp(23px, 3vw, 35px)/1.05 var(--display); }
+.map-heading p { margin: 0; color: #e0d8c0; font-size: 14px; }
+.map-scene { position: relative; isolation: isolate; }
+.map-art { display: block; width: 100%; height: auto; }
+.map-district {
+  position: absolute;
+  left: calc(100% * var(--map-x) / 1586);
+  top: calc(100% * var(--map-y) / 992);
+  width: calc(100% * var(--map-width) / 1586);
+  height: calc(100% * var(--map-height) / 992);
+  pointer-events: none;
+}
+.map-outline { position: absolute; inset: 0; display: block; width: 100%; height: 100%; overflow: visible; }
+.map-hit { fill: transparent; pointer-events: fill; cursor: pointer; }
+.map-relief { opacity: 0; transition: opacity 150ms ease, transform 160ms ease; }
+.map-rim { fill: none; stroke: #fbf0cdb0; stroke-width: 1.1; vector-effect: non-scaling-stroke; }
+.map-label {
+  position: absolute;
+  left: var(--label-x);
+  top: var(--label-y);
+  transform: translate(-50%, -50%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: max-content;
+  max-width: 98%;
+  min-height: 38px;
+  padding: 4px 11px 4px 7px;
+  border: 1px solid #c4ab76;
+  border-radius: 3px;
+  background: #263a2ff5;
+  box-shadow: 0 2px 6px #14261ed0;
+  color: #fff2d4;
+  font: 700 clamp(15px, 2.2vw, 24px)/1 var(--display);
+  text-align: center;
+  pointer-events: auto;
+  transition: transform 160ms ease, background-color 150ms ease;
+}
+.map-label svg { flex: 0 0 auto; width: 22px; height: 22px; stroke: #d8bd82; stroke-width: 2; fill: none; }
+/* A área de cada link segue o viewBox do seu contorno, nas coordenadas da ilustração. */
+.map-bazar { --map-x: 0; --map-y: 225; --map-width: 716; --map-height: 610; --label-x: 44%; --label-y: 59%; }
+.map-cidade { --map-x: 450; --map-y: 8; --map-width: 806; --map-height: 440; --label-x: 49%; --label-y: 66%; }
+.map-emporio { --map-x: 914; --map-y: 120; --map-width: 672; --map-height: 645; --label-x: 50%; --label-y: 78%; }
+.map-district:focus-visible { outline: none; }
+.map-district:is(:hover, :focus-visible) { z-index: 1; }
+.map-district:is(:hover, :focus-visible) .map-relief {
+  opacity: 1;
+  transform: translateY(-7px);
+  filter: drop-shadow(0 9px 8px #1826165c) drop-shadow(0 0 5px #f1df9566) brightness(1.08);
+}
+.map-district:is(:hover, :focus-visible) .map-label {
+  transform: translate(-50%, calc(-50% - 2px));
+  background: #364d3d;
+}
+.map-district:focus-visible .map-label { outline: 2px solid #fff1c6; outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) {
+  .map-district :is(.map-relief, .map-label) { transition: none; }
+}
+
 .sec { padding-top: clamp(18px, 3vw, 34px); }
 .section-rule {
   --ornament: light-dark(#8e7543, #c7ad74);
@@ -191,7 +274,10 @@ button { cursor: pointer; }
   .hin { min-height: 245px; padding-block: 26px; }
   .sub { max-width: 34ch; }
   .districts { justify-content: space-between; gap: 9px; }
-  .districts button { min-height: 54px; }
+  .districts button { min-height: 54px; font-size: clamp(16px, 4.2vw, 22px); }
+  .map-label { gap: 3px; min-height: 33px; padding-inline: 5px; }
+  .map-label svg { width: 15px; height: 15px; }
+  .map-emporio .map-label { max-width: 104px; }
   .ctl { gap: 6px 12px; padding-top: 10px; }
   .srch { flex-basis: 100%; max-width: none; }
   .bk { min-height: 37px; }

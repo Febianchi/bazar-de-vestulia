@@ -1,8 +1,9 @@
 # Bazar de Vestulia
 
 Catálogo de **Tormenta20** com referências ao Livro Básico, Heróis de Arton,
-Deuses de Arton e Ameaças de Arton, em três abas.
+Deuses de Arton e Ameaças de Arton.
 
+- **Mapa** abre o site com uma vista ilustrada de Vestulia. Selecione um distrito para entrar na aba correspondente.
 - **Bazar** reúne equipamentos, alquimia, alimentação, animais e veículos.
 - **Cidade** reúne estalagens, estábulos, serviços de magia, melhorias e materiais especiais.
 - **Empório do Ithelos** reúne itens mágicos e esotéricos em tabelas próprias.
@@ -17,7 +18,7 @@ dados/data2.py   alquimia, esotéricos, vestuário, alimentação, animais e ve�
 dados/data3.py   itens superiores: melhorias e materiais especiais
 dados/data4.py   seleção inicial de itens mágicos do Livro Básico
 build.py         gera site/itens.json a partir dos dados e confere erros
-site/index.html  abas, categorias e tabelas do catálogo
+site/index.html  mapa, abas, categorias e tabelas do catálogo
 site/catalogo.css  visual e layout responsivo
 site/catalogo.js   abas, busca, filtros e pop-ups
 site/itens.json  gerado pelo build.py — não edite à mão

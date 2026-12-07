@@ -7,6 +7,9 @@ const tip=$("#tip"),q=$("#q"),qd=$("#qd"),cnt=$("#cnt"),none=$("#none"),tables=$
 const tabs = $$(".districts [role=tab]");
 const panels = $$(".panel");
 const bar = $(".bar");
+const map = $("#mapa");
+const toolbar = $(".ctl");
+const categoryNav = $(".toc");
 const categories = new Map(secs.map(section => [section.id, $(`.toc a[href="#${section.id}"]`)]));
 const searchLabels = {
   bazar: "Buscar equipamento, efeito ou perícia",
@@ -49,7 +52,7 @@ function build(){
 }
 
 function apply(){
-  if (!loaded) return;
+  if (!loaded || activePanel === map) return;
   const terms=norm(q.value).trim().split(/\s+/).filter(Boolean),deep=qd.checked;
   let shown = 0;
   let total = 0;
@@ -89,7 +92,11 @@ function apply(){
 
 function selectPanel(panel) {
   activePanel = panel;
-  q.placeholder = searchLabels[panel.id];
+  const isMap = panel === map;
+  toolbar.hidden = isMap;
+  categoryNav.hidden = isMap;
+  if (isMap) none.hidden = true;
+  else q.placeholder = searchLabels[panel.id];
 
   for (const tab of tabs) {
     const selected = tab.id === panel.getAttribute("aria-labelledby");
@@ -122,6 +129,16 @@ function openTab(tab) {
 }
 
 for (const tab of tabs) tab.addEventListener("click", () => openTab(tab));
+for (const district of $$(".map-district")) {
+  district.addEventListener("click", event => {
+    if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    const tab = tabs.find(candidate => candidate.getAttribute("aria-controls") === district.hash.slice(1));
+    event.preventDefault();
+    openTab(tab);
+    tab.focus({ preventScroll: true });
+    scrollTo(0, $(".hero").offsetHeight);
+  });
+}
 $(".districts").addEventListener("keydown", event => {
   const current = tabs.indexOf(event.target);
   if (current < 0) return;
