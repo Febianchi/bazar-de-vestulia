@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Empório de Arton</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Crimson+Pro:ital,wght@0,400;0,600;1,400&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE   referência de mesa: calma, de livro, fácil de varrer
+   IDEA    o capítulo de Equipamento de um livro de Tormenta20: página clara, filetes vermelhos com espinhos, faixas cinza nas tabelas
+   PICTURE tibares de prata sobre a tempestade rubra, na faixa do topo
+   COLOUR  página quase branca, tinta escura, vermelho Tormenta; cada livro mantém a sua cor (vermelho, índigo, ameixa, ferrugem)
+   TYPE    Cinzel nos títulos e cabeçalhos, Source Sans 3 nas tabelas, Crimson Pro no texto corrido
+   LAYOUT  faixa vermelha curta com título e moedas; barra de busca fixa; tabelas à esquerda e quadros de regras à direita; uma coluna no celular */
+:root{color-scheme:light dark;--bg:light-dark(#f5f2ee,#141010);--ink:light-dark(#1d1917,#ede5db);--mut:light-dark(#5d5550,#b2a79d);--red:light-dark(#a3191f,#ee6a6f);--hd:light-dark(#e1dcd8,#2c2421);--zb:light-dark(#e9e4e0,#211a18);--line:light-dark(#cbc3bd,#3e3431);--box:light-dark(#fbf9f6,#1d1715);--LB:light-dark(#a3191f,#f27a7f);--HA:light-dark(#403b8f,#aaa5f5);--DA:light-dark(#8a2b5c,#e690bf);--AM:light-dark(#8a4920,#e3a575);--rule:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 14'%3E%3Cpath d='M0 6.1h160v2.8H0zM34 6.3 39 .6 44 6.3zM114 8.7l5 4.7 5-4.7zM74 6.4l2.5-2.8 2.5 2.8z'/%3E%3C/svg%3E")}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html{scroll-padding-top:16px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Source Sans 3",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Cinzel,Georgia,serif;font-weight:700}
+button,input{font:inherit}
+.wrap{max-width:1240px;margin:0 auto;padding-inline:max(16px,4vw)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media (min-width:1000px){html{scroll-padding-top:132px}}
+</style>
+</head>
+<body>
+
+<style>
+.hero{position:relative;color:#fff5ee;background:radial-gradient(110% 150% at 88% 0%,#c62b31 0,rgba(198,43,49,0) 58%),linear-gradient(150deg,#45080b 0%,#82151a 46%,#a01b21 72%,#5a0c0f 100%);overflow:hidden}
+.hin{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"t c" "s c" "f c";column-gap:36px;align-items:center;padding-block:clamp(26px,4vw,44px) clamp(44px,5vw,62px)}
+.hero h1{grid-area:t;align-self:end;font-size:clamp(34px,5vw,54px);line-height:1.05;letter-spacing:-.01em;margin:0 0 10px;color:#fff;text-wrap:balance}
+.sub{grid-area:s;font:clamp(17px,1.6vw,19px)/1.45 "Crimson Pro",Georgia,serif;max-width:62ch;margin:0 0 14px;color:#f7e2df}
+.facts{grid-area:f;align-self:start;display:flex;flex-wrap:wrap;gap:6px 24px;margin:0;padding:0;list-style:none;font-size:15px;color:#f3d3cf}
+.facts b{color:#fff;margin-right:6px}
+.coin{grid-area:c;width:clamp(170px,21vw,260px);height:auto;display:block}
+.edge{position:absolute;left:0;bottom:-1px;width:100%;height:26px;display:block}
+@media (max-width:600px){.hin{grid-template-columns:minmax(0,1fr) 92px;grid-template-areas:"t c" "s s" "f f";column-gap:12px;padding-block:22px 40px}.coin{width:92px}.hero h1{font-size:34px}.sub{font-size:16.5px;margin-bottom:10px}.facts{font-size:14px;gap:2px 16px}}
+</style>
+<header class="hero">
+  <div class="wrap hin">
+    <h1>Empório de Arton</h1>
+    <p class="sub">Todos os itens compráveis do Livro Básico, de Heróis de Arton, Deuses de Arton e Ameaças de Arton numa lista só. Passe o mouse sobre o nome de um item (ou toque nele) para ler o que ele faz.</p>
+    <ul class="facts">
+      <li><b>Moedas</b>T$ 1 = 10 TC; 1 TO = T$ 10</li>
+      <li><b>Venda</b>metade do preço</li>
+      <li><b>Carga</b>10 espaços + 2 por ponto de Força</li>
+    </ul>
+    <svg class="coin" viewBox="0 0 280 240" role="img" aria-label="Tibares de prata">
+      <defs>
+        <radialGradient id="cf" cx="38%" cy="30%" r="78%"><stop offset="0" stop-color="#ffffff"/><stop offset=".42" stop-color="#dfe1e4"/><stop offset=".84" stop-color="#a8acb2"/><stop offset="1" stop-color="#868a90"/></radialGradient>
+        <linearGradient id="ce" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8f9399"/><stop offset="1" stop-color="#4f5359"/></linearGradient>
+      </defs>
+      <path d="M26 8 50 58 37 61 64 122" fill="none" stroke="#e5484e" stroke-width="2.5" stroke-linejoin="round" opacity=".5"/>
+      <path d="M266 26 246 72 259 75 234 130" fill="none" stroke="#e5484e" stroke-width="2" stroke-linejoin="round" opacity=".42"/>
+      <ellipse cx="150" cy="227" rx="122" ry="11" fill="#250406" opacity=".5"/>
+      <ellipse cx="88" cy="207" rx="62" ry="17" fill="url(#ce)"/>
+      <ellipse cx="88" cy="200" rx="62" ry="17" fill="url(#cf)" stroke="#767a80" stroke-width="1.5"/>
+      <ellipse cx="88" cy="200" rx="49" ry="12.5" fill="none" stroke="#9a9ea4" stroke-width="1.2"/>
+      <ellipse cx="216" cy="213" rx="52" ry="14.5" fill="url(#ce)"/>
+      <ellipse cx="216" cy="207" rx="52" ry="14.5" fill="url(#cf)" stroke="#767a80" stroke-width="1.5"/>
+      <circle cx="157" cy="112" r="92" fill="url(#ce)"/>
+      <circle cx="150" cy="107" r="92" fill="url(#cf)" stroke="#6d7177" stroke-width="3"/>
+      <circle cx="150" cy="107" r="81" fill="none" stroke="#9ca0a6" stroke-width="5" stroke-linecap="round" stroke-dasharray=".01 11.56"/>
+      <circle cx="150" cy="107" r="71" fill="none" stroke="#8b8f95" stroke-width="1.6"/>
+      <path d="M112 121V85l19 18 19-30 19 30 19-18v36z" fill="#a2a6ac" stroke="#6b6f75" stroke-width="2" stroke-linejoin="round"/>
+      <circle cx="112" cy="83" r="5" fill="#a2a6ac" stroke="#6b6f75" stroke-width="1.8"/>
+      <circle cx="150" cy="70" r="5.5" fill="#a2a6ac" stroke="#6b6f75" stroke-width="1.8"/>
+      <circle cx="188" cy="83" r="5" fill="#a2a6ac" stroke="#6b6f75" stroke-width="1.8"/>
+      <rect x="109" y="115" width="82" height="14" rx="2" fill="#92969c" stroke="#6b6f75" stroke-width="2"/>
+      <path d="M135 122q15-11 30 0-15 11-30 0z" fill="#f2f2f0" stroke="#6b6f75" stroke-width="1.6"/>
+      <circle cx="150" cy="122" r="4.6" fill="#a3191f"/>
+      <circle cx="148.6" cy="120.6" r="1.4" fill="#fff"/>
+      <text x="150" y="165" text-anchor="middle" font-family="Cinzel, Georgia, serif" font-weight="700" font-size="30" fill="#6b6f75">T$</text>
+      <path d="M77 62a86 86 0 0 1 56-41" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".75"/>
+    </svg>
+  </div>
+  <svg class="edge" viewBox="0 0 1200 26" preserveAspectRatio="none" aria-hidden="true"><path fill="var(--bg)" d="M0 26V14L28 18L46 7L70 16L96 12L120 21L150 10L176 16L204 4L230 14L262 10L290 18L318 7L350 16L380 9L410 17L436 4L466 13L498 10L526 18L556 7L586 14L614 5L644 15L676 8L704 16L734 5L764 12L796 2L826 13L856 8L886 17L916 5L946 13L978 7L1006 16L1036 3L1066 12L1096 8L1126 16L1156 5L1180 11L1200 7V26Z"/></svg>
+</header>
+
+<style>
+.bar{background:var(--bg);border-bottom:1px solid var(--line)}
+@media (min-width:1000px){.bar{position:sticky;top:0;z-index:20}}
+.ctl{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;padding-top:12px}
+.srch{position:relative;flex:1 1 240px;max-width:400px}
+.srch svg{position:absolute;left:13px;top:50%;width:18px;height:18px;margin-top:-9px;color:var(--mut);pointer-events:none}
+#q{width:100%;height:44px;padding:0 12px 0 40px;font-size:16px;color:var(--ink);background:var(--box);border:1px solid var(--line);border-radius:8px}
+#q:focus{outline:2px solid var(--red);outline-offset:1px}
+.bks{display:flex;flex-wrap:wrap;gap:6px}
+.bk{--c:var(--LB);height:44px;padding:0 15px;border-radius:999px;border:1.5px solid var(--c);background:transparent;color:var(--c);font-weight:600;font-size:15px;cursor:pointer}
+.bk[data-b=HA]{--c:var(--HA)}.bk[data-b=DA]{--c:var(--DA)}.bk[data-b=AM]{--c:var(--AM)}
+.bk[aria-pressed=true]{background:var(--c);color:var(--bg)}
+.bk:focus-visible,.toc a:focus-visible,.none button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.chk{display:flex;align-items:center;gap:8px;min-height:44px;font-size:15px;color:var(--mut);cursor:pointer}
+.chk input{width:18px;height:18px;margin:0;accent-color:var(--red)}
+.cnt{margin-left:auto;font-size:15px;color:var(--mut);white-space:nowrap}
+.toc{display:flex;gap:2px;overflow-x:auto;padding:6px 0 8px;scrollbar-width:thin}
+.toc a{flex:none;display:flex;align-items:center;gap:6px;min-height:44px;padding:0 8px;border-radius:6px;color:var(--ink);text-decoration:none;font-weight:600;font-size:15px}
+.toc a:hover{background:var(--hd)}
+.toc i{font-style:normal;font-weight:400;font-size:14px;color:var(--mut)}
+.toc a.zero{opacity:.45}
+</style>
+<div class="bar">
+  <div class="wrap">
+    <div class="ctl">
+      <label class="srch"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="m15.5 15.5 5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><input id="q" type="search" placeholder="Buscar item, efeito ou perícia" autocomplete="off" spellcheck="false" aria-label="Buscar itens"></label>
+      <div class="bks" role="group" aria-label="Mostrar itens destes livros">
+        <button type="button" class="bk" data-b="LB" aria-pressed="true">Básico</button>
+        <button type="button" class="bk" data-b="HA" aria-pressed="true">Heróis</button>
+        <button type="button" class="bk" data-b="DA" aria-pressed="true">Deuses</button>
+        <button type="button" class="bk" data-b="AM" aria-pressed="true">Ameaças</button>
+      </div>
+      <label class="chk"><input type="checkbox" id="qd" checked> Buscar nas descrições</label>
+      <span class="cnt" id="cnt" aria-live="polite"></span>
+    </div>
+    <nav class="toc" aria-label="Categorias">
+      <a href="#armas">Armas <i></i></a>
+      <a href="#armaduras">Armaduras <i></i></a>
+      <a href="#itens-gerais">Itens Gerais <i></i></a>
+      <a href="#alquimia">Alquimia <i></i></a>
+      <a href="#esotericos">Esotéricos <i></i></a>
+      <a href="#vestuario">Vestuário <i></i></a>
+      <a href="#alimentacao">Alimentação <i></i></a>
+      <a href="#animais-veiculos">Animais <i></i></a>
+      <a href="#servicos">Serviços <i></i></a>
+    </nav>
+  </div>
+</div>
+
+<style>
+.sec{padding-top:clamp(34px,5vw,56px)}
+.sec>h2{font-size:clamp(30px,3.6vw,40px);line-height:1.05;letter-spacing:-.01em;color:var(--red);margin:0 0 8px}
+.lede{font:18px/1.5 "Crimson Pro",Georgia,serif;max-width:70ch;margin:0 0 18px}
+.cols{display:grid;grid-template-columns:minmax(0,1fr);gap:24px}
+@media (min-width:1100px){.cols{grid-template-columns:minmax(0,1fr) 290px;gap:36px;align-items:start}.side{position:sticky;top:144px;max-height:calc(100vh - 160px);overflow-y:auto;scrollbar-width:thin}}
+.frame{position:relative;padding-block:22px}
+.frame::before,.frame::after{content:"";position:absolute;left:0;right:0;height:14px;background:var(--red);-webkit-mask:var(--rule) center/160px 14px repeat-x;mask:var(--rule) center/160px 14px repeat-x}
+.frame::before{top:0}.frame::after{bottom:0}
+.scroll{overflow-x:auto}
+.scroll+.scroll{margin-top:22px}
+.tb{width:100%;border-collapse:collapse;font-size:15px;line-height:1.3}
+.tb th{font:700 15px/1.2 Cinzel,Georgia,serif;background:var(--hd);padding:10px 10px 9px;text-align:center;white-space:nowrap;vertical-align:bottom}
+.tb th:first-child{text-align:left;font-size:16px}
+.tb td{padding:6px 10px;text-align:center;white-space:nowrap}
+.tb td:first-child{text-align:left;white-space:normal;min-width:170px}
+.tb td.w{white-space:normal}
+.tb td.ef{white-space:normal;text-align:left;min-width:210px}
+.tb tr.z>td{background:var(--zb)}
+.tb tr.gr>td{font-weight:700;font-size:14.5px;text-align:center;padding:10px 10px 6px}
+.tb td.ld{color:var(--mut);text-align:left;padding:12px 10px}
+.nm{cursor:help;border-bottom:1px dotted color-mix(in srgb,var(--ink) 45%,transparent)}
+.nm:hover,.nm:focus-visible{color:var(--red);border-bottom-color:var(--red);outline:none}
+.x{margin-left:6px;font-size:13.5px;color:var(--mut);white-space:nowrap}
+.b{--c:var(--LB);display:inline-block;font-size:13px;font-weight:600;line-height:1;padding:4px 7px 3px;border-radius:99px;color:var(--c);background:color-mix(in srgb,var(--c) 11%,transparent);border:1px solid color-mix(in srgb,var(--c) 32%,transparent);white-space:nowrap}
+.b.HA{--c:var(--HA)}.b.DA{--c:var(--DA)}.b.AM{--c:var(--AM)}
+.b+.b{margin-left:4px}
+.bs,.sm,.bm,.mob{display:none}
+.hy+.hy::before{content:" · "}
+.note{font-size:14px;color:var(--mut);margin:8px 0 0}
+.q{background:color-mix(in srgb,var(--red) 6%,var(--box));border:1px solid color-mix(in srgb,var(--red) 22%,transparent);border-radius:4px;padding:16px 18px;font:17px/1.45 "Crimson Pro",Georgia,serif}
+.q h3{font-size:16px;line-height:1.2;color:var(--red);margin:0 0 6px}
+.q h3:not(:first-child){margin-top:14px}
+.q p{margin:0 0 8px}.q p:last-child{margin:0}
+.q dl{margin:0}.q dt{font:600 15px/1.3 "Source Sans 3",sans-serif;margin-top:8px}.q dd{margin:0}
+.none{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin:36px 0 0;padding:18px 20px;background:var(--box);border:1px solid var(--line);border-radius:6px;font-size:17px}
+.none button{min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--red);background:transparent;color:var(--red);font-weight:600;cursor:pointer}
+@media (max-width:600px){.lede{font-size:17px}.mob{display:inline}.tb{font-size:13px}.tb th{font-size:13px;padding:8px 4px}.tb th:first-child{font-size:14px;padding-left:6px;white-space:normal}.tb td{padding:5px 4px}.tb td:first-child{min-width:108px;padding-left:6px}.tb td.ef{min-width:140px}.tb td.dn{white-space:normal}.tb tr.gr>td{text-align:left;padding-left:6px}.hy{display:block}.hy+.hy::before{content:none}.src{display:none}.bm{display:block;margin-top:4px}.bl,.lg{display:none}.bs,.sm{display:inline}.bm .bl{display:inline}.bm .bs{display:none}}
+</style>
+<main class="wrap">
+  <p class="none" id="none" hidden>Nenhum item com esses filtros. <button type="button" id="clr">Limpar busca e filtros</button></p>
+
+  <section class="sec" id="armas">
+    <h2>Armas</h2>
+    <p class="lede">Por proficiência e empunhadura, como no livro, com os itens dos quatro livros juntos em ordem alfabética. <span class="mob">Tipo de dano: C corte, I impacto, P perfuração.</span></p>
+    <div class="cols">
+      <div class="frame">
+        <div class="scroll"><table class="tb" data-t="arm-simples" data-g="Corpo a Corpo — Leves|Corpo a Corpo — Uma Mão|Corpo a Corpo — Duas Mãos|Ataque à Distância — Leve|Ataque à Distância — Uma Mão|Ataque à Distância — Duas Mãos" data-w="5" data-c="Armas Simples">
+          <thead><tr><th>Armas Simples</th><th>Preço</th><th>Dano</th><th><span class="lg">Crítico</span><span class="sm">Crít.</span></th><th><span class="lg">Alcance</span><span class="sm">Alc.</span></th><th>Tipo</th><th><span class="lg">Espaços</span><span class="sm">Esp.</span></th><th class="src">Fonte</th></tr></thead>
+          <tbody><tr><td class="ld" colspan="8">Carregando…</td></tr></tbody></table></div>
+        <div class="scroll"><table class="tb" data-t="arm-marciais" data-g="Corpo a Corpo — Leves|Corpo a Corpo — Uma Mão|Corpo a Corpo — Duas Mãos|Ataque à Distância — Leve|Ataque à Distância — Uma Mão|Ataque à Distância — Duas Mãos" data-w="5" data-c="Armas Marciais">
+          <thead><tr><th>Armas Marciais</th><th>Preço</th><th>Dano</th><th><span class="lg">Crítico</span><span class="sm">Crít.</span></th><th><span class="lg">Alcance</span><span class="sm">Alc.</span></th><th>Tipo</th><th><span class="lg">Espaços</span><span class="sm">Esp.</span></th><th class="src">Fonte</th></tr></thead>
+          <tbody></tbody></table></div>
+        <div class="scroll"><table class="tb" data-t="arm-exoticas" data-g="Corpo a Corpo — Leves|Corpo a Corpo — Uma Mão|Corpo a Corpo — Duas Mãos|Ataque à Distância — Leve|Ataque à Distância — Uma Mão|Ataque à Distância — Duas Mãos" data-w="5" data-c="Armas Exóticas">
+          <thead><tr><th>Armas Exóticas</th><th>Preço</th><th>Dano</th><th><span class="lg">Crítico</span><span class="sm">Crít.</span></th><th><span class="lg">Alcance</span><span class="sm">Alc.</span></th><th>Tipo</th><th><span class="lg">Espaços</span><span class="sm">Esp.</span></th><th class="src">Fonte</th></tr></thead>
+          <tbody></tbody></table></div>
+        <div class="scroll"><table class="tb" data-t="arm-fogo" data-g="Ataque à Distância — Leve|Ataque à Distância — Uma Mão|Ataque à Distância — Duas Mãos" data-w="5" data-c="Armas de Fogo">
+          <thead><tr><th>Armas de Fogo</th><th>Preço</th><th>Dano</th><th><span class="lg">Crítico</span><span class="sm">Crít.</span></th><th><span class="lg">Alcance</span><span class="sm">Alc.</span></th><th>Tipo</th><th><span class="lg">Espaços</span><span class="sm">Esp.</span></th><th class="src">Fonte</th></tr></thead>
+          <tbody></tbody></table></div>
+        <div class="scroll"><table class="tb" data-t="municoes" data-w="3" data-c="Munições">
+          <thead><tr><th>Munições</th><th>Preço</th><th><span class="lg">Espaços</span><span class="sm">Esp.</span></th><th>Usada em</th><th class="src">Fonte</th></tr></thead>
+          <tbody></tbody></table></div>
+      </div>
+      <aside class="side">
+        <div class="q">
+          <h3>Como ler</h3>
+          <p><b>Crítico:</b> “19” é margem de ameaça 19–20; “x3” triplica o dano; “19/x3” junta os dois.</p>
+          <p><b>Dano</b> para criaturas Pequenas e Médias. “1d10/1d12” é o dano com uma e com duas mãos; “1d6/1d6”, as duas pontas de uma arma dupla; “1d6 · 2d6”, os dois modos de uma arma híbrida.</p>
+          <p><b>Armas de disparo</b> não somam atributo ao dano, salvo quando a descrição diz o contrário, e recarregar exige as duas mãos. A munição se perde a cada ataque.</p>
+          <h3>Habilidades de armas</h3>
+          <dl>
+            <dt>Adaptável</dt><dd>Com as duas mãos, o dano sobe um passo.</dd>
+            <dt>Ágil</dt><dd>Aceita Acuidade com Arma mesmo sem ser leve.</dd>
+            <dt>Alongada</dt><dd>Dobra seu alcance natural, mas não ataca adjacentes.</dd>
+            <dt>Arremessável</dt><dd>Pode ser arremessada sem penalidade.</dd>
+            <dt>Desbalanceada</dt><dd>–2 nos testes de ataque.</dd>
+            <dt>Dupla</dt><dd>Serve ao Estilo de Duas Armas; cada ponta conta como uma arma.</dd>
+            <dt>Híbrida</dt><dd>Dois modos de uso; trocar é ação de movimento (livre com Saque Rápido). Melhorias e encantos custam o dobro.</dd>
+            <dt>Ocultável</dt><dd>+5 em Ladinagem para escondê-la.</dd>
+            <dt>Surpreendente</dt><dd>Uma vez por cena, sacada como ação livre e usada no mesmo turno, deixa o alvo desprevenido.</dd>
+            <dt>Versátil</dt><dd>Bônus nas manobras indicadas.</dd>
+          </dl>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <section class="sec" id="armaduras">
+    <h2>Armaduras &amp; Escudos</h2>
+    <p class="lede">Armaduras leves, pesadas e escudos. O bônus de armadura e o de escudo se somam; duas armaduras ou dois escudos, não.</p>
+    <div class="cols">
+      <div class="frame">
+        <div class="scroll"><table class="tb" data-t="armaduras" data-g="Armaduras Leves|Armaduras Pesadas|Escudos">
+          <thead><tr><th>Armaduras e Escudos</th><th>Preço</th><th><span class="lg">Bônus na Defesa</span><span class="sm">Def.</span></th><th><span class="lg">Penalidade de Armadura</span><span class="sm">Pen.</span></th><th><span class="lg">Espaços</span><span class="sm">Esp.</span></th><th class="src">Fonte</th></tr></thead>
+          <tbody><tr><td class="ld" colspan="6">Carregando…</td></tr></tbody></table></div>
+      </div>
+      <aside class="side">
+        <div class="q">
+          <h3>Vestir e usar</h3>
+          <p><b>Leves:</b> vestir ou tirar é uma ação completa.</p>
+          <p><b>Pesadas:</b> você não soma Destreza na Defesa e perde 3 m de deslocamento. Vestir ou tirar leva cinco minutos, e dormir com uma deixa você fatigado.</p>
+          <p><b>Escudos:</b> colocar ou tirar é uma ação de movimento. Com proficiência em armas marciais, dá para atacar com eles (leve 1d4, pesado 1d6, impacto), perdendo o bônus na Defesa até o seu próximo turno.</p>
+          <h3>Penalidade de armadura</h3>
+          <p>Vale em Acrobacia, Furtividade, Ladinagem e Atletismo para nadar, e a da armadura se soma à do escudo. Sem proficiência, vale em todas as perícias de Força e Destreza.</p>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <section class="sec" id="itens-gerais">
+    <h2>Itens Gerais</h2>
+    <p class="lede">Equipamento de aventura, ferramentas, instrumentos musicais e os aparatos de engenhoqueiros.</p>
+    <div class="cols">
+      <div class="frame">
+        <div class="scroll"><table class="tb" data-t="gerais" data-g="Equipamento de Aventura|Ferramentas|Ferramentas — Instrumentos Musicais|Aparatos (para engenhocas)" data-c="Itens Gerais">
+          <thead><tr><th>Item</th><th>Preço</th><th><span class="lg">Espaços</span><span class="sm">Esp.</span></th><th class="src">Fonte</th></tr></thead>
+          <tbody><tr><td class="ld" colspan="4">Carregando…</td></tr></tbody></table></div>
+        <p class="note">“—” no preço: não se compra (condecoração, favor) ou o livro não dá preço (gema de força). * Aparato acoplado não ocupa espaço; solto, ocupa 1.</p>
+      </div>
+      <aside class="side">
+        <div class="q">
+          <h3>Instrumentos musicais</h3>
+          <p>Dão benefícios e permitem Músicas de Bardo quando empunhados com as duas mãos. Bardos podem usá-los como esotéricos, e eles aceitam melhorias de ferramentas e de esotéricos.</p>
+          <h3>Aparatos</h3>
+          <p>Até dois por engenhoca: um aumenta a CD de ativação em +2; dois, em +5. Acoplar ou remover leva 1 hora; fabricar pede Ofício (engenhoqueiro) CD 20.</p>
+          <h3>Fabricação</h3>
+          <p>Equipamento de aventura: CD 15. Ferramentas: CD 20.</p>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <section class="sec" id="alquimia">
+    <h2>Alquimia</h2>
+    <p class="lede">Preparados, catalisadores e venenos, com o efeito resumido em uma linha.</p>
+    <div class="cols">
+      <div class="frame">
+        <div class="scroll"><table class="tb" data-t="alquimia" data-g="Alquímicos — Preparados|Alquímicos — Catalisadores|Alquímicos — Venenos" data-e="3">
+          <thead><tr><th>Item</th><th>Preço</th><th><span class="lg">Espaços</span><span class="sm">Esp.</span></th><th>Efeito</th><th class="src">Fonte</th></tr></thead>
+          <tbody><tr><td class="ld" colspan="5">Carregando…</td></tr></tbody></table></div>
+      </div>
+      <aside class="side">
+        <div class="q">
+          <h3>Preparados</h3>
+          <p>Uso único; fabricar tem CD 15. “CD Des” quer dizer que a CD do item usa a Destreza de quem o arremessa ou aplica.</p>
+          <h3>Catalisadores</h3>
+          <p>Precisam estar empunhados, e só se usa um por magia. Reduções de custo se somam a outras; os que aumentam dano só valem em magias que já causam dano. Fabricar pede treino em Misticismo (CD 15).</p>
+          <h3>Venenos</h3>
+          <p><b>Contato:</b> aplicado numa arma com uma ação de movimento (role 1d6: com 1, você se envenena); dura até acertar ou até o fim da cena. <b>Inalação:</b> frasco arremessado em alcance curto que solta o gás num cubo de 3 m. <b>Ingestão:</b> misturado à comida ou bebida.</p>
+          <p>A vítima testa Fortitude (CD de quem aplica, com Inteligência). Na coluna Efeito, o que está <b>entre parênteses</b> acontece com quem passa no teste.</p>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <section class="sec" id="esotericos">
+    <h2>Esotéricos</h2>
+    <p class="lede">Focos de conjuradores: varinhas, cajados, tomos e objetos sagrados que melhoram magias.</p>
+    <div class="cols">
+      <div class="frame">
+        <div class="scroll"><table class="tb" data-t="esotericos" data-c="Esotéricos">
+          <thead><tr><th>Item</th><th>Preço</th><th><span class="lg">Espaços</span><span class="sm">Esp.</span></th><th class="src">Fonte</th></tr></thead>
+          <tbody><tr><td class="ld" colspan="4">Carregando…</td></tr></tbody></table></div>
+      </div>
+      <aside class="side">
+        <div class="q">
+          <h3>Usando esotéricos</h3>
+          <p>Precisam estar empunhados na mão que gesticula ao lançar a magia (a estola é a exceção: pode ser vestida). Cada magia recebe os benefícios de um só esotérico. Fabricar pede treino em Misticismo (CD 20).</p>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <section class="sec" id="vestuario">
+    <h2>Vestuário</h2>
+    <p class="lede">Roupas, chapéus, luvas, máscaras e adornos que só funcionam vestidos.</p>
+    <div class="cols">
+      <div class="frame">
+        <div class="scroll"><table class="tb" data-t="vestuario" data-c="Vestuário">
+          <thead><tr><th>Item</th><th>Preço</th><th><span class="lg">Espaços</span><span class="sm">Esp.</span></th><th class="src">Fonte</th></tr></thead>
+          <tbody><tr><td class="ld" colspan="4">Carregando…</td></tr></tbody></table></div>
+      </div>
+      <aside class="side">
+        <div class="q">
+          <h3>Limite de itens vestidos</h3>
+          <p>Você aproveita os benefícios de até quatro itens vestidos ao mesmo tempo; roupas sem efeito, como o traje de viajante, não contam. Vestir ou despir um item é uma ação de movimento. Fabricar: CD 20.</p>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <section class="sec" id="alimentacao">
+    <h2>Alimentação</h2>
+    <p class="lede">Refeições, pratos especiais, pratos sagrados de cada deus e bebidas, com o efeito resumido em uma linha.</p>
+    <div class="cols">
+      <div class="frame">
+        <div class="scroll"><table class="tb" data-t="alimentacao" data-g="Refeições Comuns|Pratos Especiais|Pratos Especiais Divinos|Bebidas" data-e="3" data-c="Alimentação">
+          <thead><tr><th>Item</th><th>Preço</th><th><span class="lg">Espaços</span><span class="sm">Esp.</span></th><th>Efeito</th><th class="src">Fonte</th></tr></thead>
+          <tbody><tr><td class="ld" colspan="5">Carregando…</td></tr></tbody></table></div>
+      </div>
+      <aside class="side">
+        <div class="q">
+          <h3>Pratos especiais</h3>
+          <p>São consumidos na compra ou no preparo; o bônus dura um dia, e só vale um bônus de alimentação por dia. Preparar leva 1 hora e pede Ofício (cozinheiro) CD 15.</p>
+          <h3>Pratos divinos</h3>
+          <p>Só devotos do deus indicado ao lado do nome sabem prepará-los.</p>
+          <h3>Bebidas</h3>
+          <p>Duram um dia e se somam a outros bônus de alimentação, inclusive de outras bebidas. As alcoólicas pedem Fortitude (CD indicada, +5 por dose extra no dia): falhar deixa você embriagado (–2 em testes de Destreza e Carisma); falhar de novo, bebum (desprevenido e –5); e depois, inconsciente.</p>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <section class="sec" id="animais-veiculos">
+    <h2>Animais &amp; Veículos</h2>
+    <p class="lede">Montarias e parceiros, os arreios e armaduras que elas vestem, e veículos de terra, água e ar.</p>
+    <div class="cols">
+      <div class="frame">
+        <div class="scroll"><table class="tb" data-t="animais" data-g="Animais|Equipamento para Montarias|Veículos">
+          <thead><tr><th>Item</th><th>Preço</th><th class="src">Fonte</th></tr></thead>
+          <tbody><tr><td class="ld" colspan="3">Carregando…</td></tr></tbody></table></div>
+      </div>
+      <aside class="side">
+        <div class="q">
+          <h3>Animais comprados</h3>
+          <p>São parceiros iniciantes; parceiros mais fortes só vêm de habilidades. Uma montaria pode vestir dois itens, como sela, alforje ou o equipamento desta tabela.</p>
+          <h3>Pilotagem</h3>
+          <p>Conduzir em combate ou em terreno ruim pede uma ação de movimento e Pilotagem CD 15 (25 em situações muito ruins). Falhar faz você avançar só metade; falhar por 5 ou mais causa um contratempo.</p>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <section class="sec" id="servicos">
+    <h2>Serviços</h2>
+    <p class="lede">Hospedagem, viagens, magias de aluguel, luxos da cidade, ritos religiosos e mercenários.</p>
+    <div class="cols">
+      <div class="frame">
+        <div class="scroll"><table class="tb" data-t="servicos" data-g="Hospedagem (por noite)|Viagens e Mensagens|Magia e Cura|Cuidados, Treino e Cultura|Religiosos|Mercenários (por cena)|Mercenários Disponíveis" data-c="Serviços">
+          <thead><tr><th>Tipo</th><th>Preço</th><th class="src">Fonte</th></tr></thead>
+          <tbody><tr><td class="ld" colspan="3">Carregando…</td></tr></tbody></table></div>
+      </div>
+      <aside class="side">
+        <div class="q">
+          <h3>Mercenários</h3>
+          <p>Pagos por cena: acompanham você contando no limite de parceiros e ajudam quando você pedir; depois vão embora. Por uma aventura inteira, o mestre pode cobrar o triplo.</p>
+          <p>O preço de cada mercenário disponível segue a tabela de parceiros e capangas, pelo tipo e nível escritos ao lado do nome. Arqueiros, aldeões e irregulares são capangas: contratá-los e comandá-los exige ser treinado em Guerra.</p>
+        </div>
+      </aside>
+    </div>
+  </section>
+</main>
+
+<style>
+.foot{margin-top:56px;padding-block:28px 40px;border-top:1px solid var(--line);font-size:15px;color:var(--mut)}
+.srcs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:10px 28px;margin:0 0 14px}
+.srcs div{display:flex;gap:10px;align-items:baseline}
+.srcs dt{flex:none}.srcs dd{margin:0}
+.foot p{margin:0;max-width:80ch}
+#tip{position:fixed;left:0;top:0;z-index:50;width:max-content;max-width:min(380px,calc(100vw - 24px));padding:12px 15px 13px;background:var(--box);color:var(--ink);border:1px solid var(--line);border-radius:6px;box-shadow:0 6px 18px rgba(0,0,0,.2);pointer-events:none;font:17px/1.42 "Crimson Pro",Georgia,serif}
+#tip .tn{font:700 18px/1.2 Cinzel,Georgia,serif;color:var(--c,var(--red))}
+#tip .tm{font:14px/1.35 "Source Sans 3",sans-serif;color:var(--mut);margin:4px 0 8px}
+#tip .tk{display:flex;flex-wrap:wrap;gap:5px;margin:0 0 8px}
+#tip .tk span{font:600 13px/1.2 "Source Sans 3",sans-serif;padding:3px 7px;border-radius:4px;background:var(--hd)}
+#tip p{margin:0}
+@media print{.bar,#tip,.side,.edge{display:none}.hero{print-color-adjust:exact;-webkit-print-color-adjust:exact}.tb tr.z>td,.tb th{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
+</style>
+<footer class="foot">
+  <div class="wrap">
+    <dl class="srcs">
+      <div><dt><span class="b LB">Básico</span></dt><dd>Tormenta20, Livro Básico — Capítulo 3: Equipamento, p. 140–163</dd></div>
+      <div><dt><span class="b HA">Heróis</span></dt><dd>Heróis de Arton — Capítulo 3: Arsenal dos Heróis, p. 216–243</dd></div>
+      <div><dt><span class="b DA">Deuses</span></dt><dd>Deuses de Arton — Capítulo 1: Equipamentos Religiosos, p. 48–54</dd></div>
+      <div><dt><span class="b AM">Ameaças</span></dt><dd>Ameaças de Arton — itens, p. 392–403</dd></div>
+    </dl>
+    <p>O número ao lado de cada livro é a página impressa onde o item é descrito. As descrições dos pop-ups resumem as regras para consulta rápida; o texto completo está nos livros. Tormenta20 e seus suplementos são publicados pela Jambô Editora.</p>
+  </div>
+</footer>
+
+<div id="tip" role="tooltip" hidden></div>
+
+<script>
+{
+const BK={LB:["Básico","Tormenta20 — Livro Básico"],HA:["Heróis","Heróis de Arton"],DA:["Deuses","Deuses de Arton"],AM:["Ameaças","Ameaças de Arton"]};
+const TAG={"Arremesso":"Arremessável"};
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const norm=s=>String(s).normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase();
+const tip=$("#tip"),q=$("#q"),qd=$("#qd"),cnt=$("#cnt"),none=$("#none"),tables=$$("table[data-t]"),secs=$$("main .sec"),books=new Set(Object.keys(BK));
+let R=[],cur=null,lastPT="mouse",timer=0;
+
+try{const s=JSON.parse(localStorage.getItem("emporio-arton")||"null");if(s&&Array.isArray(s.b)){books.clear();s.b.forEach(b=>{if(BK[b])books.add(b)});qd.checked=s.d!==false}}catch(e){}
+
+const abbr=v=>v.replace(/corte/gi,"C").replace(/impacto/gi,"I").replace(/perfuração/gi,"P");
+const badges=s=>s.map(([b,p])=>`<span class="b ${b}" title="${esc(BK[b][1])}, p. ${p}"><span class="bl">${BK[b][0]}</span><span class="bs">${b}</span> ${p}</span>`).join("");
+
+function build(){
+  for(const tb of tables){
+    const key=tb.dataset.t,groups=(tb.dataset.g||"").split("|").filter(Boolean),w=+tb.dataset.w||0,e=+tb.dataset.e||0,ncol=tb.tHead.rows[0].cells.length,cat=tb.dataset.c||"";
+    const recs=R.filter(r=>r.t===key),arm=key.startsWith("arm-");
+    const cell=(v,j)=>{
+      const cls=[j+1===w?"w":"",j+1===e?"ef":"",arm&&(j===1||j===2)?"dn":""].filter(Boolean).join(" ");
+      const txt=p=>arm&&j===1?esc(p).replace(/\//g,"/​"):esc(p);
+      let h=v.includes(" · ")?v.split(" · ").map(p=>`<span class="hy">${txt(p)}</span>`).join(""):txt(v);
+      if(arm&&j+1===w&&v!=="—")h=`<span class="lg">${esc(v)}</span><span class="sm">${esc(abbr(v))}</span>`;
+      return `<td${cls?` class="${cls}"`:""}>${h}</td>`;
+    };
+    const row=r=>{
+      r.cat=[cat,r.g].filter(Boolean).join(" · ");
+      const b=badges(r.s);
+      return `<tr data-i="${r.i}"><td><span class="nm" tabindex="0" data-i="${r.i}">${esc(r.n)}</span>${r.x?`<span class="x">${esc(r.x)}</span>`:""}<span class="bm">${b}</span></td>${r.c.map(cell).join("")}<td class="src">${b}</td></tr>`;
+    };
+    let h="";
+    if(groups.length){for(const g of groups){const rs=recs.filter(r=>r.g===g);if(rs.length)h+=`<tr class="gr"><td colspan="${ncol}">${esc(g)}</td></tr>`+rs.map(row).join("")}}
+    else h=recs.map(row).join("");
+    tb.tBodies[0].innerHTML=h;
+  }
+  for(const tr of $$("tbody tr[data-i]"))R[tr.dataset.i].el=tr;
+}
+
+function apply(){
+  const terms=norm(q.value).trim().split(/\s+/).filter(Boolean),deep=qd.checked;
+  let shown=0;
+  for(const r of R){
+    if(!r.el)continue;
+    const hay=deep?r.h:r.hn,v=r.s.some(([b])=>books.has(b))&&terms.every(t=>hay.includes(t));
+    r.el.hidden=!v;if(v)shown++;
+  }
+  for(const tb of tables){
+    let n=0,any=false,gr=null,ga=false;
+    for(const tr of tb.tBodies[0].rows){
+      if(tr.classList.contains("gr")){if(gr)gr.hidden=!ga;gr=tr;ga=false;n=0;continue}
+      if(tr.hidden||!tr.dataset.i)continue;
+      tr.classList.toggle("z",n%2===0);n++;ga=true;any=true;
+    }
+    if(gr)gr.hidden=!ga;
+    tb.parentElement.hidden=!any;
+  }
+  for(const s of secs){
+    const c=s.querySelectorAll("tbody tr[data-i]:not([hidden])").length,a=$(`.toc a[href="#${s.id}"]`);
+    s.hidden=!c;
+    if(a){a.querySelector("i").textContent=c;a.classList.toggle("zero",!c)}
+  }
+  cnt.textContent=shown===R.length?`${R.length} itens`:`${shown} de ${R.length} itens`;
+  none.hidden=shown>0;
+  if(cur&&cur.closest("[hidden]"))hide();
+  try{localStorage.setItem("emporio-arton",JSON.stringify({b:[...books],d:qd.checked}))}catch(e){}
+}
+
+function show(el){
+  const r=R[el.dataset.i];if(!r)return;
+  const k=(r.k||[]).map(t=>TAG[t]||t),chips=[r.x,...k].filter(Boolean);
+  tip.style.setProperty("--c",`var(--${r.s[0][0]})`);
+  tip.innerHTML=`<div class="tn">${esc(r.n)}</div><div class="tm">${r.s.map(([b,p])=>`${esc(BK[b][1])}, p. ${p}`).join("<br>")}<br>${esc(r.cat||"")}</div>${chips.length?`<div class="tk">${chips.map(t=>`<span>${esc(t)}</span>`).join("")}</div>`:""}<p>${esc(r.d)}</p>`;
+  tip.hidden=false;cur=el;place();
+}
+function hide(){tip.hidden=true;cur=null}
+function place(){
+  if(!cur)return;
+  const b=cur.getBoundingClientRect();
+  if(b.bottom<0||b.top>innerHeight){hide();return}
+  const w=tip.offsetWidth,h=tip.offsetHeight,vw=document.documentElement.clientWidth;
+  const x=Math.min(Math.max(12,b.left),vw-w-12);
+  let y=b.bottom+8;
+  if(y+h>innerHeight-12)y=b.top-h-8;
+  if(y<12)y=Math.max(12,innerHeight-h-12);
+  tip.style.transform=`translate(${Math.round(x)}px,${Math.round(y)}px)`;
+}
+
+document.addEventListener("pointerdown",e=>{lastPT=e.pointerType},true);
+document.addEventListener("pointerover",e=>{if(e.pointerType!=="mouse")return;const el=e.target.closest(".nm");if(el&&el!==cur)show(el)});
+document.addEventListener("pointerout",e=>{if(e.pointerType!=="mouse"||!cur)return;if(e.target.closest(".nm")===cur&&!(e.relatedTarget&&cur.contains(e.relatedTarget)))hide()});
+document.addEventListener("click",e=>{if(lastPT==="mouse")return;const el=e.target.closest(".nm");if(el){if(el===cur)hide();else show(el)}else if(cur)hide()});
+document.addEventListener("focusin",e=>{const el=e.target.closest&&e.target.closest(".nm");if(el&&lastPT==="mouse"&&el!==cur)show(el)});
+document.addEventListener("focusout",e=>{if(cur&&e.target===cur&&lastPT==="mouse")hide()});
+document.addEventListener("keydown",e=>{if(e.key==="Escape")hide()});
+addEventListener("scroll",place,{passive:true});
+addEventListener("resize",place);
+
+q.addEventListener("input",()=>{clearTimeout(timer);timer=setTimeout(apply,120)});
+q.addEventListener("keydown",e=>{if(e.key==="Escape"&&q.value){q.value="";apply()}});
+qd.addEventListener("change",apply);
+for(const b of $$(".bk")){
+  b.setAttribute("aria-pressed",books.has(b.dataset.b));
+  b.addEventListener("click",()=>{const k=b.dataset.b;if(books.has(k))books.delete(k);else books.add(k);b.setAttribute("aria-pressed",books.has(k));apply()});
+}
+$("#clr").addEventListener("click",()=>{q.value="";for(const k in BK)books.add(k);for(const b of $$(".bk"))b.setAttribute("aria-pressed","true");apply();q.focus()});
+
+fetch("itens.json").then(r=>{if(!r.ok)throw new Error("HTTP "+r.status);return r.json()}).then(d=>{
+  R=d.map((r,i)=>Object.assign({},r,{i,hn:norm(r.n+" "+(r.x||"")),h:norm([r.n,r.x||"",r.d,...(r.k||[]).map(t=>TAG[t]||t),...r.c].join(" "))}));
+  build();apply();
+  if(location.hash){const t=document.getElementById(location.hash.slice(1));if(t)t.scrollIntoView()}
+}).catch(err=>{
+  for(const tb of tables)tb.tBodies[0].innerHTML=`<tr><td class="ld" colspan="${tb.tHead.rows[0].cells.length}">Não foi possível carregar os itens (${esc(err.message)}). Recarregue a página.</td></tr>`;
+});
+}
+</script>
+</body>
+</html>
