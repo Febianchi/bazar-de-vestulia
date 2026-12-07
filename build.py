@@ -12,7 +12,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE / "dados"))
-from data4 import T  # noqa: E402
+from data5 import T  # noqa: E402  (cada dataN importa e estende o T do anterior)
 
 SITE = HERE / "site"
 WIDTH = {"A": 10, "M": 6, "R": 7, "G": 5, "E": 6, "P": 4, "N": 4, "S": 8}

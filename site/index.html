@@ -39,13 +39,14 @@
       <a href="#armaduras">Armaduras <i></i></a>
       <a href="#itens-gerais">Itens Gerais <i></i></a>
       <a href="#alquimia">Alquimia <i></i></a>
+      <a href="#esotericos">Esotéricos <i></i></a>
       <a href="#vestuario">Vestuário <i></i></a>
       <a href="#alimentacao">Alimentação <i></i></a>
       <a href="#animais-veiculos">Animais <i></i></a>
       <a href="#servicos">Serviços <i></i></a>
       <a href="#itens-superiores">Melhorias e materiais <i></i></a>
+      <a href="#encantos">Encantos <i></i></a>
       <a href="#itens-magicos">Itens mágicos <i></i></a>
-      <a href="#esotericos">Esotéricos <i></i></a>
     </nav>
   </div>
 </div>
@@ -283,6 +284,35 @@
         </aside>
       </div>
     </section>
+    <section class="sec" id="esotericos">
+      <div class="section-rule" aria-hidden="true">
+        <svg class="section-rule-wing" viewBox="0 0 300 64" preserveAspectRatio="none" focusable="false">
+          <use href="assets/entrelacos.svg#esotericos"></use>
+        </svg>
+        <svg viewBox="0 0 72 64" focusable="false">
+          <use href="assets/separadores.svg#no-central"></use>
+          <use class="section-symbol" href="assets/separadores.svg#esotericos" x="18" y="14" width="36" height="36"></use>
+        </svg>
+        <svg class="section-rule-wing section-rule-wing-right" viewBox="0 0 300 64" preserveAspectRatio="none" focusable="false">
+          <use href="assets/entrelacos.svg#esotericos"></use>
+        </svg>
+      </div>
+      <h2>Esotéricos</h2>
+      <p class="lede">Focos de conjuradores: varinhas, cajados, tomos e objetos sagrados que melhoram magias.</p>
+      <div class="cols">
+        <div class="frame">
+          <div class="scroll"><table class="tb" data-t="esotericos" data-c="Esotéricos">
+            <thead><tr><th>Item</th><th>Preço</th><th><span class="lg">Espaços</span><span class="sm">Esp.</span></th><th class="src">Fonte</th></tr></thead>
+            <tbody><tr><td class="ld" colspan="4">Carregando…</td></tr></tbody></table></div>
+        </div>
+        <aside class="side">
+          <div class="q">
+            <h3>Usando esotéricos</h3>
+            <p>Precisam estar empunhados na mão que gesticula ao lançar a magia (a estola é a exceção: pode ser vestida). Cada magia recebe os benefícios de um só esotérico. Fabricar pede treino em Misticismo (CD 20).</p>
+          </div>
+        </aside>
+      </div>
+    </section>
     <section class="sec" id="vestuario">
       <div class="section-rule" aria-hidden="true">
         <svg class="section-rule-wing" viewBox="0 0 300 64" preserveAspectRatio="none" focusable="false">
@@ -449,6 +479,48 @@
         </aside>
       </div>
     </section>
+    <section class="sec" id="encantos">
+      <div class="section-rule" aria-hidden="true">
+        <svg class="section-rule-wing" viewBox="0 0 300 64" preserveAspectRatio="none" focusable="false">
+          <use href="assets/entrelacos.svg#encantos"></use>
+        </svg>
+        <svg viewBox="0 0 72 64" focusable="false">
+          <use href="assets/separadores.svg#no-central"></use>
+          <use class="section-symbol" href="assets/separadores.svg#encantos" x="18" y="14" width="36" height="36"></use>
+        </svg>
+        <svg class="section-rule-wing section-rule-wing-right" viewBox="0 0 300 64" preserveAspectRatio="none" focusable="false">
+          <use href="assets/entrelacos.svg#encantos"></use>
+        </svg>
+      </div>
+      <h2>Encantos de armas</h2>
+      <p class="lede">Encantos tornam uma arma mágica: menor com um encanto, média com dois, maior com três. Como nas melhorias, o preço e a CD de fabricação sobem pelo número de encantos, não por qual encanto é — veja a tabela ao lado. As maldições, no fim da tabela, não se compram: o mestre as coloca em itens amaldiçoados.</p>
+      <div class="cols">
+        <div class="frame">
+          <div class="scroll"><table class="tb" data-t="encantos" data-g="Encantos de Armas|Maldições de Armas" data-e="1" data-c="Encantos">
+            <thead><tr><th>Encanto</th><th>Efeito</th><th class="src">Fonte</th></tr></thead>
+            <tbody><tr><td class="ld" colspan="3">Carregando…</td></tr></tbody></table></div>
+          <p class="note">Encantos marcados com “exige” só entram numa arma que já tenha o encanto exigido; cada um conta como um encanto, então o par conta como dois no preço e na CD. Ex.: formidável + energética = item médio, +T$ 36.000 e CD +15.</p>
+        </div>
+        <aside class="side">
+          <div class="q">
+            <h3>Preço e CD por número de encantos</h3>
+            <p>Somados ao preço da arma e à CD do teste de Ofício para fabricá-la (Tabela 8-7).</p>
+            <dl>
+              <dt>1 encanto</dt><dd>+T$ 18.000, CD +10</dd>
+              <dt>2 encantos</dt><dd>+T$ 36.000, CD +15</dd>
+              <dt>3 encantos</dt><dd>+T$ 72.000, CD +20</dd>
+            </dl>
+            <p>Uma espada longa com um encanto custa T$ 18.015; fabricá-la exige um gasto de T$ 6.005 e um teste de Ofício contra CD 30.</p>
+            <h3>Superior e encantado</h3>
+            <p>Um mesmo item pode ter melhorias e encantos: some os modificadores de preço e CD. Uma espada longa com quatro melhorias e três encantos (o máximo possível) custa T$ 90.015; fabricá-la exige um gasto de T$ 30.005 e um teste de Ofício contra CD 60. Bônus por encantos não se acumulam.</p>
+            <h3>Custo em PM</h3>
+            <p>Quem fabrica sacrifica para sempre 1 PM (item menor), 2 PM (médio) ou 3 PM (maior). Se destruir o item que criou, recupera esses PM.</p>
+            <h3>Maldições</h3>
+            <p>Até três por item. Quem usa o item (veste ou emprega para seu propósito) não consegue se livrar dele até se livrar da maldição. Purificação com +3 PM livra o portador do item, mas não remove a maldição do item: isso exige Desejo, Intervenção Divina ou uma ação específica definida pelo mestre.</p>
+          </div>
+        </aside>
+      </div>
+    </section>
   </div>
   <div class="panel" id="emporio" role="tabpanel" aria-labelledby="aba-emporio" tabindex="0" hidden>
     <section class="sec" id="itens-magicos">
@@ -473,43 +545,14 @@
         </table></div>
       </div>
     </section>
-    <section class="sec" id="esotericos">
-      <div class="section-rule" aria-hidden="true">
-        <svg class="section-rule-wing" viewBox="0 0 300 64" preserveAspectRatio="none" focusable="false">
-          <use href="assets/entrelacos.svg#esotericos"></use>
-        </svg>
-        <svg viewBox="0 0 72 64" focusable="false">
-          <use href="assets/separadores.svg#no-central"></use>
-          <use class="section-symbol" href="assets/separadores.svg#esotericos" x="18" y="14" width="36" height="36"></use>
-        </svg>
-        <svg class="section-rule-wing section-rule-wing-right" viewBox="0 0 300 64" preserveAspectRatio="none" focusable="false">
-          <use href="assets/entrelacos.svg#esotericos"></use>
-        </svg>
-      </div>
-      <h2>Esotéricos</h2>
-      <p class="lede">Focos de conjuradores: varinhas, cajados, tomos e objetos sagrados que melhoram magias.</p>
-      <div class="cols">
-        <div class="frame">
-          <div class="scroll"><table class="tb" data-t="esotericos" data-c="Esotéricos">
-            <thead><tr><th>Item</th><th>Preço</th><th><span class="lg">Espaços</span><span class="sm">Esp.</span></th><th class="src">Fonte</th></tr></thead>
-            <tbody><tr><td class="ld" colspan="4">Carregando…</td></tr></tbody></table></div>
-        </div>
-        <aside class="side">
-          <div class="q">
-            <h3>Usando esotéricos</h3>
-            <p>Precisam estar empunhados na mão que gesticula ao lançar a magia (a estola é a exceção: pode ser vestida). Cada magia recebe os benefícios de um só esotérico. Fabricar pede treino em Misticismo (CD 20).</p>
-          </div>
-        </aside>
-      </div>
-    </section>
   </div>
 </main>
 
 <footer class="foot">
   <div class="wrap">
     <dl class="srcs">
-      <div><dt><span class="b LB">Básico</span></dt><dd>Tormenta20, Livro Básico — Equipamento, p. 140–167 · Itens Mágicos, p. 336–343</dd></div>
-      <div><dt><span class="b HA">Heróis</span></dt><dd>Heróis de Arton — Capítulo 3: Arsenal dos Heróis, p. 216–243</dd></div>
+      <div><dt><span class="b LB">Básico</span></dt><dd>Tormenta20, Livro Básico — Equipamento, p. 140–167 · Itens Mágicos, p. 333–343</dd></div>
+      <div><dt><span class="b HA">Heróis</span></dt><dd>Heróis de Arton — Capítulo 3: Arsenal dos Heróis, p. 216–272</dd></div>
       <div><dt><span class="b DA">Deuses</span></dt><dd>Deuses de Arton — Capítulo 1: Equipamentos Religiosos, p. 48–54</dd></div>
       <div><dt><span class="b AM">Ameaças</span></dt><dd>Ameaças de Arton — itens, p. 392–403</dd></div>
     </dl>

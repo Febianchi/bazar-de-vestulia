@@ -49,4 +49,9 @@
     <circle cx="24" cy="20" r="13"/>
     <path d="M16 33h16m-13 0v3l-4 4h18l-4-4v-3m-5-20 2 5 5 2-5 2-2 5-2-5-5-2 5-2 2-5Z"/>
   </symbol>
+  <symbol id="encantos" viewBox="0 0 48 48">
+    <path d="M24 5l3 4v19h-6V9l3-4Zm0 6v15m-9 2h18m-9 0v8"/>
+    <circle cx="24" cy="39" r="2.5"/>
+    <path d="M37 8v8m-4-4h8M10 20v6m-3-3h6m26 9v6m-3-3h6"/>
+  </symbol>
 </svg>

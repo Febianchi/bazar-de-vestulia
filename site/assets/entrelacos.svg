@@ -109,4 +109,16 @@
       <use href="#fios"/>
     </g>
   </symbol>
+
+  <symbol id="encantos" viewBox="0 0 300 64">
+    <g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M4 32h5m6 0h18m4-11v22m4-16h104l16 5-16 5H41Zm6 5h96"/>
+      <circle cx="12" cy="32" r="3"/>
+      <path d="M17 28h14v8H17"/>
+      <path d="M161 32c19 0 30-9 49-9m-49 9c19 0 30 9 49 9"/>
+      <path d="M60 12v8m-4-4h8m60 27v8m-4-4h8m-53-39 2 4-2 4-2-4Zm62 0 2 4-2 4-2-4ZM90 46l2 4-2 4-2-4Z"/>
+      <path d="M44 20c22-9 44 4 66-2s30-6 40 0M44 44c22 9 44-4 66 2s30 6 40 0" stroke-dasharray="2 6"/>
+      <use href="#fios"/>
+    </g>
+  </symbol>
 </svg>
