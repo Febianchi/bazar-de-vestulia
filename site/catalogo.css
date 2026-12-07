@@ -107,13 +107,6 @@ button { cursor: pointer; }
   margin-bottom: clamp(10px, 1.4vw, 17px);
   color: var(--ornament);
 }
-.section-rule::before, .section-rule::after {
-  content: "";
-  height: var(--rule-height);
-  background-color: currentColor;
-  mask: url("assets/entrelaco.svg") center / 100% 100% no-repeat;
-}
-.section-rule::after { transform: scaleX(-1); }
 .section-rule svg {
   display: block;
   height: var(--rule-height);
@@ -124,6 +117,8 @@ button { cursor: pointer; }
   stroke-linecap: round;
   stroke-linejoin: round;
 }
+.section-rule .section-rule-wing { width: 100%; stroke-width: 1.5; }
+.section-rule-wing-right { transform: scaleX(-1); }
 .section-rule .section-symbol { color: var(--moss); stroke-width: 1.9; }
 .sec > h2 { margin: 0 0 2px; color: var(--moss); font: 700 clamp(36px, 4.6vw, 59px)/.98 var(--display); letter-spacing: -.025em; }
 .lede { max-width: 70ch; margin: 7px 0 19px; color: var(--mut); font-size: 17px; }
@@ -201,6 +196,7 @@ button { cursor: pointer; }
   .srch { flex-basis: 100%; max-width: none; }
   .bk { min-height: 37px; }
   .chk { min-height: 32px; }
+  .section-rule .section-rule-wing { stroke-width: 1.9; }
   .tb { font-size: 13px; }
   .tb th { padding: 8px 5px; }
   .tb th:first-child { padding-left: 7px; white-space: normal; font-size: 14px; }
