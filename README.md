@@ -39,14 +39,6 @@ Os itens moram em `dados/`. Cada linha é uma tupla. Um exemplo de arma:
 Uma categoria ou grupo novo também precisa de uma tabela (ou de um nome no `data-g`) em
 `site/index.html`; o `build.py` avisa quando falta.
 
-## Regras da casa
-
-- **Descrições com palavras próprias.** Os pop-ups resumem as regras para consulta rápida.
-  Não copie o texto dos livros — é material protegido da Jambô Editora.
-- **Não suba PDFs dos livros** para o repositório.
-- Conferência opcional contra os PDFs: coloque-os numa pasta `pdfs/` (fora do git) e rode
-  `python3 build.py --check-pdf` (ajuste os nomes dos arquivos em `build.py`).
-
 ## Publicação
 
 Cada push na branch `main` publica a página no GitHub Pages pelo workflow em
