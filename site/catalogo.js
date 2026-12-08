@@ -12,7 +12,7 @@ const toolbar = $(".ctl");
 const categoryNav = $(".toc");
 const categories = new Map(secs.map(section => [section.id, $(`.toc a[href="#${section.id}"]`)]));
 const searchLabels = {
-  bazar: "Buscar equipamento, efeito ou perícia",
+  bazar: "Buscar equipamento, poção, efeito ou perícia",
   cidade: "Buscar serviço, melhoria, material ou encanto",
   emporio: "Buscar item mágico ou efeito",
 };

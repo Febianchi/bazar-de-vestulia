@@ -40,13 +40,14 @@
       <a href="#itens-gerais">Itens Gerais <i></i></a>
       <a href="#alquimia">Alquimia <i></i></a>
       <a href="#esotericos">Esotéricos <i></i></a>
+      <a href="#pocoes">Poções &amp; Pergaminhos <i></i></a>
       <a href="#vestuario">Vestuário <i></i></a>
       <a href="#alimentacao">Alimentação <i></i></a>
       <a href="#animais-veiculos">Animais <i></i></a>
       <a href="#servicos">Serviços <i></i></a>
-      <a href="#itens-superiores">Melhorias e materiais <i></i></a>
+      <a href="#itens-superiores">Melhorias &amp; Materiais <i></i></a>
       <a href="#encantos">Encantos <i></i></a>
-      <a href="#itens-magicos">Itens mágicos <i></i></a>
+      <a href="#itens-magicos">Itens Mágicos <i></i></a>
     </nav>
   </div>
 </div>
@@ -313,6 +314,44 @@
         </aside>
       </div>
     </section>
+    <section class="sec" id="pocoes">
+      <div class="section-rule" aria-hidden="true">
+        <svg class="section-rule-wing" viewBox="0 0 300 64" preserveAspectRatio="none" focusable="false">
+          <use href="assets/entrelacos.svg#pocoes"></use>
+        </svg>
+        <svg viewBox="0 0 72 64" focusable="false">
+          <use href="assets/separadores.svg#no-central"></use>
+          <use class="section-symbol" href="assets/separadores.svg#pocoes" x="18" y="14" width="36" height="36"></use>
+        </svg>
+        <svg class="section-rule-wing section-rule-wing-right" viewBox="0 0 300 64" preserveAspectRatio="none" focusable="false">
+          <use href="assets/entrelacos.svg#pocoes"></use>
+        </svg>
+      </div>
+      <h2>Poções &amp; Pergaminhos</h2>
+      <p class="lede">Magias guardadas para uso único. Poções se bebem; óleos se aplicam num objeto; granadas se arremessam. Pergaminhos são lidos em voz alta e viram cinzas. Poções na ordem da Tabela 8-12; pergaminhos pelo custo básico de cada círculo.</p>
+      <div class="cols">
+        <div class="frame">
+          <div class="scroll"><table class="tb" data-t="pocoes" data-g="Poções|Pergaminhos" data-c="Poções &amp; Pergaminhos">
+            <thead><tr><th>Item</th><th>Preço</th><th class="src">Fonte</th></tr></thead>
+            <tbody><tr><td class="ld" colspan="3">Carregando…</td></tr></tbody></table></div>
+        </div>
+        <aside class="side">
+          <div class="q">
+            <h3>Preço</h3>
+            <p>T$ 30 × o custo em PM da magia ao quadrado; nas poções, os aprimoramentos entram nesse custo. Fabricar custa um terço disso e exige um teste de Ofício contra CD 20 + o custo em PM da magia.</p>
+            <dl>
+              <dt>1 PM</dt><dd>T$ 30</dd>
+              <dt>3 PM</dt><dd>T$ 270</dd>
+              <dt>6 PM</dt><dd>T$ 1.080</dd>
+              <dt>10 PM</dt><dd>T$ 3.000</dd>
+              <dt>15 PM</dt><dd>T$ 6.750</dd>
+            </dl>
+            <h3>Categoria</h3>
+            <p>Magias de 1º e 2º círculos geram itens menores; de 3º e 4º, médios; de 5º, maiores. Cada poção ou pergaminho ocupa meio espaço.</p>
+          </div>
+        </aside>
+      </div>
+    </section>
     <section class="sec" id="vestuario">
       <div class="section-rule" aria-hidden="true">
         <svg class="section-rule-wing" viewBox="0 0 300 64" preserveAspectRatio="none" focusable="false">
@@ -451,7 +490,7 @@
           <use href="assets/entrelacos.svg#itens-superiores"></use>
         </svg>
       </div>
-      <h2>Melhorias e materiais especiais</h2>
+      <h2>Melhorias &amp; Materiais Especiais</h2>
       <p class="lede">Melhorias (uma a quatro por item) e os materiais especiais que podem banhá-los ou constituí-los. O preço e a CD de fabricação sobem pelo número de melhorias do item, não por qual melhoria é — veja a tabela ao lado.</p>
       <div class="cols">
         <div class="frame">
@@ -492,7 +531,7 @@
           <use href="assets/entrelacos.svg#encantos"></use>
         </svg>
       </div>
-      <h2>Encantos de armas</h2>
+      <h2>Encantos de Armas</h2>
       <p class="lede">Encantos tornam uma arma mágica: menor com um encanto, média com dois, maior com três. Como nas melhorias, o preço e a CD de fabricação sobem pelo número de encantos, não por qual encanto é — veja a tabela ao lado. As maldições, no fim da tabela, não se compram: o mestre as coloca em itens amaldiçoados.</p>
       <div class="cols">
         <div class="frame">
@@ -536,13 +575,43 @@
           <use href="assets/entrelacos.svg#itens-magicos"></use>
         </svg>
       </div>
-      <h2>Itens mágicos</h2>
-      <p class="lede">Uma seleção de acessórios, armas, armaduras e escudos encantados do Livro Básico.</p>
-      <div class="frame">
-        <div class="scroll"><table class="tb" data-t="magicos" data-g="Acessórios mágicos|Armas mágicas|Armaduras e escudos mágicos" data-e="3" data-c="Itens mágicos">
-          <thead><tr><th>Item</th><th>Preço</th><th>Espaços</th><th>Efeito</th><th class="src">Fonte</th></tr></thead>
-          <tbody><tr><td class="ld" colspan="5">Carregando…</td></tr></tbody>
-        </table></div>
+      <h2>Itens Mágicos</h2>
+      <p class="lede">Itens mágicos específicos, cada um com nome, poderes e preço próprios. Em cada tabela, os itens estão separados pela categoria — menor, médio ou maior —, que define a CD para fabricá-los. Itens litúrgicos do Deuses de Arton trazem o deus ao lado do nome.</p>
+      <div class="cols">
+        <div class="frame">
+          <div class="scroll"><table class="tb" data-t="mag-armas" data-g="Itens Menores — CD 30|Itens Médios — CD 40|Itens Maiores — CD 50" data-e="2" data-c="Armas Mágicas">
+            <thead><tr><th>Armas Mágicas</th><th>Preço</th><th>Efeito</th><th class="src">Fonte</th></tr></thead>
+            <tbody><tr><td class="ld" colspan="4">Carregando…</td></tr></tbody></table></div>
+          <div class="scroll"><table class="tb" data-t="mag-armaduras" data-g="Itens Menores — CD 30|Itens Médios — CD 40|Itens Maiores — CD 50" data-e="2" data-c="Armaduras &amp; Escudos Mágicos">
+            <thead><tr><th>Armaduras &amp; Escudos Mágicos</th><th>Preço</th><th>Efeito</th><th class="src">Fonte</th></tr></thead>
+            <tbody></tbody></table></div>
+          <div class="scroll"><table class="tb" data-t="mag-esotericos" data-g="Itens Menores — CD 30|Itens Médios — CD 40|Itens Maiores — CD 50" data-e="2" data-c="Esotéricos Mágicos">
+            <thead><tr><th>Esotéricos Mágicos</th><th>Preço</th><th>Efeito</th><th class="src">Fonte</th></tr></thead>
+            <tbody></tbody></table></div>
+          <div class="scroll"><table class="tb" data-t="mag-acessorios" data-g="Itens Menores — CD 30|Itens Médios — CD 40|Itens Maiores — CD 50" data-e="2" data-c="Acessórios Mágicos">
+            <thead><tr><th>Acessórios Mágicos</th><th>Preço</th><th>Efeito</th><th class="src">Fonte</th></tr></thead>
+            <tbody></tbody></table></div>
+        </div>
+        <aside class="side">
+          <div class="q">
+            <h3>Fabricação</h3>
+            <p>A categoria do item define a CD do teste de Ofício — armeiro para armas e armaduras, artesão para acessórios — e quantos PM o fabricante sacrifica para sempre.</p>
+            <dl>
+              <dt>Menor</dt><dd>CD 30, 1 PM</dd>
+              <dt>Médio</dt><dd>CD 40, 2 PM</dd>
+              <dt>Maior</dt><dd>CD 50, 3 PM</dd>
+            </dl>
+            <p>Itens específicos não recebem encantos além dos que já têm. Todas as armas e armaduras específicas do Livro Básico são itens maiores.</p>
+            <h3>Itens litúrgicos</h3>
+            <p>Os itens com nome de deus vêm do Deuses de Arton. Só devotos do deus podem fabricá-los, e os poderes mágicos só despertam nas mãos de um devoto. Identificá-los exige Religião (devotos do deus recebem +5).</p>
+            <h3>Achados, não fabricados</h3>
+            <p>Chifre de unicórnio, fragmento de filactério, grilhão de descrença e pistola demoníaca não podem ser fabricados: só se obtêm da criatura ou do pacto de origem. O preço vale para compra e venda.</p>
+            <h3>Esotéricos</h3>
+            <p>Pilão conspurcado, fragmento de filactério e varinha da generosidade são chamados de acessórios nos livros, mas contam como esotéricos — por isso estão nessa tabela.</p>
+            <h3>Artefatos</h3>
+            <p>Artefatos, como o amuleto do abutre e o rompedor da realidade, não aparecem aqui: não têm preço e não podem ser comprados nem fabricados.</p>
+          </div>
+        </aside>
       </div>
     </section>
   </div>
@@ -551,9 +620,9 @@
 <footer class="foot">
   <div class="wrap">
     <dl class="srcs">
-      <div><dt><span class="b LB">Básico</span></dt><dd>Tormenta20, Livro Básico — Equipamento, p. 140–167 · Itens Mágicos, p. 333–343</dd></div>
+      <div><dt><span class="b LB">Básico</span></dt><dd>Tormenta20, Livro Básico — Equipamento, p. 140–167 · Itens Mágicos, p. 333–345</dd></div>
       <div><dt><span class="b HA">Heróis</span></dt><dd>Heróis de Arton — Capítulo 3: Arsenal dos Heróis, p. 216–272</dd></div>
-      <div><dt><span class="b DA">Deuses</span></dt><dd>Deuses de Arton — Capítulo 1: Equipamentos Religiosos, p. 48–54</dd></div>
+      <div><dt><span class="b DA">Deuses</span></dt><dd>Deuses de Arton — Capítulo 1: Equipamentos Religiosos, p. 48–54 · Itens Litúrgicos, p. 55–59</dd></div>
       <div><dt><span class="b AM">Ameaças</span></dt><dd>Ameaças de Arton — itens, p. 392–403</dd></div>
     </dl>
     <p>O número ao lado de cada livro é a página impressa onde o item é descrito. Selecione o nome de um item para ver a descrição e a referência. Tormenta20 e seus suplementos são publicados pela Jambô Editora.</p>

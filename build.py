@@ -15,7 +15,7 @@ sys.path.insert(0, str(HERE / "dados"))
 from data5 import T  # noqa: E402  (cada dataN importa e estende o T do anterior)
 
 SITE = HERE / "site"
-WIDTH = {"A": 10, "M": 6, "R": 7, "G": 5, "E": 6, "P": 4, "N": 4, "S": 8}
+WIDTH = {"A": 10, "M": 6, "R": 7, "G": 5, "E": 6, "P": 4, "N": 4, "S": 8, "I": 5}
 BOOKS = {"LB", "HA", "DA", "AM"}
 
 

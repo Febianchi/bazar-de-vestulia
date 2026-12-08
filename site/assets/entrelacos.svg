@@ -121,4 +121,20 @@
       <use href="#fios"/>
     </g>
   </symbol>
+
+  <symbol id="pocoes" viewBox="0 0 300 64">
+    <g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M4 32h14m23 0h14"/>
+      <path d="M25 20h10m-8 0v7.5a9 9 0 1 0 6 0V20m-10.5 17c4-2 8 2 15 0"/>
+      <circle cx="28" cy="41" r="1.2"/>
+      <path d="M59 18h94M59 46h94"/>
+      <ellipse cx="59" cy="32" rx="4" ry="14"/>
+      <ellipse cx="153" cy="32" rx="4" ry="14"/>
+      <path d="M70 26h72M70 32h72M70 38h44" stroke-dasharray="8 4"/>
+      <circle cx="132" cy="39" r="4"/>
+      <path d="M157 32c19 0 34-9 53-9m-53 9c19 0 34 9 53 9"/>
+      <path d="M45 10v6m-3-3h6m134-7 2 4-2 4-2-4Zm0 42 2 4-2 4-2-4Z"/>
+      <use href="#fios"/>
+    </g>
+  </symbol>
 </svg>

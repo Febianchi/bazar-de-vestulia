@@ -54,4 +54,11 @@
     <circle cx="24" cy="39" r="2.5"/>
     <path d="M37 8v8m-4-4h8M10 20v6m-3-3h6m26 9v6m-3-3h6"/>
   </symbol>
+  <symbol id="pocoes" viewBox="0 0 48 48">
+    <path d="M22 8V4h4v4m-7 0h10m-8 0v9a12 12 0 1 0 6 0V8"/>
+    <path d="M13 30c5-3 11 3 22 0"/>
+    <circle cx="21" cy="35" r="1.6"/>
+    <circle cx="27.5" cy="36.5" r="1"/>
+    <path d="M37 8v6m-3-3h6M10 14v4m-2-2h4"/>
+  </symbol>
 </svg>
