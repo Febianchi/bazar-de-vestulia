@@ -531,19 +531,31 @@
           <use href="assets/entrelacos.svg#encantos"></use>
         </svg>
       </div>
-      <h2>Encantos de Armas</h2>
-      <p class="lede">Encantos tornam uma arma mágica: menor com um encanto, média com dois, maior com três. Como nas melhorias, o preço e a CD de fabricação sobem pelo número de encantos, não por qual encanto é — veja a tabela ao lado. As maldições, no fim da tabela, não se compram: o mestre as coloca em itens amaldiçoados.</p>
+      <h2>Encantos &amp; Maldições</h2>
+      <p class="lede">Encantos tornam um item mágico: menor com um encanto, médio com dois, maior com três. Como nas melhorias, o preço e a CD de fabricação sobem pelo número de encantos, não por qual encanto é — veja a tabela ao lado. Cada tipo de item tem seus próprios encantos. As maldições não se compram: o mestre as coloca em itens amaldiçoados.</p>
       <div class="cols">
         <div class="frame">
           <div class="scroll"><table class="tb" data-t="encantos" data-g="Encantos de Armas|Maldições de Armas" data-e="1" data-c="Encantos">
             <thead><tr><th>Encanto</th><th>Efeito</th><th class="src">Fonte</th></tr></thead>
             <tbody><tr><td class="ld" colspan="3">Carregando…</td></tr></tbody></table></div>
-          <p class="note">Encantos marcados com “exige” só entram numa arma que já tenha o encanto exigido; cada um conta como um encanto, então o par conta como dois no preço e na CD. Ex.: formidável + energética = item médio, +T$ 36.000 e CD +15.</p>
+          <div class="scroll"><table class="tb" data-t="encantos-armaduras" data-g="Encantos de Armaduras &amp; Escudos" data-e="1" data-c="Encantos">
+            <thead><tr><th>Encanto</th><th>Efeito</th><th class="src">Fonte</th></tr></thead>
+            <tbody></tbody></table></div>
+          <div class="scroll"><table class="tb" data-t="encantos-esotericos" data-g="Encantos de Esotéricos" data-e="1" data-c="Encantos">
+            <thead><tr><th>Encanto</th><th>Efeito</th><th class="src">Fonte</th></tr></thead>
+            <tbody></tbody></table></div>
+          <div class="scroll"><table class="tb" data-t="encantos-acessorios" data-g="Encantos de Acessórios" data-e="1" data-c="Encantos">
+            <thead><tr><th>Encanto</th><th>Efeito</th><th class="src">Fonte</th></tr></thead>
+            <tbody></tbody></table></div>
+          <div class="scroll"><table class="tb" data-t="maldicoes" data-g="Maldições de Armaduras, Escudos e Acessórios" data-e="1" data-c="Maldições">
+            <thead><tr><th>Maldição</th><th>Efeito</th><th class="src">Fonte</th></tr></thead>
+            <tbody></tbody></table></div>
+          <p class="note">Encantos marcados com “exige” só entram num item que já tenha o encanto exigido (nos esotéricos, “outro encanto” vale qualquer um); cada um conta como um encanto, então o par conta como dois no preço e na CD. Ex.: formidável + energética = item médio, +T$ 36.000 e CD +15.</p>
         </div>
         <aside class="side">
           <div class="q">
             <h3>Preço e CD por número de encantos</h3>
-            <p>Somados ao preço da arma e à CD do teste de Ofício para fabricá-la (Tabela 8-7).</p>
+            <p>Somados ao preço do item e à CD do teste de Ofício para fabricá-lo (Tabela 8-7). Vale para armas, armaduras, escudos, esotéricos e acessórios.</p>
             <dl>
               <dt>1 encanto</dt><dd>+T$ 18.000, CD +10</dd>
               <dt>2 encantos</dt><dd>+T$ 36.000, CD +15</dd>
@@ -552,6 +564,8 @@
             <p>Uma espada longa com um encanto custa T$ 18.015; fabricá-la exige um gasto de T$ 6.005 e um teste de Ofício contra CD 30.</p>
             <h3>Superior e encantado</h3>
             <p>Um mesmo item pode ter melhorias e encantos: some os modificadores de preço e CD. Uma espada longa com quatro melhorias e três encantos (o máximo possível) custa T$ 90.015; fabricá-la exige um gasto de T$ 30.005 e um teste de Ofício contra CD 60. Bônus por encantos não se acumulam.</p>
+            <h3>Encantos de acessórios</h3>
+            <p>Vão em itens gerais (exceto esotéricos), e cada um diz em que tipo de item entra: vestuário, ferramenta ou qualquer item. Animado e esmagador só entram em escudos.</p>
             <h3>Custo em PM</h3>
             <p>Quem fabrica sacrifica para sempre 1 PM (item menor), 2 PM (médio) ou 3 PM (maior). Se destruir o item que criou, recupera esses PM.</p>
             <h3>Maldições</h3>

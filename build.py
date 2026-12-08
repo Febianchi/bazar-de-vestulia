@@ -2,6 +2,7 @@
 
 Uso: python3 build.py [--check-pdf]
 """
+import html as htmllib
 import json
 import re
 import subprocess
@@ -87,7 +88,7 @@ print(f"  json: {(SITE / 'itens.json').stat().st_size / 1024:.1f} KB")
 html = SITE / "index.html"
 if html.exists():
     h = html.read_text(encoding="utf-8")
-    tables = dict(re.findall(r'data-t="([^"]+)"(?: data-g="([^"]*)")?', h))
+    tables = {t: htmllib.unescape(g) for t, g in re.findall(r'data-t="([^"]+)"(?: data-g="([^"]*)")?', h)}
     for t in by_t:
         if t not in tables:
             problems.append(f"tabela {t} não existe no index.html")

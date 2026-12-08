@@ -5,7 +5,7 @@ Deuses de Arton e Ameaças de Arton.
 
 - **Mapa** abre o site com uma vista ilustrada de Vestulia. Selecione um distrito para entrar na aba correspondente.
 - **Bazar** reúne equipamentos, alquimia, esotéricos, poções e pergaminhos, vestuário, alimentação, animais e veículos.
-- **Cidade** reúne estalagens, estábulos, serviços de magia, melhorias, materiais especiais e encantos de armas.
+- **Cidade** reúne estalagens, estábulos, serviços de magia, melhorias, materiais especiais, encantos e maldições.
 - **Empório do Ithelos** reúne os itens mágicos específicos (armas, armaduras, esotéricos e acessórios) dos quatro livros. Artefatos ficam de fora.
 
 Passe o mouse, toque ou use o teclado para focar o nome de uma entrada e consultar sua descrição.
@@ -17,7 +17,7 @@ dados/data1.py   armas, munições, armaduras e escudos, itens gerais
 dados/data2.py   alquimia, esotéricos, vestuário, alimentação, animais e veículos, serviços
 dados/data3.py   itens superiores: melhorias e materiais especiais
 dados/data4.py   poções e pergaminhos; itens mágicos específicos
-dados/data5.py   encantos e maldições de armas
+dados/data5.py   encantos e maldições (armas, armaduras, esotéricos, acessórios)
 build.py         gera site/itens.json a partir dos dados e confere erros
 site/index.html  mapa, abas, categorias e tabelas do catálogo
 site/catalogo.css  visual e layout responsivo
