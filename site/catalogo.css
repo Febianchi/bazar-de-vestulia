@@ -185,6 +185,8 @@ body:has(#emporio:not([hidden])) .catalog-role { border-color: #d7a5b0; backgrou
 }
 .preset-dialog::backdrop { background: #1015149c; }
 .preset-dialog h2 { margin: 0; color: var(--accent); font: 700 32px/1.05 var(--display); }
+.preset-dialog p { margin: 0; }
+.preset-dialog button:disabled { opacity: .65; cursor: wait; }
 .preset-dialog form, .preset-fields { display: grid; gap: 12px; }
 .preset-dialog label:not(.chk) { display: grid; gap: 4px; font-size: 15px; font-weight: 600; }
 .preset-dialog label > :is(input, select, textarea) { font-weight: 400; }

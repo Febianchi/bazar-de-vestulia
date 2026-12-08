@@ -1,15 +1,23 @@
 function configurePresets(tables, { formatCurrency, currentPanel, emporiumOpen, onChange }) {
   const storageKey = "bazar-vestulia-presets-v1";
+  const api = "api/presets";
+  const publishedKey = id => `publicado:${id}`;
   const role = document.getElementById("papel");
   const bar = document.getElementById("presets");
   const selected = document.getElementById("preset-ativo");
   const newPreset = document.getElementById("novo-preset");
   const newItem = document.getElementById("novo-item");
+  const publishButton = document.getElementById("publicar-preset");
   const status = document.getElementById("preset-status");
   const presetDialog = document.getElementById("dialogo-preset");
   const presetForm = document.getElementById("form-preset");
   const itemDialog = document.getElementById("dialogo-item");
   const itemForm = document.getElementById("form-item");
+  const publishDialog = document.getElementById("dialogo-publicar");
+  const publishForm = document.getElementById("form-publicar");
+  const publishStatus = document.getElementById("publicar-status");
+  const submitPublication = publishForm.querySelector("[type=submit]");
+  const cancelPublication = publishForm.querySelector("[data-close]");
   const customFields = document.getElementById("item-custom");
   const groupField = document.getElementById("grupo-campo");
   const itemFields = document.getElementById("item-campos");
@@ -42,13 +50,21 @@ function configurePresets(tables, { formatCurrency, currentPanel, emporiumOpen, 
   let editing = null;
   let dialogPresetId = "";
   let inputs = [];
+  const published = new Map();
+  let publishingEnabled = false;
+  let listingFailed = false;
+  let presetToPublish = "";
+
+  function isPreset(preset) {
+    return typeof preset?.id === "string" && typeof preset.name === "string"
+      && Array.isArray(preset.items) && preset.changes && typeof preset.changes === "object";
+  }
 
   function load() {
     try {
       const saved = JSON.parse(localStorage.getItem(storageKey));
       if (!Array.isArray(saved?.presets)) return null;
-      const presets = saved.presets.filter(preset => typeof preset?.id === "string"
-        && typeof preset.name === "string" && Array.isArray(preset.items) && preset.changes);
+      const presets = saved.presets.filter(isPreset);
       return {
         role: saved.role === "mestre" ? "mestre" : "jogador",
         active: typeof saved.active === "string" ? saved.active : "",
@@ -59,21 +75,51 @@ function configurePresets(tables, { formatCurrency, currentPanel, emporiumOpen, 
     }
   }
 
-  const active = () => state.presets.find(preset => preset.id === state.active);
+  const local = () => state.presets.find(preset => preset.id === state.active);
   const isMaster = () => state.role === "mestre";
-  const canEdit = () => isMaster() && Boolean(active());
+  const canEdit = () => isMaster() && Boolean(local());
+  const selection = () => !isMaster() && published.has(publishedKey(state.active)) ? publishedKey(state.active) : state.active;
+  const active = () => published.get(selection()) || local();
   const recordKey = record => JSON.stringify([record.t, record.n]);
   const newId = () => Array.from(crypto.getRandomValues(new Uint32Array(4)), n => n.toString(36)).join("-");
 
   function updateControls() {
-    const preset = active();
     role.value = state.role;
-    bar.hidden = !isMaster() && !state.presets.length;
-    selected.replaceChildren(new Option("Catálogo original", ""),
-      ...state.presets.map(entry => new Option(entry.name, entry.id)));
-    selected.value = preset?.id || "";
+    bar.hidden = !isMaster() && !state.presets.length && !published.size && !listingFailed;
+    selected.replaceChildren(new Option("Catálogo original", ""));
+    const groups = [
+      ["Publicados para a mesa", [...published].map(([key, preset]) => new Option(preset.name, key))],
+      ["Neste navegador", state.presets.filter(preset => isMaster() || !published.has(publishedKey(preset.id)))
+        .map(preset => new Option(preset.name, preset.id))],
+    ];
+    for (const [label, options] of groups) {
+      if (!options.length) continue;
+      const group = document.createElement("optgroup");
+      group.label = label;
+      group.append(...options.sort((a, b) => a.text.localeCompare(b.text, "pt-BR")));
+      selected.append(group);
+    }
+    selected.value = active() ? selection() : "";
     newPreset.hidden = !isMaster();
     newItem.hidden = !canEdit();
+    publishButton.hidden = !canEdit() || !publishingEnabled;
+    publishButton.textContent = published.has(publishedKey(state.active)) ? "Republicar para a mesa" : "Publicar para a mesa";
+  }
+
+  async function loadPublished() {
+    try {
+      const response = await fetch(api, { cache: "no-store" });
+      if (response.status === 404) return;
+      if (!response.ok) throw new Error();
+      const data = await response.json();
+      for (const preset of data.presets.filter(isPreset)) published.set(publishedKey(preset.id), preset);
+      publishingEnabled = data.publishing === true;
+    } catch {
+      listingFailed = true;
+      status.textContent = "Os presets publicados estão temporariamente indisponíveis.";
+    }
+    updateControls();
+    onChange();
   }
 
   function change(edit, message = "") {
@@ -215,6 +261,50 @@ function configurePresets(tables, { formatCurrency, currentPanel, emporiumOpen, 
   });
 
   newItem.addEventListener("click", () => edit());
+  publishButton.addEventListener("click", () => {
+    if (!canEdit() || !publishingEnabled) return;
+    presetToPublish = local().id;
+    publishForm.reset();
+    publishStatus.hidden = true;
+    document.getElementById("titulo-publicar").textContent = `Publicar ${local().name}`;
+    publishDialog.showModal();
+  });
+  publishForm.addEventListener("submit", async event => {
+    event.preventDefault();
+    if (submitPublication.disabled) return;
+    const current = sessionOnly ? state : load() || state;
+    const preset = current.presets.find(entry => entry.id === presetToPublish);
+    if (current.role !== "mestre" || current.active !== presetToPublish || !preset) {
+      publishStatus.textContent = "O preset ativo mudou. Abra a publicação novamente.";
+      publishStatus.hidden = false;
+      return;
+    }
+    submitPublication.disabled = cancelPublication.disabled = true;
+    publishStatus.hidden = true;
+    try {
+      const response = await fetch(api, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${publishForm.elements.chave.value}` },
+        body: JSON.stringify(preset),
+      });
+      const data = await response.json();
+      if (!response.ok || !isPreset(data.preset)) throw new Error(data.error || "Tente novamente.");
+      published.set(publishedKey(data.preset.id), data.preset);
+      updateControls();
+      onChange();
+      publishDialog.close();
+      status.textContent = "Preset publicado para a mesa.";
+    } catch (error) {
+      publishStatus.textContent = "Não foi possível publicar. " + (error instanceof TypeError ? "Verifique a conexão e tente novamente." : error.message);
+      publishStatus.hidden = false;
+    } finally {
+      submitPublication.disabled = cancelPublication.disabled = false;
+    }
+  });
+  publishDialog.addEventListener("cancel", event => {
+    if (submitPublication.disabled) event.preventDefault();
+  });
+  publishDialog.addEventListener("close", () => publishForm.reset());
   categorySelect.addEventListener("change", () => renderFields(schemas.get(categorySelect.value)));
   itemName.addEventListener("input", () => itemName.setCustomValidity(""));
   itemForm.addEventListener("submit", event => {
@@ -275,7 +365,7 @@ function configurePresets(tables, { formatCurrency, currentPanel, emporiumOpen, 
     if (saved) itemDialog.close();
   });
 
-  for (const dialog of [presetDialog, itemDialog]) {
+  for (const dialog of [presetDialog, itemDialog, publishDialog]) {
     dialog.querySelector("[data-close]").addEventListener("click", () => dialog.close());
   }
   addEventListener("storage", event => {
@@ -285,5 +375,6 @@ function configurePresets(tables, { formatCurrency, currentPanel, emporiumOpen, 
     onChange();
   });
   updateControls();
-  return { records, edit, canEdit, isMaster };
+  loadPublished();
+  return { records, edit, canEdit };
 }

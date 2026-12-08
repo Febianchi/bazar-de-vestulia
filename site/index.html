@@ -53,6 +53,7 @@
       <select id="preset-ativo"><option value="">Catálogo original</option></select>
       <button type="button" id="novo-preset" hidden>Novo preset</button>
       <button type="button" id="novo-item" hidden>Adicionar item</button>
+      <button type="button" id="publicar-preset" hidden>Publicar para a mesa</button>
       <span id="preset-status" role="status"></span>
     </div>
     <div class="ctl" hidden>
@@ -655,6 +656,19 @@
     <div class="preset-actions">
       <button type="button" data-close>Cancelar</button>
       <button type="submit">Salvar item</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog class="preset-dialog" id="dialogo-publicar" aria-labelledby="titulo-publicar">
+  <form id="form-publicar">
+    <h2 id="titulo-publicar">Publicar preset</h2>
+    <p>Os jogadores verão este preset ao recarregar o site.</p>
+    <label>Chave do mestre <input name="chave" type="password" autocomplete="off" required maxlength="256" autofocus></label>
+    <p id="publicar-status" role="alert" hidden></p>
+    <div class="preset-actions">
+      <button type="button" data-close>Cancelar</button>
+      <button type="submit">Publicar</button>
     </div>
   </form>
 </dialog>

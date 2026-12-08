@@ -118,7 +118,7 @@ function apply(){
   let total = 0;
   for(const r of R){
     if(!r.el)continue;
-    const available = !r.unavailable || presets.isMaster();
+    const available = !r.unavailable || presets.canEdit();
     const hay = deep ? r.h : r.hn;
     const v = available && (r.custom || r.s.some(([book]) => books.has(book))) && terms.every(term => hay.includes(term));
     r.el.hidden = !v;
