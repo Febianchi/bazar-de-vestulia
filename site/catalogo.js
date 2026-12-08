@@ -3,22 +3,43 @@ const TAG={"Arremesso":"Arremessável"};
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const norm=s=>String(s).normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase();
+const root = document.documentElement;
+const themeButton = $("#tema");
+const systemTheme = matchMedia("(prefers-color-scheme: dark)");
 const tip=$("#tip"),q=$("#q"),qd=$("#qd"),cnt=$("#cnt"),none=$("#none"),tables=$$("table[data-t]"),secs=$$("main .sec"),books=new Set(Object.keys(BK));
 const tabs = $$(".districts [role=tab]");
 const panels = $$(".panel");
 const bar = $(".bar");
 const map = $("#mapa");
+const emporium = $("#emporio");
+const emporiumEntry = $("#entrada-emporio");
 const toolbar = $(".ctl");
 const categoryNav = $(".toc");
 const categories = new Map(secs.map(section => [section.id, $(`.toc a[href="#${section.id}"]`)]));
 const searchLabels = {
   bazar: "Buscar equipamento, poção, efeito ou perícia",
-  cidade: "Buscar serviço, melhoria, material ou encanto",
-  emporio: "Buscar item mágico ou efeito",
+  cidade: "Buscar serviço, melhoria ou material",
+  emporio: "Buscar item mágico, encanto ou efeito",
 };
 let activePanel = panels[0];
+let emporiumDiscovered = false;
 let loaded = false;
 let R=[],cur=null,lastPT="mouse",timer=0;
+
+function updateThemeButton() {
+  const dark = root.dataset.theme ? root.dataset.theme === "dark" : systemTheme.matches;
+  themeButton.setAttribute("aria-pressed", dark);
+  themeButton.title = dark ? "Ativar modo claro" : "Ativar modo escuro";
+}
+
+themeButton.addEventListener("click", () => {
+  const nextTheme = themeButton.getAttribute("aria-pressed") === "true" ? "light" : "dark";
+  root.dataset.theme = nextTheme;
+  try { localStorage.setItem("bazar-vestulia-tema", nextTheme); } catch {}
+  updateThemeButton();
+});
+systemTheme.addEventListener("change", updateThemeButton);
+updateThemeButton();
 
 try{const s=JSON.parse(localStorage.getItem("bazar-vestulia")||"null");if(s&&Array.isArray(s.b)){books.clear();s.b.forEach(b=>{if(BK[b])books.add(b)});qd.checked=s.d!==false}}catch(e){}
 
@@ -93,6 +114,8 @@ function apply(){
 function selectPanel(panel) {
   activePanel = panel;
   const isMap = panel === map;
+  const isEmporium = panel === emporium;
+  emporiumEntry.setAttribute("aria-expanded", isEmporium);
   toolbar.hidden = isMap;
   categoryNav.hidden = isMap;
   if (isMap) none.hidden = true;
@@ -101,7 +124,7 @@ function selectPanel(panel) {
   for (const tab of tabs) {
     const selected = tab.id === panel.getAttribute("aria-labelledby");
     tab.setAttribute("aria-selected", selected);
-    tab.tabIndex = selected ? 0 : -1;
+    tab.tabIndex = selected || (isEmporium && tab === tabs[0]) ? 0 : -1;
   }
   for (const candidate of panels) candidate.hidden = candidate !== panel;
   for (const section of secs) {
@@ -110,17 +133,22 @@ function selectPanel(panel) {
 
   hide();
   apply();
+  updateNavigationOffsets();
 }
 
 function openHash() {
   const target = document.getElementById(location.hash.slice(1));
   const panel = target?.closest(".panel") || panels[0];
+  if (panel === emporium && !emporiumDiscovered) {
+    history.replaceState(null, "", "#mapa");
+    selectPanel(map);
+    return;
+  }
   selectPanel(panel);
   if (target?.classList.contains("sec") && !target.hidden) target.scrollIntoView();
 }
 
-function openTab(tab) {
-  const panel = document.getElementById(tab.getAttribute("aria-controls"));
+function openPanel(panel) {
   if (panel === activePanel) return;
   history.pushState(null, "", `#${panel.id}`);
   selectPanel(panel);
@@ -128,7 +156,17 @@ function openTab(tab) {
   if (scrollY > heroHeight) scrollTo(0, heroHeight);
 }
 
+function openTab(tab) {
+  openPanel(document.getElementById(tab.getAttribute("aria-controls")));
+}
+
 for (const tab of tabs) tab.addEventListener("click", () => openTab(tab));
+emporiumEntry.addEventListener("click", () => {
+  emporiumDiscovered = true;
+  openPanel(emporium);
+  emporium.focus({ preventScroll: true });
+  emporium.scrollIntoView();
+});
 $(".districts").addEventListener("keydown", event => {
   const current = tabs.indexOf(event.target);
   if (current < 0) return;
@@ -144,9 +182,13 @@ $(".districts").addEventListener("keydown", event => {
   openTab(tabs[next]);
 });
 addEventListener("hashchange", openHash);
-new ResizeObserver(() => {
-  document.documentElement.style.setProperty("--bar-height", `${bar.offsetHeight}px`);
-}).observe(bar);
+function updateNavigationOffsets() {
+  root.style.setProperty("--bar-height", `${bar.offsetHeight}px`);
+  root.style.setProperty("--category-height", `${categoryNav.offsetHeight}px`);
+}
+const navigationObserver = new ResizeObserver(updateNavigationOffsets);
+navigationObserver.observe(bar);
+navigationObserver.observe(categoryNav);
 openHash();
 
 function show(el){

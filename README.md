@@ -5,8 +5,8 @@ Deuses de Arton e Ameaças de Arton.
 
 - **Mapa** abre o site com um mapa regional de Vestulia para consulta.
 - **Bazar** reúne equipamentos, alquimia, esotéricos, poções e pergaminhos, vestuário, alimentação, animais e veículos.
-- **Cidade** reúne estalagens, estábulos, serviços de magia, melhorias, materiais especiais, encantos e maldições.
-- **Empório do Ithelos** reúne os itens mágicos específicos (armas, armaduras, esotéricos e acessórios) dos quatro livros. Artefatos ficam de fora.
+- **Cidade** reúne estalagens, estábulos, serviços de magia, melhorias e materiais especiais.
+- **Empório do Ithelos** reúne itens mágicos específicos, encantos e maldições. A entrada fica no símbolo dourado abaixo do título.
 
 Passe o mouse, toque ou use o teclado para focar o nome de uma entrada e consultar sua descrição.
 

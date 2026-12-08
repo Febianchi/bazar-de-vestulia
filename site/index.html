@@ -4,13 +4,31 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Bazar de Vestulia</title>
+<script>
+  try {
+    const theme = localStorage.getItem("bazar-vestulia-tema");
+    if (theme === "light" || theme === "dark") document.documentElement.dataset.theme = theme;
+  } catch {}
+</script>
 <link rel="stylesheet" href="catalogo.css">
 </head>
 <body>
 
 <header class="hero">
+  <button type="button" class="theme-switch" id="tema" aria-label="Modo escuro" aria-pressed="false">
+    <svg class="theme-moon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+      <path d="M20 15A8.5 8.5 0 0 1 9 4a8.5 8.5 0 1 0 11 11Z"/>
+    </svg>
+    <svg class="theme-sun" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+      <circle cx="12" cy="12" r="4"/>
+      <path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/>
+    </svg>
+  </button>
   <div class="wrap hin">
-    <h1><img class="wordmark" src="assets/titulo-vestulia.webp" width="1100" height="550" alt="Bazar de Vestulia"></h1>
+    <div class="hero-brand">
+      <h1><img class="wordmark" src="assets/titulo-vestulia.webp" width="1100" height="550" alt="Bazar de Vestulia"></h1>
+      <button type="button" class="emporium-entry" id="entrada-emporio" aria-label="Abrir Empório do Ithelos" aria-controls="emporio" aria-expanded="false"></button>
+    </div>
     <p class="sub">Equipamentos, serviços e itens mágicos para suas aventuras em Tormenta20.</p>
   </div>
 </header>
@@ -21,7 +39,6 @@
       <button type="button" role="tab" id="aba-mapa" aria-selected="true" aria-controls="mapa">Mapa</button>
       <button type="button" role="tab" id="aba-bazar" aria-selected="false" aria-controls="bazar" tabindex="-1">Bazar</button>
       <button type="button" role="tab" id="aba-cidade" aria-selected="false" aria-controls="cidade" tabindex="-1">Cidade</button>
-      <button type="button" role="tab" id="aba-emporio" aria-selected="false" aria-controls="emporio" tabindex="-1">Empório do Ithelos</button>
     </div>
     <div class="ctl" hidden>
       <label class="srch"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="m15.5 15.5 5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><input id="q" type="search" placeholder="Buscar item, efeito ou perícia" autocomplete="off" spellcheck="false" aria-label="Buscar no catálogo"></label>
@@ -34,25 +51,25 @@
       <label class="chk"><input type="checkbox" id="qd" checked> Buscar nas descrições</label>
       <span class="cnt" id="cnt" aria-live="polite"></span>
     </div>
-    <nav class="toc" aria-label="Categorias" hidden>
-      <a href="#armas">Armas <i></i></a>
-      <a href="#armaduras">Armaduras <i></i></a>
-      <a href="#itens-gerais">Itens Gerais <i></i></a>
-      <a href="#alquimia">Alquimia <i></i></a>
-      <a href="#esotericos">Esotéricos <i></i></a>
-      <a href="#pocoes">Poções &amp; Pergaminhos <i></i></a>
-      <a href="#vestuario">Vestuário <i></i></a>
-      <a href="#alimentacao">Alimentação <i></i></a>
-      <a href="#animais-veiculos">Animais <i></i></a>
-      <a href="#servicos">Serviços <i></i></a>
-      <a href="#itens-superiores">Melhorias &amp; Materiais <i></i></a>
-      <a href="#encantos">Encantos <i></i></a>
-      <a href="#itens-magicos">Itens Mágicos <i></i></a>
-    </nav>
   </div>
 </div>
 
 <main class="wrap">
+  <nav class="toc" aria-label="Categorias" hidden>
+    <a href="#armas">Armas <i></i></a>
+    <a href="#armaduras">Armaduras <i></i></a>
+    <a href="#itens-gerais">Itens Gerais <i></i></a>
+    <a href="#alquimia">Alquimia <i></i></a>
+    <a href="#esotericos">Esotéricos <i></i></a>
+    <a href="#pocoes">Poções &amp; Pergaminhos <i></i></a>
+    <a href="#vestuario">Vestuário <i></i></a>
+    <a href="#alimentacao">Alimentação <i></i></a>
+    <a href="#animais-veiculos">Animais <i></i></a>
+    <a href="#servicos">Serviços <i></i></a>
+    <a href="#itens-superiores">Melhorias &amp; Materiais <i></i></a>
+    <a href="#itens-magicos">Itens Mágicos <i></i></a>
+    <a href="#encantos">Encantos <i></i></a>
+  </nav>
   <p class="none" id="none" hidden>Nenhum resultado nesta aba. <button type="button" id="clr">Limpar busca e filtros</button></p>
 
   <div class="panel map-panel" id="mapa" role="tabpanel" aria-labelledby="aba-mapa" tabindex="0">
@@ -462,6 +479,61 @@
         </aside>
       </div>
     </section>
+  </div>
+  <section class="panel" id="emporio" aria-labelledby="titulo-emporio" tabindex="-1" hidden>
+    <h2 class="emporium-title" id="titulo-emporio">Empório do Ithelos</h2>
+    <section class="sec" id="itens-magicos">
+      <div class="section-rule" aria-hidden="true">
+        <svg class="section-rule-wing" viewBox="0 0 300 64" preserveAspectRatio="none" focusable="false">
+          <use href="assets/entrelacos.svg#itens-magicos"></use>
+        </svg>
+        <svg viewBox="0 0 72 64" focusable="false">
+          <use href="assets/separadores.svg#no-central"></use>
+          <use class="section-symbol" href="assets/separadores.svg#itens-magicos" x="18" y="14" width="36" height="36"></use>
+        </svg>
+        <svg class="section-rule-wing section-rule-wing-right" viewBox="0 0 300 64" preserveAspectRatio="none" focusable="false">
+          <use href="assets/entrelacos.svg#itens-magicos"></use>
+        </svg>
+      </div>
+      <h2>Itens Mágicos</h2>
+      <p class="lede">Itens mágicos específicos, cada um com nome, poderes e preço próprios. Em cada tabela, os itens estão separados pela categoria — menor, médio ou maior —, que define a CD para fabricá-los. Itens litúrgicos do Deuses de Arton trazem o deus ao lado do nome.</p>
+      <div class="cols">
+        <div class="frame">
+          <div class="scroll"><table class="tb" data-t="mag-armas" data-g="Itens Menores — CD 30|Itens Médios — CD 40|Itens Maiores — CD 50" data-e="2" data-c="Armas Mágicas">
+            <thead><tr><th>Armas Mágicas</th><th>Preço</th><th>Efeito</th><th class="src">Fonte</th></tr></thead>
+            <tbody><tr><td class="ld" colspan="4">Carregando…</td></tr></tbody></table></div>
+          <div class="scroll"><table class="tb" data-t="mag-armaduras" data-g="Itens Menores — CD 30|Itens Médios — CD 40|Itens Maiores — CD 50" data-e="2" data-c="Armaduras &amp; Escudos Mágicos">
+            <thead><tr><th>Armaduras &amp; Escudos Mágicos</th><th>Preço</th><th>Efeito</th><th class="src">Fonte</th></tr></thead>
+            <tbody></tbody></table></div>
+          <div class="scroll"><table class="tb" data-t="mag-esotericos" data-g="Itens Menores — CD 30|Itens Médios — CD 40|Itens Maiores — CD 50" data-e="2" data-c="Esotéricos Mágicos">
+            <thead><tr><th>Esotéricos Mágicos</th><th>Preço</th><th>Efeito</th><th class="src">Fonte</th></tr></thead>
+            <tbody></tbody></table></div>
+          <div class="scroll"><table class="tb" data-t="mag-acessorios" data-g="Itens Menores — CD 30|Itens Médios — CD 40|Itens Maiores — CD 50" data-e="2" data-c="Acessórios Mágicos">
+            <thead><tr><th>Acessórios Mágicos</th><th>Preço</th><th>Efeito</th><th class="src">Fonte</th></tr></thead>
+            <tbody></tbody></table></div>
+        </div>
+        <aside class="side">
+          <div class="q">
+            <h3>Fabricação</h3>
+            <p>A categoria do item define a CD do teste de Ofício — armeiro para armas e armaduras, artesão para acessórios — e quantos PM o fabricante sacrifica para sempre.</p>
+            <dl>
+              <dt>Menor</dt><dd>CD 30, 1 PM</dd>
+              <dt>Médio</dt><dd>CD 40, 2 PM</dd>
+              <dt>Maior</dt><dd>CD 50, 3 PM</dd>
+            </dl>
+            <p>Itens específicos não recebem encantos além dos que já têm. Todas as armas e armaduras específicas do Livro Básico são itens maiores.</p>
+            <h3>Itens litúrgicos</h3>
+            <p>Os itens com nome de deus vêm do Deuses de Arton. Só devotos do deus podem fabricá-los, e os poderes mágicos só despertam nas mãos de um devoto. Identificá-los exige Religião (devotos do deus recebem +5).</p>
+            <h3>Achados, não fabricados</h3>
+            <p>Chifre de unicórnio, fragmento de filactério, grilhão de descrença e pistola demoníaca não podem ser fabricados: só se obtêm da criatura ou do pacto de origem. O preço vale para compra e venda.</p>
+            <h3>Esotéricos</h3>
+            <p>Pilão conspurcado, fragmento de filactério e varinha da generosidade são chamados de acessórios nos livros, mas contam como esotéricos — por isso estão nessa tabela.</p>
+            <h3>Artefatos</h3>
+            <p>Artefatos, como o amuleto do abutre e o rompedor da realidade, não aparecem aqui: não têm preço e não podem ser comprados nem fabricados.</p>
+          </div>
+        </aside>
+      </div>
+    </section>
     <section class="sec" id="encantos">
       <div class="section-rule" aria-hidden="true">
         <svg class="section-rule-wing" viewBox="0 0 300 64" preserveAspectRatio="none" focusable="false">
@@ -518,61 +590,7 @@
         </aside>
       </div>
     </section>
-  </div>
-  <div class="panel" id="emporio" role="tabpanel" aria-labelledby="aba-emporio" tabindex="0" hidden>
-    <section class="sec" id="itens-magicos">
-      <div class="section-rule" aria-hidden="true">
-        <svg class="section-rule-wing" viewBox="0 0 300 64" preserveAspectRatio="none" focusable="false">
-          <use href="assets/entrelacos.svg#itens-magicos"></use>
-        </svg>
-        <svg viewBox="0 0 72 64" focusable="false">
-          <use href="assets/separadores.svg#no-central"></use>
-          <use class="section-symbol" href="assets/separadores.svg#itens-magicos" x="18" y="14" width="36" height="36"></use>
-        </svg>
-        <svg class="section-rule-wing section-rule-wing-right" viewBox="0 0 300 64" preserveAspectRatio="none" focusable="false">
-          <use href="assets/entrelacos.svg#itens-magicos"></use>
-        </svg>
-      </div>
-      <h2>Itens Mágicos</h2>
-      <p class="lede">Itens mágicos específicos, cada um com nome, poderes e preço próprios. Em cada tabela, os itens estão separados pela categoria — menor, médio ou maior —, que define a CD para fabricá-los. Itens litúrgicos do Deuses de Arton trazem o deus ao lado do nome.</p>
-      <div class="cols">
-        <div class="frame">
-          <div class="scroll"><table class="tb" data-t="mag-armas" data-g="Itens Menores — CD 30|Itens Médios — CD 40|Itens Maiores — CD 50" data-e="2" data-c="Armas Mágicas">
-            <thead><tr><th>Armas Mágicas</th><th>Preço</th><th>Efeito</th><th class="src">Fonte</th></tr></thead>
-            <tbody><tr><td class="ld" colspan="4">Carregando…</td></tr></tbody></table></div>
-          <div class="scroll"><table class="tb" data-t="mag-armaduras" data-g="Itens Menores — CD 30|Itens Médios — CD 40|Itens Maiores — CD 50" data-e="2" data-c="Armaduras &amp; Escudos Mágicos">
-            <thead><tr><th>Armaduras &amp; Escudos Mágicos</th><th>Preço</th><th>Efeito</th><th class="src">Fonte</th></tr></thead>
-            <tbody></tbody></table></div>
-          <div class="scroll"><table class="tb" data-t="mag-esotericos" data-g="Itens Menores — CD 30|Itens Médios — CD 40|Itens Maiores — CD 50" data-e="2" data-c="Esotéricos Mágicos">
-            <thead><tr><th>Esotéricos Mágicos</th><th>Preço</th><th>Efeito</th><th class="src">Fonte</th></tr></thead>
-            <tbody></tbody></table></div>
-          <div class="scroll"><table class="tb" data-t="mag-acessorios" data-g="Itens Menores — CD 30|Itens Médios — CD 40|Itens Maiores — CD 50" data-e="2" data-c="Acessórios Mágicos">
-            <thead><tr><th>Acessórios Mágicos</th><th>Preço</th><th>Efeito</th><th class="src">Fonte</th></tr></thead>
-            <tbody></tbody></table></div>
-        </div>
-        <aside class="side">
-          <div class="q">
-            <h3>Fabricação</h3>
-            <p>A categoria do item define a CD do teste de Ofício — armeiro para armas e armaduras, artesão para acessórios — e quantos PM o fabricante sacrifica para sempre.</p>
-            <dl>
-              <dt>Menor</dt><dd>CD 30, 1 PM</dd>
-              <dt>Médio</dt><dd>CD 40, 2 PM</dd>
-              <dt>Maior</dt><dd>CD 50, 3 PM</dd>
-            </dl>
-            <p>Itens específicos não recebem encantos além dos que já têm. Todas as armas e armaduras específicas do Livro Básico são itens maiores.</p>
-            <h3>Itens litúrgicos</h3>
-            <p>Os itens com nome de deus vêm do Deuses de Arton. Só devotos do deus podem fabricá-los, e os poderes mágicos só despertam nas mãos de um devoto. Identificá-los exige Religião (devotos do deus recebem +5).</p>
-            <h3>Achados, não fabricados</h3>
-            <p>Chifre de unicórnio, fragmento de filactério, grilhão de descrença e pistola demoníaca não podem ser fabricados: só se obtêm da criatura ou do pacto de origem. O preço vale para compra e venda.</p>
-            <h3>Esotéricos</h3>
-            <p>Pilão conspurcado, fragmento de filactério e varinha da generosidade são chamados de acessórios nos livros, mas contam como esotéricos — por isso estão nessa tabela.</p>
-            <h3>Artefatos</h3>
-            <p>Artefatos, como o amuleto do abutre e o rompedor da realidade, não aparecem aqui: não têm preço e não podem ser comprados nem fabricados.</p>
-          </div>
-        </aside>
-      </div>
-    </section>
-  </div>
+  </section>
 </main>
 
 <footer class="foot">
