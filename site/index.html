@@ -24,6 +24,10 @@
       <path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/>
     </svg>
   </button>
+  <select class="catalog-role" id="papel" aria-label="Papel no catálogo">
+    <option value="jogador">Jogador</option>
+    <option value="mestre">Mestre</option>
+  </select>
   <div class="wrap hin">
     <div class="hero-brand">
       <h1 tabindex="-1">
@@ -43,6 +47,13 @@
       <button type="button" role="tab" id="aba-mapa" aria-selected="true" aria-controls="mapa">Mapa</button>
       <button type="button" role="tab" id="aba-bazar" aria-selected="false" aria-controls="bazar" tabindex="-1">Bazar</button>
       <button type="button" role="tab" id="aba-cidade" aria-selected="false" aria-controls="cidade" tabindex="-1">Cidade</button>
+    </div>
+    <div class="preset-bar" id="presets" hidden>
+      <label for="preset-ativo">Preset</label>
+      <select id="preset-ativo"><option value="">Catálogo original</option></select>
+      <button type="button" id="novo-preset" hidden>Novo preset</button>
+      <button type="button" id="novo-item" hidden>Adicionar item</button>
+      <span id="preset-status" role="status"></span>
     </div>
     <div class="ctl" hidden>
       <label class="srch"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="m15.5 15.5 5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><input id="q" type="search" placeholder="Buscar item, efeito ou perícia" autocomplete="off" spellcheck="false" aria-label="Buscar no catálogo"></label>
@@ -617,6 +628,38 @@
 
 <div id="tip" role="tooltip" hidden></div>
 
+<dialog class="preset-dialog" id="dialogo-preset" aria-labelledby="titulo-preset">
+  <form id="form-preset">
+    <h2 id="titulo-preset">Novo preset</h2>
+    <label>Nome do preset <input name="nome" required maxlength="80" autofocus></label>
+    <div class="preset-actions">
+      <button type="button" data-close>Cancelar</button>
+      <button type="submit">Criar preset</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog class="preset-dialog" id="dialogo-item" aria-labelledby="titulo-item">
+  <form id="form-item">
+    <h2 id="titulo-item"></h2>
+    <div class="preset-fields" id="item-custom">
+      <label>Nome do item <input name="nome" maxlength="100"></label>
+      <div class="preset-columns">
+        <label>Categoria <select name="tabela"></select></label>
+        <label id="grupo-campo">Grupo <select name="grupo"></select></label>
+      </div>
+    </div>
+    <label class="chk"><input type="checkbox" name="disponivel"> Disponível neste preset</label>
+    <div class="preset-columns" id="item-campos"></div>
+    <label id="item-descricao">Descrição <textarea name="descricao" rows="3" maxlength="4000"></textarea></label>
+    <div class="preset-actions">
+      <button type="button" data-close>Cancelar</button>
+      <button type="submit">Salvar item</button>
+    </div>
+  </form>
+</dialog>
+
+<script src="presets.js"></script>
 <script src="catalogo.js"></script>
 <script src="mapa.js"></script>
 </body>

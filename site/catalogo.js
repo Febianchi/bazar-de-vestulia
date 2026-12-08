@@ -30,7 +30,14 @@ const searchLabels = {
 let activePanel = panels[0];
 let emporiumDiscovered = false;
 let loaded = false;
+let sourceRecords = [];
 let R=[],cur=null,lastPT="mouse",timer=0;
+const presets = configurePresets(tables, {
+  formatCurrency: translateCurrency,
+  currentPanel: () => activePanel.id,
+  emporiumOpen: () => emporiumDiscovered,
+  onChange: renderCatalog,
+});
 
 function translateCurrency(text) {
   return text
@@ -88,8 +95,13 @@ function build(){
     const row=r=>{
       r.cat=[cat,r.g].filter(Boolean).join(" · ");
       r.panel = panel;
-      const b=badges(r.s);
-      return `<tr data-i="${r.i}"><td><span class="nm" tabindex="0" data-i="${r.i}">${esc(r.n)}</span>${r.x?`<span class="x">${esc(r.x)}</span>`:""}<span class="bm">${b}</span></td>${r.c.map(cell).join("")}<td class="src">${b}</td></tr>`;
+      const b = r.custom ? '<span class="b b-custom">Mestre</span>' : badges(r.s);
+      const status = r.unavailable ? '<span class="item-status">Indisponível</span>' : "";
+      const price = r.price ? `<span class="item-price" aria-label="Preço ${esc(r.price)}">${esc(r.price)}</span>` : "";
+      const edit = presets.canEdit()
+        ? `<button type="button" class="item-edit" data-edit="${r.i}" aria-label="${esc("Editar " + r.n)}">Editar</button>`
+        : "";
+      return `<tr data-i="${r.i}"><td><span class="nm" tabindex="0" data-i="${r.i}">${esc(r.n)}</span>${r.x?`<span class="x">${esc(r.x)}</span>`:""}${price}${status}${edit}<span class="bm">${b}</span></td>${r.c.map(cell).join("")}<td class="src">${b}</td></tr>`;
     };
     let h="";
     if(groups.length){for(const g of groups){const rs=recs.filter(r=>r.g===g);if(rs.length)h+=`<tr class="gr"><td colspan="${ncol}">${esc(g)}</td></tr>`+rs.map(row).join("")}}
@@ -106,9 +118,11 @@ function apply(){
   let total = 0;
   for(const r of R){
     if(!r.el)continue;
-    const hay=deep?r.h:r.hn,v=r.s.some(([b])=>books.has(b))&&terms.every(t=>hay.includes(t));
+    const available = !r.unavailable || presets.isMaster();
+    const hay = deep ? r.h : r.hn;
+    const v = available && (r.custom || r.s.some(([book]) => books.has(book))) && terms.every(term => hay.includes(term));
     r.el.hidden = !v;
-    if (r.panel === activePanel) {
+    if (available && r.panel === activePanel) {
       total++;
       if (v) shown++;
     }
@@ -223,7 +237,8 @@ function show(el){
   cur?.removeAttribute("aria-describedby");
   const k=(r.k||[]).map(t=>TAG[t]||t),chips=[r.x,...k].filter(Boolean);
   const paras=r.d.split("\n\n").map(p=>`<p>${esc(p)}</p>`).join("");
-  tip.innerHTML=`<div class="tn">${esc(r.n)}</div><div class="tm">${r.s.map(([b,p])=>`${esc(BK[b][1])}, p. ${p}`).join("<br>")}<br>${esc(r.cat||"")}</div>${chips.length?`<div class="tk">${chips.map(t=>`<span>${esc(t)}</span>`).join("")}</div>`:""}${paras}`;
+  const sources = r.custom ? "Item do mestre" : r.s.map(([b, p]) => `${esc(BK[b][1])}, p. ${p}`).join("<br>");
+  tip.innerHTML=`<div class="tn">${esc(r.n)}</div><div class="tm">${sources}<br>${esc(r.cat||"")}</div>${chips.length?`<div class="tk">${chips.map(t=>`<span>${esc(t)}</span>`).join("")}</div>`:""}${paras}`;
   tip.hidden=false;cur=el;
   el.setAttribute("aria-describedby", tip.id);
   place();
@@ -265,9 +280,17 @@ for(const b of $$(".bk")){
   b.addEventListener("click",()=>{const k=b.dataset.b;if(books.has(k))books.delete(k);else books.add(k);b.setAttribute("aria-pressed",books.has(k));apply()});
 }
 $("#clr").addEventListener("click",()=>{q.value="";for(const k in BK)books.add(k);for(const b of $$(".bk"))b.setAttribute("aria-pressed","true");apply();q.focus()});
+$("main").addEventListener("click", event => {
+  const button = event.target.closest("button[data-edit]");
+  if (!button) return;
+  hide();
+  presets.edit(R[button.dataset.edit]);
+});
 
-fetch("itens.json").then(r=>{if(!r.ok)throw new Error("HTTP "+r.status);return r.json()}).then(d=>{
-  R = d.map((record, i) => {
+function renderCatalog() {
+  if (!loaded) return;
+  hide();
+  R = presets.records(sourceRecords).map((record, i) => {
     const n = translateCurrency(record.n);
     const x = translateCurrency(record.x || "");
     const description = translateCurrency(record.d);
@@ -281,11 +304,17 @@ fetch("itens.json").then(r=>{if(!r.ok)throw new Error("HTTP "+r.status);return r
       d: description,
       c: cells,
       hn: norm([n, x].join(" ")),
-      h: norm([n, x, description, ...tags, ...cells].join(" ")),
+      h: norm([n, x, description, record.price, ...tags, ...cells].join(" ")),
     };
   });
   build();
+  apply();
+}
+
+fetch("itens.json").then(r=>{if(!r.ok)throw new Error("HTTP "+r.status);return r.json()}).then(d=>{
+  sourceRecords = d;
   loaded = true;
+  renderCatalog();
   openHash();
 }).catch(err=>{
   for(const tb of tables)tb.tBodies[0].innerHTML=`<tr><td class="ld" colspan="${tb.tHead.rows[0].cells.length}">Não foi possível carregar os itens (${esc(err.message)}). Recarregue a página.</td></tr>`;

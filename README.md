@@ -10,6 +10,15 @@ Deuses de Arton e Ameaças de Arton.
 
 Passe o mouse, toque ou use o teclado para focar o nome de uma entrada e consultar sua descrição.
 
+## Presets
+
+Selecione **Mestre** no canto superior direito para criar um preset. Em um preset ativo,
+use **Editar** na linha do item para definir disponibilidade e preço, ou **Adicionar item**
+para incluir uma entrada própria. No modo **Jogador**, o catálogo exibe os preços do preset
+selecionado e apenas os itens disponíveis. **Catálogo original** abre a lista sem os ajustes.
+
+Os presets e a seleção ficam no armazenamento local do navegador.
+
 ## Como o projeto funciona
 
 ```
