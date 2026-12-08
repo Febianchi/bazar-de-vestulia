@@ -131,10 +131,18 @@ comando gerou. Use-o somente no projeto dedicado ao Bazar.
 4. Para conferir, abra a URL em uma janela anônima. Entre como jogador e recarregue
    depois da publicação. O preset aparece em **Publicados para a mesa**.
 
-Se o Bazar indicar que a planilha está indisponível, selecione e execute
-`diagnosticarPlanilha_` no editor do Apps Script. O **Registro de execução** mostra o nome
-da planilha acessada ou o erro original do Google. Faça o teste com a conta que implantou
-o Bazar.
+Se o Bazar indicar que a planilha está indisponível, crie um arquivo de script temporário
+no editor do Apps Script com a função abaixo. Salve e selecione **testarPlanilhaNoEditor**
+no menu ao lado de **Executar**. Faça o teste com a conta que implantou o Bazar.
+
+```javascript
+function testarPlanilhaNoEditor() {
+  diagnosticarPlanilha_();
+}
+```
+
+O **Registro de execução** mostra o nome da planilha ou o erro original do Google. Remova
+o arquivo temporário depois do teste, antes de publicar uma nova versão.
 
 Para atualizar o site, rode `python apps_script/preparar.py` na raiz do repositório e
 repita o `clasp push` em `apps_script/dist`. Em **Implantar → Gerenciar implantações**,

@@ -114,7 +114,7 @@ function abrirPlanilha_(configurado) {
   }
 }
 
-// Execute pelo editor do Apps Script para ver o erro do Google no Registro de execução.
+// O README mostra como chamar este diagnóstico a partir do editor do Apps Script.
 function diagnosticarPlanilha_() {
   const valor = PropertiesService.getScriptProperties().getProperty("PLANILHA_ID");
   const planilha = SpreadsheetApp.openById(idPlanilha_(valor));
