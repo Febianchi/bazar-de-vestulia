@@ -164,8 +164,8 @@ for (const tab of tabs) tab.addEventListener("click", () => openTab(tab));
 emporiumEntry.addEventListener("click", () => {
   emporiumDiscovered = true;
   openPanel(emporium);
-  emporium.focus({ preventScroll: true });
-  emporium.scrollIntoView();
+  $(".hero h1").focus({ preventScroll: true });
+  scrollTo(0, 0);
 });
 $(".districts").addEventListener("keydown", event => {
   const current = tabs.indexOf(event.target);

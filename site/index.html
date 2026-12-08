@@ -26,10 +26,14 @@
   </button>
   <div class="wrap hin">
     <div class="hero-brand">
-      <h1><img class="wordmark" src="assets/titulo-vestulia.webp" width="1100" height="550" alt="Bazar de Vestulia"></h1>
+      <h1 tabindex="-1">
+        <img class="wordmark wordmark-bazar" src="assets/titulo-vestulia.webp" width="1100" height="550" alt="Bazar de Vestulia">
+        <img class="wordmark wordmark-emporium" src="assets/titulo-emporio.webp" width="1100" height="544" alt="Empório do Ithelos">
+      </h1>
       <button type="button" class="emporium-entry" id="entrada-emporio" aria-label="Abrir Empório do Ithelos" aria-controls="emporio" aria-expanded="false"></button>
     </div>
-    <p class="sub">Equipamentos, serviços e itens mágicos para suas aventuras em Tormenta20.</p>
+    <p class="sub sub-bazar">Equipamentos, serviços e itens mágicos para suas aventuras em Tormenta20.</p>
+    <p class="sub sub-emporium">Itens mágicos, encantos e maldições.</p>
   </div>
 </header>
 
@@ -480,8 +484,7 @@
       </div>
     </section>
   </div>
-  <section class="panel" id="emporio" aria-labelledby="titulo-emporio" tabindex="-1" hidden>
-    <h2 class="emporium-title" id="titulo-emporio">Empório do Ithelos</h2>
+  <section class="panel" id="emporio" aria-label="Empório do Ithelos" hidden>
     <section class="sec" id="itens-magicos">
       <div class="section-rule" aria-hidden="true">
         <svg class="section-rule-wing" viewBox="0 0 300 64" preserveAspectRatio="none" focusable="false">
