@@ -86,7 +86,7 @@ a versão publicada mais recente.
 2. Crie um projeto independente em [Google Apps Script](https://script.google.com/home/projects/create).
    Em **Configurações do projeto**, copie o **ID do script**. Esse ID vai no `.clasp.json`.
 3. Ainda em **Configurações do projeto → Propriedades do script**, adicione `PLANILHA_ID`
-   com o ID da planilha, `CODIGO_MESA` com o segredo para leitura e `CHAVE_MESTRE` com
+   com o ID ou o link completo da planilha, `CODIGO_MESA` com o segredo para leitura e `CHAVE_MESTRE` com
    outro segredo para entrar como mestre. O código da mesa aceita de 7 a 256 caracteres e a
    chave do mestre aceita de 20 a 256. Use letras, números, `_` ou `-` em ambos. Você
    pode gerar dois valores aleatórios com o comando abaixo. Envie apenas o `CODIGO_MESA`
@@ -130,6 +130,11 @@ comando gerou. Use-o somente no projeto dedicado ao Bazar.
    mestre, crie um preset e clique em **Publicar para a mesa**.
 4. Para conferir, abra a URL em uma janela anônima. Entre como jogador e recarregue
    depois da publicação. O preset aparece em **Publicados para a mesa**.
+
+Se o Bazar indicar que a planilha está indisponível, selecione e execute
+`diagnosticarPlanilha_` no editor do Apps Script. O **Registro de execução** mostra o nome
+da planilha acessada ou o erro original do Google. Faça o teste com a conta que implantou
+o Bazar.
 
 Para atualizar o site, rode `python apps_script/preparar.py` na raiz do repositório e
 repita o `clasp push` em `apps_script/dist`. Em **Implantar → Gerenciar implantações**,

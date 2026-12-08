@@ -96,12 +96,29 @@ function autorizarAcesso_(codigo) {
   throw new Error("Código de acesso inválido.");
 }
 
-function abrirPlanilha_(id) {
+function idPlanilha_(configurado) {
+  const valor = (configurado || "").trim();
+  const link = /^https:\/\/docs\.google\.com\/spreadsheets\/(?:u\/\d+\/)?d\/([\w-]+)(?:[/?#]|$)/.exec(valor);
+  const id = link ? link[1] : valor;
+  if (!/^[\w-]+$/.test(id)) throw new Error("PLANILHA_ID precisa ser o ID ou o link de uma planilha do Google Sheets.");
+  return id;
+}
+
+function abrirPlanilha_(configurado) {
+  const id = idPlanilha_(configurado);
   try {
     return SpreadsheetApp.openById(id);
   } catch (error) {
+    console.error("Falha ao abrir a planilha de presets:", error);
     throw new Error("A planilha de presets está indisponível. Peça ao mestre para verificar a configuração.");
   }
+}
+
+// Execute pelo editor do Apps Script para ver o erro do Google no Registro de execução.
+function diagnosticarPlanilha_() {
+  const valor = PropertiesService.getScriptProperties().getProperty("PLANILHA_ID");
+  const planilha = SpreadsheetApp.openById(idPlanilha_(valor));
+  console.log("Planilha acessível: " + planilha.getName());
 }
 
 function validaChave_(value) {
