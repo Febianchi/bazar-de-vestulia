@@ -23,8 +23,7 @@
   --brass: light-dark(#82734b, #bbaa7d);
   --line: light-dark(#bcc5b5, #4b5b4e);
   --hd: light-dark(#dbe2ea, #333f50);
-  --zb: light-dark(#eaf0f5, #293342);
-  --LB: light-dark(#3b5d44, #b5cfad);
+  --LB: light-dark(#a3191f, #f27a7f);
   --HA: light-dark(#435770, #b2c5d7);
   --DA: light-dark(#6f4f5e, #d9b8c6);
   --AM: light-dark(#775936, #d8bc94);
@@ -151,17 +150,23 @@ body:has(#mapa:not([hidden])) .sub { max-width: 70ch; font-size: 16px; text-wrap
 .lede { max-width: 70ch; margin: 7px 0 19px; color: var(--mut); font-size: 17px; }
 .cols { display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; }
 .frame { padding-block: 2px; border-block: 2px solid var(--brass); }
-.scroll { overflow-x: auto; background: var(--box); scrollbar-width: thin; }
+.scroll { overflow-x: auto; scrollbar-width: thin; }
 .scroll + .scroll { margin-top: 17px; }
-.tb { width: 100%; border-collapse: collapse; font-size: 15px; line-height: 1.3; }
-.tb th { padding: 11px 10px; color: #fff3da; background: var(--slate); text-align: center; vertical-align: bottom; white-space: nowrap; font-weight: 600; }
+.tb {
+  width: 100%;
+  border-collapse: collapse;
+  background: light-dark(#f8f9f2, #222d26);
+  font-size: 15px;
+  line-height: 1.3;
+}
+.tb th { padding: 11px 10px; color: #fff3da; background: light-dark(#293d32, #344439); text-align: center; vertical-align: bottom; white-space: nowrap; font-weight: 600; }
 .tb th:first-child { text-align: left; font-size: 16px; }
 .tb td { padding: 8px 10px; text-align: center; white-space: nowrap; }
 .tb td:first-child { min-width: 155px; text-align: left; white-space: normal; }
 .tb td.w { white-space: normal; }
 .tb td.ef { min-width: 200px; white-space: normal; text-align: left; }
-.tb tr.z > td { background: var(--zb); }
-.tb tr.gr > td { padding: 9px 10px; color: var(--moss); background: var(--hd); font-size: 14px; font-weight: 700; }
+.tb tr.z > td { background: light-dark(#eff3e9, #27332b); }
+.tb tr.gr > td { padding: 9px 10px; color: var(--moss); background: light-dark(#dce4d6, #313e35); font-size: 14px; font-weight: 700; }
 .tb tr.gr > td::before { content: ""; display: inline-block; width: 6px; height: 6px; margin: 0 9px 2px 2px; transform: rotate(45deg); background: var(--brass); }
 .tb td.ld { color: var(--mut); text-align: left; padding: 12px 10px; }
 .nm { cursor: help; border-bottom: 1px dotted var(--brass); }
