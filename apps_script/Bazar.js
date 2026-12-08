@@ -1,7 +1,7 @@
 const ABA_PRESETS = "Presets publicados";
 const MAX_PRESETS = 100;
 const MAX_BYTES = 256 * 1024;
-const TAMANHO_CELULA = 40_000;
+const TAMANHO_CELULA = 40000;
 const CELULAS = Math.ceil(Math.ceil(MAX_BYTES / 3) * 4 / TAMANHO_CELULA);
 const ID_VALIDO = /^[a-z0-9-]{1,80}$/;
 const CHAVE_VALIDA = /^[A-Za-z0-9_-]{24,256}$/;
@@ -53,7 +53,7 @@ function publicarPreset(codigo, chave, preset) {
   }
 
   const lock = LockService.getScriptLock();
-  lock.waitLock(10_000);
+  lock.waitLock(10000);
   try {
     const book = abrirPlanilha_(config.PLANILHA_ID);
     let sheet = book.getSheetByName(ABA_PRESETS);
@@ -63,7 +63,7 @@ function publicarPreset(codigo, chave, preset) {
       sheet.setFrozenRows(1);
     }
     const last = sheet.getLastRow();
-    const keys = last > 1 ? sheet.getRange(2, 1, last - 1, 1).getValues().flat() : [];
+    const keys = last > 1 ? sheet.getRange(2, 1, last - 1, 1).getValues().map(([id]) => id) : [];
     const index = keys.indexOf(key);
     if (index === -1 && keys.filter(value => String(value).startsWith("preset:")).length >= MAX_PRESETS) {
       throw new Error("O limite de presets publicados foi atingido.");
@@ -93,7 +93,7 @@ function autorizarMesa_(codigo) {
 function abrirPlanilha_(id) {
   try {
     return SpreadsheetApp.openById(id);
-  } catch {
+  } catch (error) {
     throw new Error("A planilha de presets está indisponível. Peça ao mestre para verificar a configuração.");
   }
 }
@@ -120,6 +120,10 @@ function texto_(value, max) {
   return typeof value === "string" && value.length <= max;
 }
 
+function precoValido_(value) {
+  return value == null || texto_(value, 250);
+}
+
 function idValido_(value) {
   return typeof value === "string" && ID_VALIDO.test(value);
 }
@@ -129,16 +133,16 @@ function itemValido_(item) {
   return texto_(item.n, 100) && item.n.trim() && texto_(item.d, 4000)
     && GRUPOS[item.t].includes(item.g) && Array.isArray(item.c) && item.c.length === LARGURAS[item.t]
     && item.c.every(value => texto_(value, 250)) && typeof item.unavailable === "boolean"
-    && texto_(item.price ?? "", 250);
+    && precoValido_(item.price);
 }
 
 function alteracaoValida_(key, change) {
   let fields;
-  try { fields = JSON.parse(key); } catch { return false; }
+  try { fields = JSON.parse(key); } catch (error) { return false; }
   if (!Array.isArray(fields) || fields.length !== 2 || fields.some(field => typeof field !== "string")) return false;
   const width = REGISTROS[JSON.stringify(fields)];
   return Number.isInteger(width) && objeto_(change) && typeof change.unavailable === "boolean"
-    && texto_(change.price ?? "", 250) && objeto_(change.prices)
+    && precoValido_(change.price) && objeto_(change.prices)
     && Object.entries(change.prices).every(([index, value]) => /^(0|[1-9]\d*)$/.test(index) && Number(index) < width && texto_(value, 250));
 }
 
