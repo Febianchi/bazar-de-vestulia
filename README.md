@@ -84,8 +84,10 @@ página do Google, será preciso digitá-lo novamente ao recarregar.
    Em **Configurações do projeto**, copie o **ID do script**. Esse ID vai no `.clasp.json`.
 3. Ainda em **Configurações do projeto → Propriedades do script**, adicione `PLANILHA_ID`
    com o ID da planilha, `CODIGO_MESA` com o segredo para leitura e `CHAVE_MESTRE` com
-   outro segredo para publicação. Gere dois códigos aleatórios com este comando. Envie
-   apenas o `CODIGO_MESA` aos jogadores.
+   outro segredo para publicação. O código da mesa aceita de 7 a 256 caracteres e a
+   chave do mestre aceita de 20 a 256. Use letras, números, `_` ou `-` em ambos. Você
+   pode gerar dois valores aleatórios com o comando abaixo. Envie apenas o `CODIGO_MESA`
+   aos jogadores.
 
    ```bash
    python -c "import secrets; print(secrets.token_urlsafe(24)); print(secrets.token_urlsafe(24))"

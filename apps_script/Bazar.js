@@ -4,7 +4,8 @@ const MAX_BYTES = 256 * 1024;
 const TAMANHO_CELULA = 40000;
 const CELULAS = Math.ceil(Math.ceil(MAX_BYTES / 3) * 4 / TAMANHO_CELULA);
 const ID_VALIDO = /^[a-z0-9-]{1,80}$/;
-const CHAVE_VALIDA = /^[A-Za-z0-9_-]{24,256}$/;
+const CHAVE_VALIDA = /^[A-Za-z0-9_-]{7,256}$/;
+const MINIMO_CHAVE_MESTRE = 20;
 
 function doGet() {
   return HtmlService.createHtmlOutputFromFile("Acesso")
@@ -83,6 +84,7 @@ function lerFragmentos_(parts) {
 function autorizarMesa_(codigo) {
   const config = PropertiesService.getScriptProperties().getProperties();
   if (!config.PLANILHA_ID || !validaChave_(config.CODIGO_MESA) || !validaChave_(config.CHAVE_MESTRE)
+      || config.CHAVE_MESTRE.length < MINIMO_CHAVE_MESTRE
       || config.CODIGO_MESA === config.CHAVE_MESTRE) {
     throw new Error("O mestre ainda precisa configurar o Bazar.");
   }
