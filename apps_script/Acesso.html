@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <title>Bazar de Vestulia</title>
+  <style id="acesso-css">
+    :root { color-scheme: dark; font: 16px/1.5 system-ui, sans-serif; background: #1a222e; color: #f3eddc; }
+    body { margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 16px; box-sizing: border-box; }
+    main { width: min(100%, 400px); box-sizing: border-box; padding: 24px; border: 1px solid #717e66; border-radius: 8px; background: #23312c; }
+    h1 { margin-top: 0; font: 600 clamp(25px, 7vw, 36px) Georgia, serif; }
+    form { display: grid; gap: 12px; }
+    label { display: grid; gap: 5px; }
+    input, button { font: inherit; padding: 8px 12px; border: 1px solid #9ca989; border-radius: 5px; }
+    button { background: #dfc794; color: #18231e; font-weight: 700; cursor: pointer; }
+    :focus-visible { outline: 2px solid #ebd298; outline-offset: 3px; }
+    #acesso-status { margin-bottom: 0; }
+    #acesso-status:empty { display: none; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Bazar de Vestulia</h1>
+    <form id="acesso-form">
+      <label>Código da mesa <input type="password" name="codigo" autocomplete="off" required maxlength="256"></label>
+      <button type="submit">Entrar</button>
+    </form>
+    <p id="acesso-status" role="status"></p>
+  </main>
+  <script>
+    const form = document.getElementById("acesso-form");
+    const accessStatus = document.getElementById("acesso-status");
+    const enter = form.querySelector("button");
+    const sessionKey = "bazar-vestulia-codigo-mesa";
+
+    function rpc(method, ...args) {
+      return new Promise((resolve, reject) => {
+        google.script.run.withSuccessHandler(resolve).withFailureHandler(reject)[method](...args);
+      });
+    }
+
+    function loadMap(code, bundle) {
+      const image = document.querySelector(".map-art");
+      const retry = document.createElement("button");
+      retry.type = "button";
+      retry.textContent = "Tentar carregar o mapa novamente";
+      retry.hidden = true;
+      image.closest("figure").append(retry);
+
+      async function load() {
+        retry.hidden = true;
+        try {
+          const parts = await Promise.all(Array.from({ length: bundle.mapParts }, (_, index) => rpc("carregarParteMapa", code, index)));
+          image.src = "data:image/webp;base64," + parts.join("");
+        } catch {
+          retry.hidden = false;
+        }
+      }
+      retry.addEventListener("click", load);
+      load();
+    }
+
+    function mount(bundle, code) {
+      const style = document.createElement("style");
+      style.textContent = bundle.css;
+      document.getElementById("acesso-css").replaceWith(style);
+      document.documentElement.lang = "pt-BR";
+      document.body.innerHTML = bundle.html;
+      globalThis.vestuliaHost = {
+        loadItems: async () => bundle.items,
+        listPresets: () => rpc("listarPresets", code),
+        publishPreset: (key, preset) => rpc("publicarPreset", code, key, preset),
+      };
+      const script = document.createElement("script");
+      script.textContent = bundle.js;
+      document.body.append(script);
+      loadMap(code, bundle);
+    }
+
+    async function signIn(code) {
+      enter.disabled = true;
+      accessStatus.textContent = "Abrindo o catálogo…";
+      try {
+        const bundle = await rpc("carregarBazar", code);
+        try { sessionStorage.setItem(sessionKey, code); } catch {}
+        form.reset();
+        mount(bundle, code);
+      } catch (error) {
+        const message = error?.message || "Tente novamente em instantes.";
+        if (message.includes("Código da mesa inválido")) {
+          try { sessionStorage.removeItem(sessionKey); } catch {}
+        }
+        accessStatus.textContent = message;
+        enter.disabled = false;
+      }
+    }
+
+    form.addEventListener("submit", event => {
+      event.preventDefault();
+      signIn(form.elements.codigo.value.trim());
+    });
+    try {
+      const code = sessionStorage.getItem(sessionKey);
+      if (code) signIn(code);
+    } catch {}
+  </script>
+</body>
+</html>

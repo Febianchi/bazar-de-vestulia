@@ -1,5 +1,6 @@
 function configurePresets(tables, { formatCurrency, currentPanel, emporiumOpen, onChange }) {
   const storageKey = "bazar-vestulia-presets-v1";
+  const host = globalThis.vestuliaHost;
   const api = "api/presets";
   const publishedKey = id => `publicado:${id}`;
   const role = document.getElementById("papel");
@@ -108,10 +109,8 @@ function configurePresets(tables, { formatCurrency, currentPanel, emporiumOpen, 
 
   async function loadPublished() {
     try {
-      const response = await fetch(api, { cache: "no-store" });
-      if (response.status === 404) return;
-      if (!response.ok) throw new Error();
-      const data = await response.json();
+      const data = await (host ? host.listPresets() : loadFromServer());
+      if (!data) return;
       for (const preset of data.presets.filter(isPreset)) published.set(publishedKey(preset.id), preset);
       publishingEnabled = data.publishing === true;
     } catch {
@@ -120,6 +119,24 @@ function configurePresets(tables, { formatCurrency, currentPanel, emporiumOpen, 
     }
     updateControls();
     onChange();
+  }
+
+  async function loadFromServer() {
+    const response = await fetch(api, { cache: "no-store" });
+    if (response.status === 404) return null;
+    if (!response.ok) throw new Error();
+    return response.json();
+  }
+
+  async function publishToServer(key, preset) {
+    const response = await fetch(api, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${key}` },
+      body: JSON.stringify(preset),
+    });
+    const data = await response.json();
+    if (!response.ok) throw new Error(data.error || "Tente novamente.");
+    return data;
   }
 
   function change(edit, message = "") {
@@ -282,13 +299,9 @@ function configurePresets(tables, { formatCurrency, currentPanel, emporiumOpen, 
     submitPublication.disabled = cancelPublication.disabled = true;
     publishStatus.hidden = true;
     try {
-      const response = await fetch(api, {
-        method: "POST",
-        headers: { "Content-Type": "application/json", Authorization: `Bearer ${publishForm.elements.chave.value}` },
-        body: JSON.stringify(preset),
-      });
-      const data = await response.json();
-      if (!response.ok || !isPreset(data.preset)) throw new Error(data.error || "Tente novamente.");
+      const key = publishForm.elements.chave.value;
+      const data = await (host ? host.publishPreset(key, preset) : publishToServer(key, preset));
+      if (!isPreset(data.preset)) throw new Error("Tente novamente.");
       published.set(publishedKey(data.preset.id), data.preset);
       updateControls();
       onChange();

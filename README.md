@@ -67,6 +67,73 @@ Uma categoria ou grupo novo também precisa de uma tabela (ou de um nome no `dat
 
 ## Publicação
 
+### Google Apps Script (`google_host`)
+
+O Apps Script hospeda o site e usa uma planilha privada do Google Sheets para guardar
+os presets publicados. Abra o endereço do web app com o **código da mesa**. O mestre
+usa uma chave separada ao publicar. Cada recarga busca a versão publicada mais recente.
+O navegador tenta lembrar o código até fechar a aba. Se bloquear o armazenamento da
+página do Google, será preciso digitá-lo novamente ao recarregar.
+
+**Preparar a conta**
+
+1. Crie uma planilha no Google Sheets e mantenha o compartilhamento como **Restrito**.
+   Copie o ID entre `/d/` e `/edit` no endereço da planilha. A aba **Presets publicados**
+   será criada na primeira publicação.
+2. Crie um projeto independente em [Google Apps Script](https://script.google.com/home/projects/create).
+   Em **Configurações do projeto**, copie o **ID do script**. Esse ID vai no `.clasp.json`.
+3. Ainda em **Configurações do projeto → Propriedades do script**, adicione `PLANILHA_ID`
+   com o ID da planilha, `CODIGO_MESA` com o segredo para leitura e `CHAVE_MESTRE` com
+   outro segredo para publicação. Gere dois códigos aleatórios com este comando. Envie
+   apenas o `CODIGO_MESA` aos jogadores.
+
+   ```bash
+   python -c "import secrets; print(secrets.token_urlsafe(24)); print(secrets.token_urlsafe(24))"
+   ```
+
+**Enviar o código**
+
+Ative a [API do Apps Script](https://script.google.com/home/usersettings) na conta que
+criou o projeto. Com Python 3.10+ e Node.js 20+ instalados, execute no Git Bash, a partir
+da raiz do repositório. Use o ID do novo projeto do Bazar no lugar de `ID_DO_SCRIPT`.
+
+```bash
+git switch google_host
+python apps_script/preparar.py
+cd apps_script/dist
+printf '{"scriptId":"%s","rootDir":"."}\n' 'ID_DO_SCRIPT' > .clasp.json
+npx --yes @google/clasp@3.2.0 login
+npx --yes @google/clasp@3.2.0 push --force
+```
+
+O `push --force` substitui os arquivos do projeto do Apps Script pelo pacote que o
+comando gerou. Use-o somente no projeto dedicado ao Bazar. O comando de login pede
+autorização no navegador e a conta deve ser a dona do projeto e da planilha.
+
+**Implantar e usar**
+
+1. No editor Apps Script, clique em **Implantar → Nova implantação → Aplicativo da Web**.
+2. Escolha **Executar como: eu** e **Quem pode acessar: qualquer pessoa**. Essa opção
+   permite abrir a tela de acesso pelo link. O servidor exige o código da mesa para
+   entregar o catálogo, o mapa e os presets. Se todos os jogadores usarem contas Google,
+   também é possível escolher **Qualquer pessoa com uma conta do Google**.
+3. Clique em **Implantar**, autorize o acesso à planilha e copie a URL que termina em
+   `/exec`. Compartilhe a URL e o código da mesa. No site, selecione **Mestre**, crie
+   um preset e clique em **Publicar para a mesa**. Use a chave do mestre nesse passo.
+4. Para conferir, abra a URL em uma janela anônima. Entre como jogador e recarregue
+   depois da publicação. O preset aparece em **Publicados para a mesa**.
+
+Para atualizar o site, rode `python apps_script/preparar.py` na raiz do repositório e
+repita o `clasp push` em `apps_script/dist`. Em **Implantar → Gerenciar implantações**,
+edite a implantação existente e selecione **Nova versão** para manter o mesmo link e
+a mesma planilha. Rotacione o `CODIGO_MESA` nas propriedades do script se precisar
+revogar o acesso pelo código anterior. Rascunhos de outro endereço ficam no navegador
+associados àquele endereço e publicações da versão SQLite ficam no banco anterior.
+
+[Documentação do Google sobre aplicativos da Web](https://developers.google.com/apps-script/guides/web)
+
+### GitHub Pages e servidor Python
+
 O workflow em `.github/workflows/pages.yml` publica o catálogo estático no GitHub Pages
 a cada push em `main`. Essa hospedagem permite usar os rascunhos locais.
 

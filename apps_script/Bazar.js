@@ -1,0 +1,150 @@
+const ABA_PRESETS = "Presets publicados";
+const MAX_PRESETS = 100;
+const MAX_BYTES = 256 * 1024;
+const TAMANHO_CELULA = 40_000;
+const CELULAS = Math.ceil(Math.ceil(MAX_BYTES / 3) * 4 / TAMANHO_CELULA);
+const ID_VALIDO = /^[a-z0-9-]{1,80}$/;
+const CHAVE_VALIDA = /^[A-Za-z0-9_-]{24,256}$/;
+
+function doGet() {
+  return HtmlService.createHtmlOutputFromFile("Acesso")
+    .setTitle("Bazar de Vestulia")
+    .addMetaTag("viewport", "width=device-width, initial-scale=1");
+}
+
+function carregarBazar(codigo) {
+  autorizarMesa_(codigo);
+  const data = Utilities.base64Decode(lerFragmentos_(PACOTE));
+  return JSON.parse(Utilities.ungzip(Utilities.newBlob(data, "application/gzip")).getDataAsString("UTF-8"));
+}
+
+function carregarParteMapa(codigo, parte) {
+  autorizarMesa_(codigo);
+  if (!Number.isInteger(parte) || parte < 0 || parte >= MAPA.length) throw new Error("Parte do mapa inválida.");
+  return lerFragmentos_(MAPA[parte]);
+}
+
+function listarPresets(codigo) {
+  const config = autorizarMesa_(codigo);
+  const sheet = abrirPlanilha_(config.PLANILHA_ID).getSheetByName(ABA_PRESETS);
+  if (!sheet || sheet.getLastRow() < 2) return { publishing: true, presets: [] };
+  const rows = sheet.getRange(2, 1, sheet.getLastRow() - 1, CELULAS + 1).getValues();
+  const presets = rows.filter(row => String(row[0]).startsWith("preset:")).map(row => {
+    const data = row.slice(1).map(value => String(value).slice(1)).join("");
+    return JSON.parse(Utilities.newBlob(Utilities.base64Decode(data)).getDataAsString("UTF-8"));
+  });
+  return { publishing: true, presets };
+}
+
+function publicarPreset(codigo, chave, preset) {
+  const config = autorizarMesa_(codigo);
+  if (!chaveConfere_(chave, config.CHAVE_MESTRE)) throw new Error("A chave do mestre está incorreta.");
+  if (!presetValido_(preset)) throw new Error("O preset contém dados inválidos.");
+
+  const data = Utilities.newBlob(JSON.stringify(preset), "application/json").getBytes();
+  if (data.length > MAX_BYTES) throw new Error("O preset excede o tamanho aceito.");
+  const encoded = Utilities.base64Encode(data);
+  const key = "preset:" + preset.id;
+  const row = [key];
+  for (let index = 0; index < CELULAS; index++) {
+    const offset = index * TAMANHO_CELULA;
+    const part = encoded.slice(offset, offset + TAMANHO_CELULA);
+    row.push(part ? ":" + part : "");
+  }
+
+  const lock = LockService.getScriptLock();
+  lock.waitLock(10_000);
+  try {
+    const book = abrirPlanilha_(config.PLANILHA_ID);
+    let sheet = book.getSheetByName(ABA_PRESETS);
+    if (!sheet) {
+      sheet = book.insertSheet(ABA_PRESETS);
+      sheet.getRange(1, 1, 1, 2).setValues([["ID do preset", "Conteúdo publicado (gerenciado pelo Bazar)"]]);
+      sheet.setFrozenRows(1);
+    }
+    const last = sheet.getLastRow();
+    const keys = last > 1 ? sheet.getRange(2, 1, last - 1, 1).getValues().flat() : [];
+    const index = keys.indexOf(key);
+    if (index === -1 && keys.filter(value => String(value).startsWith("preset:")).length >= MAX_PRESETS) {
+      throw new Error("O limite de presets publicados foi atingido.");
+    }
+    sheet.getRange(index === -1 ? last + 1 : index + 2, 1, 1, row.length).setValues([row]);
+    SpreadsheetApp.flush();
+  } finally {
+    lock.releaseLock();
+  }
+  return { preset };
+}
+
+function lerFragmentos_(parts) {
+  return parts.map(read => read()).join("");
+}
+
+function autorizarMesa_(codigo) {
+  const config = PropertiesService.getScriptProperties().getProperties();
+  if (!config.PLANILHA_ID || !validaChave_(config.CODIGO_MESA) || !validaChave_(config.CHAVE_MESTRE)
+      || config.CODIGO_MESA === config.CHAVE_MESTRE) {
+    throw new Error("O mestre ainda precisa configurar o Bazar.");
+  }
+  if (!chaveConfere_(codigo, config.CODIGO_MESA)) throw new Error("Código da mesa inválido.");
+  return config;
+}
+
+function abrirPlanilha_(id) {
+  try {
+    return SpreadsheetApp.openById(id);
+  } catch {
+    throw new Error("A planilha de presets está indisponível. Peça ao mestre para verificar a configuração.");
+  }
+}
+
+function validaChave_(value) {
+  return typeof value === "string" && CHAVE_VALIDA.test(value);
+}
+
+function chaveConfere_(input, expected) {
+  if (!validaChave_(input)) return false;
+  const algorithm = Utilities.DigestAlgorithm.SHA_256;
+  const supplied = Utilities.computeDigest(algorithm, input, Utilities.Charset.UTF_8);
+  const required = Utilities.computeDigest(algorithm, expected, Utilities.Charset.UTF_8);
+  let difference = 0;
+  for (let index = 0; index < required.length; index++) difference |= supplied[index] ^ required[index];
+  return difference === 0;
+}
+
+function objeto_(value) {
+  return value !== null && typeof value === "object" && !Array.isArray(value);
+}
+
+function texto_(value, max) {
+  return typeof value === "string" && value.length <= max;
+}
+
+function idValido_(value) {
+  return typeof value === "string" && ID_VALIDO.test(value);
+}
+
+function itemValido_(item) {
+  if (!objeto_(item) || !idValido_(item.id) || !Object.prototype.hasOwnProperty.call(LARGURAS, item.t)) return false;
+  return texto_(item.n, 100) && item.n.trim() && texto_(item.d, 4000)
+    && GRUPOS[item.t].includes(item.g) && Array.isArray(item.c) && item.c.length === LARGURAS[item.t]
+    && item.c.every(value => texto_(value, 250)) && typeof item.unavailable === "boolean"
+    && texto_(item.price ?? "", 250);
+}
+
+function alteracaoValida_(key, change) {
+  let fields;
+  try { fields = JSON.parse(key); } catch { return false; }
+  if (!Array.isArray(fields) || fields.length !== 2 || fields.some(field => typeof field !== "string")) return false;
+  const width = REGISTROS[JSON.stringify(fields)];
+  return Number.isInteger(width) && objeto_(change) && typeof change.unavailable === "boolean"
+    && texto_(change.price ?? "", 250) && objeto_(change.prices)
+    && Object.entries(change.prices).every(([index, value]) => /^(0|[1-9]\d*)$/.test(index) && Number(index) < width && texto_(value, 250));
+}
+
+function presetValido_(preset) {
+  return objeto_(preset) && idValido_(preset.id) && texto_(preset.name, 80) && preset.name.trim()
+    && Array.isArray(preset.items) && preset.items.every(itemValido_)
+    && new Set(preset.items.map(item => item.id)).size === preset.items.length
+    && objeto_(preset.changes) && Object.entries(preset.changes).every(([key, change]) => alteracaoValida_(key, change));
+}

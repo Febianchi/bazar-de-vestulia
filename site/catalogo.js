@@ -311,7 +311,10 @@ function renderCatalog() {
   apply();
 }
 
-fetch("itens.json").then(r=>{if(!r.ok)throw new Error("HTTP "+r.status);return r.json()}).then(d=>{
+const loadItems = globalThis.vestuliaHost?.loadItems || (() =>
+  fetch("itens.json").then(r=>{if(!r.ok)throw new Error("HTTP "+r.status);return r.json()})
+);
+loadItems().then(d=>{
   sourceRecords = d;
   loaded = true;
   renderCatalog();

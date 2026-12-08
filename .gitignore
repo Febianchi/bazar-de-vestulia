@@ -6,3 +6,6 @@ pdfs/
 .claude/
 CLAUDE.md
 .vestulia/
+.clasp.json
+.clasprc.json
+apps_script/dist/
