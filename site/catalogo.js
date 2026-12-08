@@ -1,5 +1,11 @@
 const BK={LB:["Básico","Tormenta20 — Livro Básico"],HA:["Heróis","Heróis de Arton"],DA:["Deuses","Deuses de Arton"],AM:["Ameaças","Ameaças de Arton"]};
 const TAG={"Arremesso":"Arremessável"};
+const CURRENCIES = {
+  T: { symbol: "P$", names: ["punho", "punhos"] },
+  TO: { symbol: "Tr$", names: ["trono", "tronos"] },
+  TC: { symbol: "C$", names: ["coroa", "coroas"] },
+};
+const metalCurrency = { prata: "T", ouro: "TO", cobre: "TC" };
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const norm=s=>String(s).normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase();
@@ -25,6 +31,27 @@ let activePanel = panels[0];
 let emporiumDiscovered = false;
 let loaded = false;
 let R=[],cur=null,lastPT="mouse",timer=0;
+
+function translateCurrency(text) {
+  return text
+    .replace(/(?<!\p{L})(TO|TC|T)\$|(\d\s*)(TO|TC)(?![\p{L}$])/giu, (_, marked, amount, bare) =>
+      (amount || "") + CURRENCIES[(marked || bare).toUpperCase()].symbol
+    )
+    .replace(/(?<!\p{L})tibar(es)?(?:\s+de\s+(prata|ouro|cobre))?(?!\p{L})/giu, (match, plural, metal) => {
+      const currency = CURRENCIES[metalCurrency[metal?.toLowerCase()] || "T"];
+      const name = currency.names[plural ? 1 : 0];
+      if (match === match.toUpperCase()) return name.toUpperCase();
+      return match[0] === "T" ? name[0].toUpperCase() + name.slice(1) : name;
+    });
+}
+
+// Os valores de referência no HTML usam as mesmas siglas dos dados do catálogo.
+const referenceText = document.createTreeWalker($("main"), NodeFilter.SHOW_TEXT);
+while (referenceText.nextNode()) {
+  const node = referenceText.currentNode;
+  const translated = translateCurrency(node.data);
+  if (translated !== node.data) node.data = translated;
+}
 
 function updateThemeButton() {
   const dark = root.dataset.theme ? root.dataset.theme === "dark" : systemTheme.matches;
@@ -74,7 +101,7 @@ function build(){
 
 function apply(){
   if (!loaded || activePanel === map) return;
-  const terms=norm(q.value).trim().split(/\s+/).filter(Boolean),deep=qd.checked;
+  const terms=norm(translateCurrency(q.value)).trim().split(/\s+/).filter(Boolean),deep=qd.checked;
   let shown = 0;
   let total = 0;
   for(const r of R){
@@ -240,7 +267,23 @@ for(const b of $$(".bk")){
 $("#clr").addEventListener("click",()=>{q.value="";for(const k in BK)books.add(k);for(const b of $$(".bk"))b.setAttribute("aria-pressed","true");apply();q.focus()});
 
 fetch("itens.json").then(r=>{if(!r.ok)throw new Error("HTTP "+r.status);return r.json()}).then(d=>{
-  R=d.map((r,i)=>Object.assign({},r,{i,hn:norm(r.n+" "+(r.x||"")),h:norm([r.n,r.x||"",r.d,...(r.k||[]).map(t=>TAG[t]||t),...r.c].join(" "))}));
+  R = d.map((record, i) => {
+    const n = translateCurrency(record.n);
+    const x = translateCurrency(record.x || "");
+    const description = translateCurrency(record.d);
+    const cells = record.c.map(translateCurrency);
+    const tags = (record.k || []).map(tag => TAG[tag] || tag);
+    return {
+      ...record,
+      i,
+      n,
+      x,
+      d: description,
+      c: cells,
+      hn: norm([n, x].join(" ")),
+      h: norm([n, x, description, ...tags, ...cells].join(" ")),
+    };
+  });
   build();
   loaded = true;
   openHash();

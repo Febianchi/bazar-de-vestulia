@@ -80,9 +80,16 @@
     <figure class="region-map">
       <figcaption class="map-heading">
         <h2>Mapa da região de Vestulia</h2>
-        <a href="assets/mapa-regional-vestulia.webp" target="_blank" rel="noopener">Ver mapa em tamanho completo</a>
+        <div class="map-controls" role="group" aria-label="Zoom do mapa">
+          <button type="button" id="map-zoom-out" aria-label="Diminuir zoom" aria-controls="map-view" disabled>−</button>
+          <output id="map-zoom-level" aria-label="Ampliação atual">100%</output>
+          <button type="button" id="map-zoom-in" aria-label="Aumentar zoom" aria-controls="map-view">+</button>
+          <button type="button" id="map-zoom-fit" aria-controls="map-view" disabled>Ajustar</button>
+        </div>
       </figcaption>
-      <img class="map-art" src="assets/mapa-regional-vestulia.webp" width="3508" height="2480" alt="Mapa da região de Vestulia, com povoações, estradas, rios, florestas e montanhas.">
+      <div class="map-viewport" id="map-view" role="region" aria-label="Área do mapa" tabindex="0">
+        <img class="map-art" src="assets/mapa-regional-vestulia.webp" width="3508" height="2480" alt="Mapa da região de Vestulia, com povoações, estradas, rios, florestas e montanhas." draggable="false">
+      </div>
     </figure>
   </div>
 
@@ -611,5 +618,6 @@
 <div id="tip" role="tooltip" hidden></div>
 
 <script src="catalogo.js"></script>
+<script src="mapa.js"></script>
 </body>
 </html>

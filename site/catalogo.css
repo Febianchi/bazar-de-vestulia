@@ -177,7 +177,7 @@ body:has(#mapa:not([hidden])) .sub { max-width: 70ch; font-size: 16px; text-wrap
 .map-heading {
   display: flex;
   flex-wrap: wrap;
-  align-items: baseline;
+  align-items: center;
   justify-content: space-between;
   gap: 2px 16px;
   padding: 10px clamp(13px, 2vw, 24px);
@@ -185,9 +185,25 @@ body:has(#mapa:not([hidden])) .sub { max-width: 70ch; font-size: 16px; text-wrap
   color: #f4eed9;
 }
 .map-heading h2 { margin: 0; font: 700 clamp(23px, 3vw, 35px)/1.05 var(--display); }
-.map-heading a { color: #f4eed9; font-size: 14px; text-underline-offset: 3px; }
-.map-heading a:focus-visible { outline-color: #f4eed9; }
-.map-art { display: block; width: 100%; height: auto; }
+.map-controls { display: flex; align-items: center; gap: 6px; }
+.map-controls button {
+  min-width: 40px;
+  min-height: 40px;
+  padding: 0 9px;
+  color: inherit;
+  background: #ffffff12;
+  border: 1px solid #c6b995;
+  border-radius: 4px;
+}
+.map-controls button:hover:not(:disabled) { background: #ffffff2b; }
+.map-controls button:disabled { opacity: .55; cursor: default; }
+.map-controls button:focus-visible { outline-color: #f4eed9; }
+.map-controls output { min-width: 5ch; text-align: center; font-variant-numeric: tabular-nums; }
+.map-viewport { aspect-ratio: 3508 / 2480; overflow: auto; }
+.map-viewport:focus-visible { outline-color: #f4eed9; outline-offset: -3px; }
+.map-viewport.is-zoomed { cursor: grab; }
+.map-viewport.is-dragging { cursor: grabbing; }
+.map-art { display: block; width: var(--map-width, 100%); height: auto; user-select: none; }
 
 .sec { padding-top: clamp(18px, 3vw, 34px); }
 .section-rule {
@@ -341,7 +357,9 @@ body:has(#mapa:not([hidden])) .sub { max-width: 70ch; font-size: 16px; text-wrap
 
 @media print {
   :root, :root[data-theme] { color-scheme: light; }
-  .bar, .toc, .theme-switch, .emporium-entry, #tip, .side { display: none; }
+  .bar, .toc, .theme-switch, .emporium-entry, .map-controls, #tip, .side { display: none; }
+  .map-viewport { aspect-ratio: auto; overflow: visible; }
+  .map-art { width: 100%; }
   .hero, body:has(#emporio:not([hidden])) .hero { background: none; }
   .hero .hero-brand { width: 245px; }
   .wordmark { filter: brightness(.25) grayscale(1); }

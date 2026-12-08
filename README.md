@@ -3,7 +3,7 @@
 Catálogo de **Tormenta20** com referências ao Livro Básico, Heróis de Arton,
 Deuses de Arton e Ameaças de Arton.
 
-- **Mapa** abre o site com um mapa regional de Vestulia para consulta.
+- **Mapa** abre o site com um mapa regional de Vestulia e controles de zoom na própria aba.
 - **Bazar** reúne equipamentos, alquimia, esotéricos, poções e pergaminhos, vestuário, alimentação, animais e veículos.
 - **Cidade** reúne estalagens, estábulos, serviços de magia, melhorias e materiais especiais.
 - **Empório do Ithelos** reúne itens mágicos específicos, encantos e maldições. A entrada fica no símbolo dourado abaixo do título.
@@ -36,6 +36,7 @@ Os itens moram em `dados/`. Cada linha é uma tupla. Um exemplo de arma:
   seguido da página impressa (`LB147`). Item em dois livros: `LB163+HA243`.
 - **Nome com `~`:** o texto depois do `~` aparece pequeno ao lado do nome (`"Abraço da noite~Tenebra"`).
 - **Formato de cada tabela** está explicado no topo do módulo de dados correspondente.
+- **Moedas** usam as siglas dos livros nos dados. A interface traduz os tibares para punhos (P$), os tibares de ouro para tronos (Tr$) e os tibares de cobre para coroas (C$).
 - A ordem alfabética é feita automaticamente.
 
 ## Adicionando ou corrigindo itens
