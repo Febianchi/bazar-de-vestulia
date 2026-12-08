@@ -71,7 +71,9 @@ Uma categoria ou grupo novo também precisa de uma tabela (ou de um nome no `dat
 O Apps Script hospeda o site e usa uma planilha privada do Google Sheets para guardar
 os presets publicados. No campo **Código de acesso**, o **código da mesa** abre o catálogo
 como **Jogador** e a **chave do mestre** abre direto como **Mestre**, com acesso à edição
-e à publicação de presets. Use **Sair do Bazar** no rodapé para voltar à tela de entrada.
+e à publicação de presets. Use **Sair do Bazar** no canto superior direito para voltar à
+tela de entrada. Como mestre, o botão **Publicar para a mesa** fica abaixo das abas e
+é habilitado ao selecionar um rascunho com a planilha disponível.
 A chave do mestre fica na memória da página e precisa ser digitada novamente após uma
 recarga. O navegador pode lembrar o código da mesa até fechar a aba. Cada recarga busca
 a versão publicada mais recente.

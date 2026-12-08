@@ -10,6 +10,7 @@ function configurePresets(tables, { formatCurrency, currentPanel, emporiumOpen, 
   const newPreset = document.getElementById("novo-preset");
   const newItem = document.getElementById("novo-item");
   const publishButton = document.getElementById("publicar-preset");
+  const publishHelp = document.getElementById("publicar-ajuda");
   const status = document.getElementById("preset-status");
   const presetDialog = document.getElementById("dialogo-preset");
   const presetForm = document.getElementById("form-preset");
@@ -108,10 +109,24 @@ function configurePresets(tables, { formatCurrency, currentPanel, emporiumOpen, 
       selected.append(group);
     }
     selected.value = active() ? selection() : "";
+    const hasDraft = canEdit();
     newPreset.hidden = !isMaster();
-    newItem.hidden = !canEdit();
-    publishButton.hidden = !canEdit() || !publishingEnabled;
+    newItem.hidden = !hasDraft;
+    publishButton.hidden = !isMaster() || (!hostedRole && (!hasDraft || !publishingEnabled));
+    publishButton.disabled = !hasDraft || !publishingEnabled;
     publishButton.textContent = published.has(publishedKey(state.active)) ? "Republicar para a mesa" : "Publicar para a mesa";
+    publishHelp.hidden = !hostedRole || publishButton.hidden || !publishButton.disabled;
+    if (publishHelp.hidden) {
+      publishHelp.textContent = "";
+    } else {
+      if (listingFailed) {
+        publishHelp.textContent = "Confira o PLANILHA_ID e o acesso à planilha na conta que implantou o Bazar.";
+      } else if (!hasDraft) {
+        publishHelp.textContent = "Crie ou selecione um rascunho para publicar.";
+      } else {
+        publishHelp.textContent = "Conectando à planilha de presets…";
+      }
+    }
   }
 
   async function loadPublished() {

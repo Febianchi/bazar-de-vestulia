@@ -28,6 +28,7 @@
     <option value="jogador">Jogador</option>
     <option value="mestre">Mestre</option>
   </select>
+  <a class="catalog-exit" id="sair-do-bazar" target="_top" hidden>Sair do Bazar</a>
   <div class="wrap hin">
     <div class="hero-brand">
       <h1 tabindex="-1">
@@ -53,7 +54,8 @@
       <select id="preset-ativo"><option value="">Catálogo original</option></select>
       <button type="button" id="novo-preset" hidden>Novo preset</button>
       <button type="button" id="novo-item" hidden>Adicionar item</button>
-      <button type="button" id="publicar-preset" hidden>Publicar para a mesa</button>
+      <button type="button" id="publicar-preset" aria-describedby="publicar-ajuda" hidden>Publicar para a mesa</button>
+      <span id="publicar-ajuda" hidden></span>
       <span id="preset-status" role="status"></span>
     </div>
     <div class="ctl" hidden>
@@ -624,7 +626,6 @@
       <div><dt><span class="b AM">Ameaças</span></dt><dd>Ameaças de Arton — itens, p. 392–403</dd></div>
     </dl>
     <p>O número ao lado de cada livro é a página impressa onde o item é descrito. Selecione o nome de um item para ver a descrição e a referência. Tormenta20 e seus suplementos são publicados pela Jambô Editora.</p>
-    <p><a id="sair-do-bazar" target="_top" hidden>Sair do Bazar</a></p>
   </div>
 </footer>
 
