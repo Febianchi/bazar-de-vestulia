@@ -56,68 +56,12 @@
   <p class="none" id="none" hidden>Nenhum resultado nesta aba. <button type="button" id="clr">Limpar busca e filtros</button></p>
 
   <div class="panel map-panel" id="mapa" role="tabpanel" aria-labelledby="aba-mapa" tabindex="0">
-    <figure class="city-map">
+    <figure class="region-map">
       <figcaption class="map-heading">
-        <h2>Distritos de Vestulia</h2>
-        <p>Escolha um distrito no mapa.</p>
+        <h2>Mapa da região de Vestulia</h2>
+        <a href="assets/mapa-regional-vestulia.webp" target="_blank" rel="noopener">Ver mapa em tamanho completo</a>
       </figcaption>
-      <div class="map-scene">
-        <img class="map-art" src="assets/mapa-vestulia.webp" width="1586" height="992" alt="Vista de Vestulia em estilo de manuscrito. Os três distritos de casas com telhados de palha escura ficam dentro de uma única paliçada de madeira, cercada pelo pântano.">
-
-        <a class="map-district map-bazar" href="#bazar">
-          <svg class="map-outline" viewBox="55 238 736 492" preserveAspectRatio="none" aria-hidden="true" focusable="false">
-            <defs>
-              <path id="contorno-bazar" d="M85 480Q111 450 136 431L142 398 177 369 193 359 201 341 232 325 266 327 287 309 294 284 321 268 368 265 386 293 401 298 421 283 436 269 482 265 509 286 520 309 514 334 501 350 516 372 533 396 563 398 585 422 610 430 646 434 665 460 685 446 740 448 773 475 780 509 759 541 731 550 717 582 729 607 723 632 695 656 660 666 622 694 579 701 537 695 495 700 460 691 414 676 377 662 345 652 311 655 290 634 267 604 231 592 201 570 166 553 138 535 115 516Z"/>
-              <clipPath id="recorte-bazar"><use href="#contorno-bazar"></use></clipPath>
-            </defs>
-            <g class="map-relief">
-              <image href="assets/mapa-vestulia.webp" width="1586" height="992" clip-path="url(#recorte-bazar)"/>
-              <use class="map-rim" href="#contorno-bazar"></use>
-            </g>
-            <use class="map-hit" href="#contorno-bazar"></use>
-          </svg>
-          <span class="map-label">
-            <svg viewBox="0 0 48 48" aria-hidden="true" focusable="false"><use href="assets/separadores.svg#itens-gerais"></use></svg>
-            <span>Bazar</span>
-          </span>
-        </a>
-
-        <a class="map-district map-cidade" href="#cidade">
-          <svg class="map-outline" viewBox="532 35 534 394" preserveAspectRatio="none" aria-hidden="true" focusable="false">
-            <defs>
-              <path id="contorno-cidade" d="M557 300 574 260 590 231 610 209 646 199 647 143 632 132 645 110 674 84 674 66 671 57 676 50 689 50 693 57 690 67 690 84 720 110 733 130 722 142 722 193 776 190 825 198 842 216 858 237 875 239 905 235 973 236 1009 246 1035 282 1031 323 1026 346 1008 365 975 377 938 394 901 397 870 411 820 411 776 401 735 405 691 392 659 398 618 385 591 378 563 364 550 340Z"/>
-              <clipPath id="recorte-cidade"><use href="#contorno-cidade"></use></clipPath>
-            </defs>
-            <g class="map-relief">
-              <image href="assets/mapa-vestulia.webp" width="1586" height="992" clip-path="url(#recorte-cidade)"/>
-              <use class="map-rim" href="#contorno-cidade"></use>
-            </g>
-            <use class="map-hit" href="#contorno-cidade"></use>
-          </svg>
-          <span class="map-label">
-            <svg viewBox="0 0 48 48" aria-hidden="true" focusable="false"><use href="assets/separadores.svg#servicos"></use></svg>
-            <span>Cidade</span>
-          </span>
-        </a>
-
-        <a class="map-district map-emporio" href="#emporio">
-          <svg class="map-outline" viewBox="744 270 770 454" preserveAspectRatio="none" aria-hidden="true" focusable="false">
-            <defs>
-              <path id="contorno-emporio" d="M767 588 787 547 812 539 831 513 837 482 858 449 890 437 918 434 944 415 969 413 986 385 1011 378 1041 374 1068 379 1083 352 1104 324 1135 307 1166 288 1205 286 1228 306 1236 320 1241 305 1250 296 1258 300 1262 317 1259 329 1281 367 1294 370 1321 345 1369 346 1399 377 1421 390 1443 407 1463 438 1459 456 1483 481 1495 514 1484 549 1467 575 1443 604 1419 627 1391 639 1356 647 1327 661 1282 674 1244 682 1204 689 1163 687 1114 697 1075 697 1034 705 992 699 943 690 898 666 862 651 827 636 796 620Z"/>
-              <clipPath id="recorte-emporio"><use href="#contorno-emporio"></use></clipPath>
-            </defs>
-            <g class="map-relief">
-              <image href="assets/mapa-vestulia.webp" width="1586" height="992" clip-path="url(#recorte-emporio)"/>
-              <use class="map-rim" href="#contorno-emporio"></use>
-            </g>
-            <use class="map-hit" href="#contorno-emporio"></use>
-          </svg>
-          <span class="map-label">
-            <svg viewBox="0 0 48 48" aria-hidden="true" focusable="false"><use href="assets/separadores.svg#itens-magicos"></use></svg>
-            <span>Empório do Ithelos</span>
-          </span>
-        </a>
-      </div>
+      <img class="map-art" src="assets/mapa-regional-vestulia.webp" width="3508" height="2480" alt="Mapa da região de Vestulia, com povoações, estradas, rios, florestas e montanhas.">
     </figure>
   </div>
 

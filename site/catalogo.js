@@ -129,16 +129,6 @@ function openTab(tab) {
 }
 
 for (const tab of tabs) tab.addEventListener("click", () => openTab(tab));
-for (const district of $$(".map-district")) {
-  district.addEventListener("click", event => {
-    if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-    const tab = tabs.find(candidate => candidate.getAttribute("aria-controls") === district.hash.slice(1));
-    event.preventDefault();
-    openTab(tab);
-    tab.focus({ preventScroll: true });
-    scrollTo(0, $(".hero").offsetHeight);
-  });
-}
 $(".districts").addEventListener("keydown", event => {
   const current = tabs.indexOf(event.target);
   if (current < 0) return;

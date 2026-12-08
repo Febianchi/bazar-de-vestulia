@@ -3,7 +3,7 @@
 Catálogo de **Tormenta20** com referências ao Livro Básico, Heróis de Arton,
 Deuses de Arton e Ameaças de Arton.
 
-- **Mapa** abre o site com uma vista ilustrada de Vestulia. Selecione um distrito para entrar na aba correspondente.
+- **Mapa** abre o site com um mapa regional de Vestulia para consulta.
 - **Bazar** reúne equipamentos, alquimia, esotéricos, poções e pergaminhos, vestuário, alimentação, animais e veículos.
 - **Cidade** reúne estalagens, estábulos, serviços de magia, melhorias, materiais especiais, encantos e maldições.
 - **Empório do Ithelos** reúne os itens mágicos específicos (armas, armaduras, esotéricos e acessórios) dos quatro livros. Artefatos ficam de fora.
