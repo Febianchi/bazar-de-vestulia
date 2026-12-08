@@ -14,7 +14,7 @@
 
 :root {
   color-scheme: light dark;
-  --bg: light-dark(#edf0e7, #181f1c);
+  --bg: light-dark(#edf0e7, #1b2330);
   --box: light-dark(#f5f7fa, #232b35);
   --ink: light-dark(#27352d, #edf0e6);
   --mut: light-dark(#515d53, #b1beb1);
