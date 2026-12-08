@@ -21,7 +21,7 @@
   <main>
     <h1>Bazar de Vestulia</h1>
     <form id="acesso-form">
-      <label>Código da mesa <input type="password" name="codigo" autocomplete="off" required maxlength="256"></label>
+      <label>Código de acesso <input type="password" name="codigo" autocomplete="off" required maxlength="256"></label>
       <button type="submit">Entrar</button>
     </form>
     <p id="acesso-status" role="status"></p>
@@ -38,7 +38,7 @@
       });
     }
 
-    function loadMap(code, bundle) {
+    function loadMap(loadPart, bundle) {
       const image = document.querySelector(".map-art");
       const retry = document.createElement("button");
       retry.type = "button";
@@ -49,7 +49,7 @@
       async function load() {
         retry.hidden = true;
         try {
-          const parts = await Promise.all(Array.from({ length: bundle.mapParts }, (_, index) => rpc("carregarParteMapa", code, index)));
+          const parts = await Promise.all(Array.from({ length: bundle.mapParts }, (_, index) => loadPart(index)));
           image.src = "data:image/webp;base64," + parts.join("");
         } catch {
           retry.hidden = false;
@@ -60,20 +60,30 @@
     }
 
     function mount(bundle, code) {
+      let credential = code;
+      const call = (method, ...args) => rpc(method, credential, ...args);
       const style = document.createElement("style");
       style.textContent = bundle.css;
       document.getElementById("acesso-css").replaceWith(style);
       document.documentElement.lang = "pt-BR";
       document.body.innerHTML = bundle.html;
       globalThis.vestuliaHost = {
+        master: bundle.master === true,
         loadItems: async () => bundle.items,
-        listPresets: () => rpc("listarPresets", code),
-        publishPreset: (key, preset) => rpc("publicarPreset", code, key, preset),
+        listPresets: () => call("listarPresets"),
+        publishPreset: preset => call("publicarPreset", preset),
       };
+      const exit = document.getElementById("sair-do-bazar");
+      exit.href = bundle.url;
+      exit.hidden = false;
+      exit.addEventListener("click", () => {
+        credential = "";
+        try { sessionStorage.removeItem(sessionKey); } catch {}
+      });
       const script = document.createElement("script");
       script.textContent = bundle.js;
       document.body.append(script);
-      loadMap(code, bundle);
+      loadMap(index => call("carregarParteMapa", index), bundle);
     }
 
     async function signIn(code) {
@@ -81,12 +91,15 @@
       accessStatus.textContent = "Abrindo o catálogo…";
       try {
         const bundle = await rpc("carregarBazar", code);
-        try { sessionStorage.setItem(sessionKey, code); } catch {}
+        try {
+          if (bundle.master) sessionStorage.removeItem(sessionKey);
+          else sessionStorage.setItem(sessionKey, code);
+        } catch {}
         form.reset();
         mount(bundle, code);
       } catch (error) {
         const message = error?.message || "Tente novamente em instantes.";
-        if (message.includes("Código da mesa inválido")) {
+        if (message.includes("Código de acesso inválido")) {
           try { sessionStorage.removeItem(sessionKey); } catch {}
         }
         accessStatus.textContent = message;

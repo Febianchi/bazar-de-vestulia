@@ -14,19 +14,22 @@ function doGet() {
 }
 
 function carregarBazar(codigo) {
-  autorizarMesa_(codigo);
+  const acesso = autorizarAcesso_(codigo);
   const data = Utilities.base64Decode(lerFragmentos_(PACOTE));
-  return JSON.parse(Utilities.ungzip(Utilities.newBlob(data, "application/gzip")).getDataAsString("UTF-8"));
+  const pacote = JSON.parse(Utilities.ungzip(Utilities.newBlob(data, "application/gzip")).getDataAsString("UTF-8"));
+  pacote.master = acesso.mestre;
+  pacote.url = ScriptApp.getService().getUrl();
+  return pacote;
 }
 
 function carregarParteMapa(codigo, parte) {
-  autorizarMesa_(codigo);
+  autorizarAcesso_(codigo);
   if (!Number.isInteger(parte) || parte < 0 || parte >= MAPA.length) throw new Error("Parte do mapa inválida.");
   return lerFragmentos_(MAPA[parte]);
 }
 
 function listarPresets(codigo) {
-  const config = autorizarMesa_(codigo);
+  const { config } = autorizarAcesso_(codigo);
   const sheet = abrirPlanilha_(config.PLANILHA_ID).getSheetByName(ABA_PRESETS);
   if (!sheet || sheet.getLastRow() < 2) return { publishing: true, presets: [] };
   const rows = sheet.getRange(2, 1, sheet.getLastRow() - 1, CELULAS + 1).getValues();
@@ -37,9 +40,9 @@ function listarPresets(codigo) {
   return { publishing: true, presets };
 }
 
-function publicarPreset(codigo, chave, preset) {
-  const config = autorizarMesa_(codigo);
-  if (!chaveConfere_(chave, config.CHAVE_MESTRE)) throw new Error("A chave do mestre está incorreta.");
+function publicarPreset(codigo, preset) {
+  const { config, mestre } = autorizarAcesso_(codigo);
+  if (!mestre) throw new Error("A chave do mestre é necessária para publicar.");
   if (!presetValido_(preset)) throw new Error("O preset contém dados inválidos.");
 
   const data = Utilities.newBlob(JSON.stringify(preset), "application/json").getBytes();
@@ -81,15 +84,16 @@ function lerFragmentos_(parts) {
   return parts.map(read => read()).join("");
 }
 
-function autorizarMesa_(codigo) {
+function autorizarAcesso_(codigo) {
   const config = PropertiesService.getScriptProperties().getProperties();
   if (!config.PLANILHA_ID || !validaChave_(config.CODIGO_MESA) || !validaChave_(config.CHAVE_MESTRE)
       || config.CHAVE_MESTRE.length < MINIMO_CHAVE_MESTRE
       || config.CODIGO_MESA === config.CHAVE_MESTRE) {
     throw new Error("O mestre ainda precisa configurar o Bazar.");
   }
-  if (!chaveConfere_(codigo, config.CODIGO_MESA)) throw new Error("Código da mesa inválido.");
-  return config;
+  if (chaveConfere_(codigo, config.CHAVE_MESTRE)) return { config, mestre: true };
+  if (chaveConfere_(codigo, config.CODIGO_MESA)) return { config, mestre: false };
+  throw new Error("Código de acesso inválido.");
 }
 
 function abrirPlanilha_(id) {

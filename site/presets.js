@@ -1,6 +1,7 @@
 function configurePresets(tables, { formatCurrency, currentPanel, emporiumOpen, onChange }) {
   const storageKey = "bazar-vestulia-presets-v1";
   const host = globalThis.vestuliaHost;
+  const hostedRole = host ? (host.master === true ? "mestre" : "jogador") : "";
   const api = "api/presets";
   const publishedKey = id => `publicado:${id}`;
   const role = document.getElementById("papel");
@@ -19,6 +20,10 @@ function configurePresets(tables, { formatCurrency, currentPanel, emporiumOpen, 
   const publishStatus = document.getElementById("publicar-status");
   const submitPublication = publishForm.querySelector("[type=submit]");
   const cancelPublication = publishForm.querySelector("[data-close]");
+  const publicationKey = publishForm.elements.chave;
+  role.hidden = Boolean(hostedRole);
+  publicationKey.disabled = Boolean(hostedRole);
+  publicationKey.closest("label").hidden = Boolean(hostedRole);
   const customFields = document.getElementById("item-custom");
   const groupField = document.getElementById("grupo-campo");
   const itemFields = document.getElementById("item-campos");
@@ -77,20 +82,22 @@ function configurePresets(tables, { formatCurrency, currentPanel, emporiumOpen, 
   }
 
   const local = () => state.presets.find(preset => preset.id === state.active);
-  const isMaster = () => state.role === "mestre";
+  const isMaster = (current = state) => (hostedRole || current.role) === "mestre";
   const canEdit = () => isMaster() && Boolean(local());
+  const showDrafts = () => !hostedRole || isMaster();
   const selection = () => !isMaster() && published.has(publishedKey(state.active)) ? publishedKey(state.active) : state.active;
-  const active = () => published.get(selection()) || local();
+  const active = () => published.get(selection()) || (showDrafts() ? local() : null);
   const recordKey = record => JSON.stringify([record.t, record.n]);
   const newId = () => Array.from(crypto.getRandomValues(new Uint32Array(4)), n => n.toString(36)).join("-");
 
   function updateControls() {
-    role.value = state.role;
-    bar.hidden = !isMaster() && !state.presets.length && !published.size && !listingFailed;
+    role.value = isMaster() ? "mestre" : "jogador";
+    const drafts = showDrafts() ? state.presets : [];
+    bar.hidden = !isMaster() && !drafts.length && !published.size && !listingFailed;
     selected.replaceChildren(new Option("Catálogo original", ""));
     const groups = [
       ["Publicados para a mesa", [...published].map(([key, preset]) => new Option(preset.name, key))],
-      ["Neste navegador", state.presets.filter(preset => isMaster() || !published.has(publishedKey(preset.id)))
+      ["Neste navegador", drafts.filter(preset => isMaster() || !published.has(publishedKey(preset.id)))
         .map(preset => new Option(preset.name, preset.id))],
     ];
     for (const [label, options] of groups) {
@@ -246,6 +253,7 @@ function configurePresets(tables, { formatCurrency, currentPanel, emporiumOpen, 
   }
 
   role.addEventListener("change", () => {
+    if (hostedRole) return;
     const value = role.value;
     change(current => { current.role = value; });
   });
@@ -264,7 +272,7 @@ function configurePresets(tables, { formatCurrency, currentPanel, emporiumOpen, 
     event.preventDefault();
     const name = presetName.value.trim();
     const created = change(current => {
-      if (current.role !== "mestre") return false;
+      if (!isMaster(current)) return false;
       if (!name || current.presets.some(preset => preset.name.toLocaleLowerCase("pt-BR") === name.toLocaleLowerCase("pt-BR"))) {
         presetName.setCustomValidity(name ? "Já existe um preset com esse nome." : "Informe um nome.");
         presetName.reportValidity();
@@ -291,7 +299,7 @@ function configurePresets(tables, { formatCurrency, currentPanel, emporiumOpen, 
     if (submitPublication.disabled) return;
     const current = sessionOnly ? state : load() || state;
     const preset = current.presets.find(entry => entry.id === presetToPublish);
-    if (current.role !== "mestre" || current.active !== presetToPublish || !preset) {
+    if (!isMaster(current) || current.active !== presetToPublish || !preset) {
       publishStatus.textContent = "O preset ativo mudou. Abra a publicação novamente.";
       publishStatus.hidden = false;
       return;
@@ -299,8 +307,7 @@ function configurePresets(tables, { formatCurrency, currentPanel, emporiumOpen, 
     submitPublication.disabled = cancelPublication.disabled = true;
     publishStatus.hidden = true;
     try {
-      const key = publishForm.elements.chave.value;
-      const data = await (host ? host.publishPreset(key, preset) : publishToServer(key, preset));
+      const data = await (host ? host.publishPreset(preset) : publishToServer(publicationKey.value, preset));
       if (!isPreset(data.preset)) throw new Error("Tente novamente.");
       published.set(publishedKey(data.preset.id), data.preset);
       updateControls();
@@ -346,7 +353,7 @@ function configurePresets(tables, { formatCurrency, currentPanel, emporiumOpen, 
     const unavailable = !available.checked;
     const saved = change(current => {
       const preset = current.presets.find(entry => entry.id === dialogPresetId);
-      if (current.role !== "mestre" || current.active !== dialogPresetId || !preset) {
+      if (!isMaster(current) || current.active !== dialogPresetId || !preset) {
         status.textContent = "O preset ativo mudou. Abra o item novamente.";
         itemDialog.close();
         return false;

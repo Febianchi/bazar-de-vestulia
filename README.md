@@ -12,17 +12,16 @@ Passe o mouse, toque ou use o teclado para focar o nome de uma entrada e consult
 
 ## Presets
 
-Selecione **Mestre** no canto superior direito para criar um preset. Em um preset ativo,
+Entre como **Mestre** para criar um preset. Em um preset ativo,
 use **Editar** na linha do item para definir disponibilidade e preço, ou **Adicionar item**
 para incluir uma entrada própria. No modo **Jogador**, o catálogo exibe os preços do preset
 selecionado e apenas os itens disponíveis. **Catálogo original** abre a lista sem os ajustes.
 
 Os rascunhos e a seleção ficam no navegador. Com o servidor de presets configurado,
-selecione um rascunho no modo **Mestre** e use **Publicar para a mesa** com a chave
-do mestre. Depois de editar o rascunho, use **Republicar para a mesa** para atualizar
-a mesma versão compartilhada. Ao recarregar o site, os jogadores encontram os presets
-em **Publicados para a mesa** no seletor **Preset**. A leitura está aberta a quem
-acessa o endereço do site.
+selecione um rascunho no modo **Mestre** e use **Publicar para a mesa**. Depois de
+editar o rascunho, use **Republicar para a mesa** para atualizar a mesma versão
+compartilhada. Ao recarregar o site, os jogadores encontram os presets em **Publicados
+para a mesa** no seletor **Preset**.
 
 ## Como o projeto funciona
 
@@ -70,10 +69,12 @@ Uma categoria ou grupo novo também precisa de uma tabela (ou de um nome no `dat
 ### Google Apps Script (`google_host`)
 
 O Apps Script hospeda o site e usa uma planilha privada do Google Sheets para guardar
-os presets publicados. Abra o endereço do web app com o **código da mesa**. O mestre
-usa uma chave separada ao publicar. Cada recarga busca a versão publicada mais recente.
-O navegador tenta lembrar o código até fechar a aba. Se bloquear o armazenamento da
-página do Google, será preciso digitá-lo novamente ao recarregar.
+os presets publicados. No campo **Código de acesso**, o **código da mesa** abre o catálogo
+como **Jogador** e a **chave do mestre** abre direto como **Mestre**, com acesso à edição
+e à publicação de presets. Use **Sair do Bazar** no rodapé para voltar à tela de entrada.
+A chave do mestre fica na memória da página e precisa ser digitada novamente após uma
+recarga. O navegador pode lembrar o código da mesa até fechar a aba. Cada recarga busca
+a versão publicada mais recente.
 
 **Preparar a conta**
 
@@ -84,7 +85,7 @@ página do Google, será preciso digitá-lo novamente ao recarregar.
    Em **Configurações do projeto**, copie o **ID do script**. Esse ID vai no `.clasp.json`.
 3. Ainda em **Configurações do projeto → Propriedades do script**, adicione `PLANILHA_ID`
    com o ID da planilha, `CODIGO_MESA` com o segredo para leitura e `CHAVE_MESTRE` com
-   outro segredo para publicação. O código da mesa aceita de 7 a 256 caracteres e a
+   outro segredo para entrar como mestre. O código da mesa aceita de 7 a 256 caracteres e a
    chave do mestre aceita de 20 a 256. Use letras, números, `_` ou `-` em ambos. Você
    pode gerar dois valores aleatórios com o comando abaixo. Envie apenas o `CODIGO_MESA`
    aos jogadores.
@@ -96,21 +97,24 @@ página do Google, será preciso digitá-lo novamente ao recarregar.
 **Enviar o código**
 
 Ative a [API do Apps Script](https://script.google.com/home/usersettings) na conta que
-criou o projeto. Com Python 3.10+ e Node.js 20+ instalados, execute no Git Bash, a partir
-da raiz do repositório. Use o ID do novo projeto do Bazar no lugar de `ID_DO_SCRIPT`.
+criou o projeto. No primeiro uso do `clasp`, rode `npx --yes @google/clasp@3.2.0 login`
+e entre com a conta dona do projeto e da planilha. Use Python 3.10+ e Node.js 20+.
+Rode o bloco abaixo no Git Bash de dentro do repositório e cole o ID do script do Bazar
+quando solicitado.
 
 ```bash
-git switch google_host
-python apps_script/preparar.py
-cd apps_script/dist
-printf '{"scriptId":"%s","rootDir":"."}\n' 'ID_DO_SCRIPT' > .clasp.json
-npx --yes @google/clasp@3.2.0 login
+cd "$(git rev-parse --show-toplevel)" &&
+git switch google_host &&
+python apps_script/preparar.py &&
+cd apps_script/dist &&
+read -r -p 'Cole o ID do script do Bazar: ' script_id &&
+[[ "$script_id" =~ ^[A-Za-z0-9_-]+$ && "$script_id" != ID_DO_SCRIPT ]] &&
+printf '{"scriptId":"%s","rootDir":"."}\n' "$script_id" > .clasp.json &&
 npx --yes @google/clasp@3.2.0 push --force
 ```
 
 O `push --force` substitui os arquivos do projeto do Apps Script pelo pacote que o
-comando gerou. Use-o somente no projeto dedicado ao Bazar. O comando de login pede
-autorização no navegador e a conta deve ser a dona do projeto e da planilha.
+comando gerou. Use-o somente no projeto dedicado ao Bazar.
 
 **Implantar e usar**
 
@@ -120,8 +124,8 @@ autorização no navegador e a conta deve ser a dona do projeto e da planilha.
    entregar o catálogo, o mapa e os presets. Se todos os jogadores usarem contas Google,
    também é possível escolher **Qualquer pessoa com uma conta do Google**.
 3. Clique em **Implantar**, autorize o acesso à planilha e copie a URL que termina em
-   `/exec`. Compartilhe a URL e o código da mesa. No site, selecione **Mestre**, crie
-   um preset e clique em **Publicar para a mesa**. Use a chave do mestre nesse passo.
+   `/exec`. Compartilhe a URL e o código da mesa. Para publicar, entre com a chave do
+   mestre, crie um preset e clique em **Publicar para a mesa**.
 4. Para conferir, abra a URL em uma janela anônima. Entre como jogador e recarregue
    depois da publicação. O preset aparece em **Publicados para a mesa**.
 
