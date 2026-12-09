@@ -132,24 +132,35 @@ def create_app(db_path=None, master_key=None):
                 with closing(sqlite3.connect(db_path)) as db:
                     presets = [json.loads(payload) for (payload,) in db.execute("SELECT payload FROM presets")]
                 return respond("200 OK", {"publishing": bool(master_key), "presets": presets})
-            if method != "POST":
+            if method not in ("POST", "DELETE"):
                 return respond("405 Method Not Allowed", {"error": "Método indisponível."})
             if not master_key:
                 return respond("403 Forbidden", {"error": "A publicação está desativada nesta instalação."})
             if not compare_digest(environ.get("HTTP_AUTHORIZATION", "").encode("latin-1"), authorization):
                 return respond("401 Unauthorized", {"error": "A chave do mestre está incorreta."})
             if environ.get("CONTENT_TYPE", "").split(";", 1)[0] != "application/json":
-                return respond("415 Unsupported Media Type", {"error": "Envie um preset em JSON."})
+                return respond("415 Unsupported Media Type", {"error": "Envie os dados do preset em JSON."})
             try:
                 size = int(environ.get("CONTENT_LENGTH") or 0)
                 if not 0 < size <= MAX_BODY:
                     return respond("413 Content Too Large", {"error": "O preset excede o tamanho aceito."})
-                preset = json.loads(environ["wsgi.input"].read(size))
-                if not valid_preset(preset):
+                payload = json.loads(environ["wsgi.input"].read(size))
+                if method == "POST" and not valid_preset(payload):
                     return respond("400 Bad Request", {"error": "O preset contém dados inválidos."})
             except (ValueError, RecursionError):
                 return respond("400 Bad Request", {"error": "O preset contém dados inválidos."})
 
+            if method == "DELETE":
+                preset_id = payload.get("id") if isinstance(payload, dict) else None
+                if not is_id(preset_id):
+                    return respond("400 Bad Request", {"error": "O identificador do preset é inválido."})
+                with closing(sqlite3.connect(db_path)) as db, db:
+                    db.execute("BEGIN IMMEDIATE")
+                    previous = db.execute("SELECT payload FROM presets WHERE id = ?", (preset_id,)).fetchone()
+                    db.execute("DELETE FROM presets WHERE id = ?", (preset_id,))
+                return respond("200 OK", {"id": preset_id, "preset": json.loads(previous[0]) if previous else None})
+
+            preset = payload
             with closing(sqlite3.connect(db_path)) as db, db:
                 db.execute("BEGIN IMMEDIATE")
                 exists = db.execute("SELECT 1 FROM presets WHERE id = ?", (preset["id"],)).fetchone()

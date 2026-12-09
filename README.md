@@ -23,6 +23,12 @@ editar o rascunho, use **Republicar para a mesa** para atualizar a mesma versão
 compartilhada. Ao recarregar o site, os jogadores encontram os presets em **Publicados
 para a mesa** no seletor **Preset**.
 
+A confirmação de publicação lista as diferenças em relação ao catálogo original.
+Com um preset publicado selecionado, abra a mesma comparação em **Ver diferenças**.
+O mestre pode despublicar um preset para retirá-lo da lista da mesa e continuar a editá-lo
+como rascunho. Rascunhos inéditos ou despublicados podem ser renomeados ou excluídos
+com confirmação. Os controles ficam nas abas de catálogo.
+
 ## Como o projeto funciona
 
 ```

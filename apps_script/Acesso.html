@@ -72,6 +72,7 @@
         loadItems: async () => bundle.items,
         listPresets: () => call("listarPresets"),
         publishPreset: preset => call("publicarPreset", preset),
+        unpublishPreset: id => call("despublicarPreset", id),
       };
       const exit = document.getElementById("sair-do-bazar");
       exit.href = bundle.url;

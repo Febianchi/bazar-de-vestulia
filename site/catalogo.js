@@ -33,6 +33,7 @@ let loaded = false;
 let sourceRecords = [];
 let R=[],cur=null,lastPT="mouse",timer=0;
 const presets = configurePresets(tables, {
+  baseRecords: () => sourceRecords,
   formatCurrency: translateCurrency,
   currentPanel: () => activePanel.id,
   emporiumOpen: () => emporiumDiscovered,
@@ -154,6 +155,7 @@ function apply(){
 
 function selectPanel(panel) {
   activePanel = panel;
+  presets.updateControls();
   const isMap = panel === map;
   const isEmporium = panel === emporium;
   emporiumEntry.setAttribute("aria-expanded", isEmporium);

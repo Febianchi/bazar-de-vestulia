@@ -55,6 +55,10 @@
       <button type="button" id="novo-preset" hidden>Novo preset</button>
       <button type="button" id="novo-item" hidden>Adicionar item</button>
       <button type="button" id="publicar-preset" aria-describedby="publicar-ajuda" hidden>Publicar para a mesa</button>
+      <button type="button" id="ver-diferencas" hidden>Ver diferenças</button>
+      <button type="button" id="renomear-preset" hidden>Renomear</button>
+      <button type="button" id="despublicar-preset" hidden>Despublicar</button>
+      <button type="button" id="excluir-preset" hidden>Excluir rascunho</button>
       <span id="publicar-ajuda" hidden></span>
       <span id="preset-status" role="status"></span>
     </div>
@@ -666,11 +670,35 @@
   <form id="form-publicar">
     <h2 id="titulo-publicar">Publicar preset</h2>
     <p>Os jogadores verão este preset ao recarregar o site.</p>
+    <h3>Diferenças em relação ao catálogo original</h3>
+    <div class="preset-differences" id="publicar-diferencas" role="region" aria-label="Diferenças do preset" tabindex="0"></div>
     <label>Chave do mestre <input name="chave" type="password" autocomplete="off" required maxlength="256" autofocus></label>
     <p id="publicar-status" role="alert" hidden></p>
     <div class="preset-actions">
       <button type="button" data-close>Cancelar</button>
       <button type="submit">Publicar</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog class="preset-dialog" id="dialogo-diferencas" aria-labelledby="titulo-diferencas">
+  <form method="dialog">
+    <h2 id="titulo-diferencas">Diferenças do preset</h2>
+    <p>Comparação com o catálogo original.</p>
+    <div class="preset-differences" id="lista-diferencas" role="region" aria-label="Diferenças do preset" tabindex="0"></div>
+    <div class="preset-actions"><button>Fechar</button></div>
+  </form>
+</dialog>
+
+<dialog class="preset-dialog" id="dialogo-remover" aria-labelledby="titulo-remover">
+  <form id="form-remover">
+    <h2 id="titulo-remover">Remover preset</h2>
+    <p id="remover-aviso"></p>
+    <label>Chave do mestre <input name="chave" type="password" autocomplete="off" required maxlength="256"></label>
+    <p id="remover-status" role="alert" hidden></p>
+    <div class="preset-actions">
+      <button type="button" data-close autofocus>Cancelar</button>
+      <button type="submit" class="preset-destructive">Confirmar</button>
     </div>
   </form>
 </dialog>

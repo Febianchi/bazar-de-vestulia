@@ -33,11 +33,13 @@ function listarPresets(codigo) {
   const sheet = abrirPlanilha_(config.PLANILHA_ID).getSheetByName(ABA_PRESETS);
   if (!sheet || sheet.getLastRow() < 2) return { publishing: true, presets: [] };
   const rows = sheet.getRange(2, 1, sheet.getLastRow() - 1, CELULAS + 1).getValues();
-  const presets = rows.filter(row => String(row[0]).startsWith("preset:")).map(row => {
-    const data = row.slice(1).map(value => String(value).slice(1)).join("");
-    return JSON.parse(Utilities.newBlob(Utilities.base64Decode(data)).getDataAsString("UTF-8"));
-  });
+  const presets = rows.filter(row => String(row[0]).startsWith("preset:")).map(lerPresetPublicado_);
   return { publishing: true, presets };
+}
+
+function lerPresetPublicado_(row) {
+  const data = row.slice(1).map(value => String(value).slice(1)).join("");
+  return JSON.parse(Utilities.newBlob(Utilities.base64Decode(data)).getDataAsString("UTF-8"));
 }
 
 function publicarPreset(codigo, preset) {
@@ -56,9 +58,7 @@ function publicarPreset(codigo, preset) {
     row.push(part ? ":" + part : "");
   }
 
-  const lock = LockService.getScriptLock();
-  lock.waitLock(10000);
-  try {
+  return alterarPublicacoes_(() => {
     const book = abrirPlanilha_(config.PLANILHA_ID);
     let sheet = book.getSheetByName(ABA_PRESETS);
     if (!sheet) {
@@ -67,17 +67,47 @@ function publicarPreset(codigo, preset) {
       sheet.setFrozenRows(1);
     }
     const last = sheet.getLastRow();
-    const keys = last > 1 ? sheet.getRange(2, 1, last - 1, 1).getValues().map(([id]) => id) : [];
+    const keys = chavesPublicadas_(sheet);
     const index = keys.indexOf(key);
     if (index === -1 && keys.filter(value => String(value).startsWith("preset:")).length >= MAX_PRESETS) {
       throw new Error("O limite de presets publicados foi atingido.");
     }
     sheet.getRange(index === -1 ? last + 1 : index + 2, 1, 1, row.length).setValues([row]);
+    return { preset };
+  });
+}
+
+function despublicarPreset(codigo, id) {
+  const { config, mestre } = autorizarAcesso_(codigo);
+  if (!mestre) throw new Error("A chave do mestre é necessária para despublicar.");
+  if (!idValido_(id)) throw new Error("O identificador do preset é inválido.");
+
+  return alterarPublicacoes_(() => {
+    const sheet = abrirPlanilha_(config.PLANILHA_ID).getSheetByName(ABA_PRESETS);
+    const index = sheet ? chavesPublicadas_(sheet).indexOf("preset:" + id) : -1;
+    if (index === -1) return { id };
+    const row = index + 2;
+    const preset = lerPresetPublicado_(sheet.getRange(row, 1, 1, CELULAS + 1).getValues()[0]);
+    sheet.deleteRow(row);
+    return { id, preset };
+  });
+}
+
+function chavesPublicadas_(sheet) {
+  const last = sheet.getLastRow();
+  return last > 1 ? sheet.getRange(2, 1, last - 1, 1).getValues().map(([id]) => id) : [];
+}
+
+function alterarPublicacoes_(edit) {
+  const lock = LockService.getScriptLock();
+  lock.waitLock(10000);
+  try {
+    const result = edit();
     SpreadsheetApp.flush();
+    return result;
   } finally {
     lock.releaseLock();
   }
-  return { preset };
 }
 
 function lerFragmentos_(parts) {
