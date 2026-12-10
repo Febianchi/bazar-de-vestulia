@@ -335,6 +335,7 @@ body:has(#mapa:not([hidden])) .sub { max-width: 70ch; font-size: 16px; text-wrap
 .b.AM { --c: var(--AM); }
 .b.b-custom { --c: var(--accent); }
 .item-price { margin-left: 6px; white-space: nowrap; color: var(--accent); }
+.recipe-cd { margin-left: 6px; white-space: nowrap; color: var(--accent); font-size: 13px; font-weight: 600; }
 .item-status, .item-edit { display: inline-block; margin-left: 6px; font-size: 12px; }
 .item-status { color: var(--mut); font-weight: 600; }
 .item-edit { padding: 3px 6px; border: 1px solid var(--line); border-radius: 4px; background: var(--box); color: var(--ink); }
@@ -342,6 +343,12 @@ body:has(#mapa:not([hidden])) .sub { max-width: 70ch; font-size: 16px; text-wrap
 .bs, .sm, .bm, .mob { display: none; }
 .hy + .hy::before { content: " · "; }
 .note { color: var(--mut); font-size: 14px; margin: 10px 10px 8px; }
+.culinaria-regras { margin: 0 0 16px; border: 1px solid var(--line); border-radius: 6px; background: var(--box); }
+.culinaria-regras summary { padding: 10px 14px; color: var(--accent); font-weight: 700; cursor: pointer; }
+.culinaria-regras dl { margin: 0; padding: 0 14px; }
+.culinaria-regras dt { margin-top: 8px; font-weight: 700; }
+.culinaria-regras dd { margin: 0; }
+.culinaria-regras .note { margin: 12px 14px; }
 .q { padding: 16px 18px; border: 1px solid var(--line); border-top: 2px solid var(--highlight); border-radius: 0 0 6px 6px; background: var(--box); font-size: 15px; }
 .q h3 { margin: 0 0 6px; color: var(--accent); font: 700 24px/1.05 var(--display); }
 .q h3:not(:first-child) { margin-top: 16px; }
@@ -369,6 +376,9 @@ body:has(#mapa:not([hidden])) .sub { max-width: 70ch; font-size: 16px; text-wrap
 #tip .tk span { padding: 3px 7px; border-radius: 4px; background: var(--hd); font-size: 13px; font-weight: 600; }
 #tip p { margin: 0; }
 #tip p + p { margin-top: 6px; }
+#tip .recipe-info { margin: 8px 0 0; padding-top: 6px; border-top: 1px solid var(--line); }
+#tip .recipe-info dt { font-weight: 600; }
+#tip .recipe-info dd { margin: 0 0 3px; }
 
 @media (min-width: 980px) {
   :root { --navigation-height: calc(var(--bar-height, 125px) + var(--category-height, 0px)); }

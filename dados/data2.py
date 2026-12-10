@@ -6,6 +6,7 @@
 #  P (preço):   (nome, fonte, preço, descrição)
 
 from data1 import T, tab
+from culinaria import INGREDIENTES, RECEITAS
 
 # ---------------------------------------------------------------- ALQUIMIA
 tab("alquimia", "E", [
@@ -370,16 +371,7 @@ tab("alimentacao", "E", [
          "Pão, queijo, cozido de carne ou galinha com legumes e uma caneca de cidra, vinho ou cerveja."),
     ]),
     ("Pratos Especiais", [
-        ("Batata valkariana", "LB162", "T$ 2", "0,5", "+1d6 em um teste à sua escolha",
-         "Batatas em tiras, fritas em óleo fervente: gordurosas, só servidas numa metrópole como Valkaria, e empolgantes. Recebe +1d6 num teste à sua escolha feito até o fim do dia."),
-        ("Gorad quente", "LB162", "T$ 18", "0,5", "+2 PM temporários",
-         "Gorad com leite, servido quente, que ativa o cérebro. +2 PM temporários."),
-        ("Macarrão de Yuvalin", "LB162", "T$ 6", "0,5", "+5 PV temporários",
-         "Macarrão com bacon e creme de leite, criado pelos mineradores de Yuvalin, em Zakharov. +5 PV temporários."),
-        ("Prato do aventureiro", "LB162", "T$ 1", "0,5", "+1 PV por nível na próxima noite de sono",
-         "Cozido de galinha com legumes, simples e nutritivo. Na sua próxima noite de sono, a recuperação de PV aumenta em +1 por nível."),
-        ("Sopa de peixe", "LB162", "T$ 1", "0,5", "+1 PM por nível na próxima noite de sono",
-         "Cozido humilde de peixe e verduras que garante um descanso relaxante. Na sua próxima noite de sono, a recuperação de PM aumenta em +1 por nível."),
+        *(receita[:6] for receita in RECEITAS),
         ("Baga celeste cozida", "HA236", "T$ 15", "—", "Dano de queda –1d6",
          "Bagas das encostas invertidas de Vectora que, bem preparadas, dão qualidades de flutuação. Todo dano de queda que você sofre é reduzido em 1d6."),
         ("Cozido de pimenta", "HA236", "T$ 10", "—", "+1 em Fortitude",
@@ -468,6 +460,8 @@ tab("alimentacao", "E", [
          "Batizado em homenagem ao antigo Rei-Imperador Thormy, que dizem ter sido seu fã. 3 PM temporários."),
     ]),
 ])
+
+tab("ingredientes", "G", [("", INGREDIENTES)])
 
 # ---------------------------------------------------------------- ANIMAIS & VEÍCULOS
 tab("animais", "P", [

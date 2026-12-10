@@ -99,10 +99,11 @@ function build(){
       const b = r.custom ? '<span class="b b-custom">Mestre</span>' : badges(r.s);
       const status = r.unavailable ? '<span class="item-status">Indisponível</span>' : "";
       const price = r.price ? `<span class="item-price" aria-label="Preço ${esc(r.price)}">${esc(r.price)}</span>` : "";
+      const dc = r.receita ? `<span class="recipe-cd" aria-label="CD de preparo ${esc(r.receita.cd)}">CD ${esc(r.receita.cd)}</span>` : "";
       const edit = presets.canEdit()
         ? `<button type="button" class="item-edit" data-edit="${r.i}" aria-label="${esc("Editar " + r.n)}">Editar</button>`
         : "";
-      return `<tr data-i="${r.i}"><td><span class="nm" tabindex="0" data-i="${r.i}">${esc(r.n)}</span>${r.x?`<span class="x">${esc(r.x)}</span>`:""}${price}${status}${edit}<span class="bm">${b}</span></td>${r.c.map(cell).join("")}<td class="src">${b}</td></tr>`;
+      return `<tr data-i="${r.i}"><td><span class="nm" tabindex="0" data-i="${r.i}">${esc(r.n)}</span>${r.x?`<span class="x">${esc(r.x)}</span>`:""}${dc}${price}${status}${edit}<span class="bm">${b}</span></td>${r.c.map(cell).join("")}<td class="src">${b}</td></tr>`;
     };
     let h="";
     if(groups.length){for(const g of groups){const rs=recs.filter(r=>r.g===g);if(rs.length)h+=`<tr class="gr"><td colspan="${ncol}">${esc(g)}</td></tr>`+rs.map(row).join("")}}
@@ -240,7 +241,12 @@ function show(el){
   const k=(r.k||[]).map(t=>TAG[t]||t),chips=[r.x,...k].filter(Boolean);
   const paras=r.d.split("\n\n").map(p=>`<p>${esc(p)}</p>`).join("");
   const sources = r.custom ? "Item do mestre" : r.s.map(([b, p]) => `${esc(BK[b][1])}, p. ${p}`).join("<br>");
-  tip.innerHTML=`<div class="tn">${esc(r.n)}</div><div class="tm">${sources}<br>${esc(r.cat||"")}</div>${chips.length?`<div class="tk">${chips.map(t=>`<span>${esc(t)}</span>`).join("")}</div>`:""}${paras}`;
+  const recipe = r.receita ? `<dl class="recipe-info">
+    <dt>Ofício (cozinheiro)</dt><dd>CD ${esc(r.receita.cd)}</dd>
+    <dt>Ingredientes</dt><dd>${esc(r.receita.ingredientes.join(", "))}</dd>
+    <dt>Custo de referência do preparo</dt><dd>${esc(translateCurrency(r.receita.custo))}</dd>
+  </dl>` : "";
+  tip.innerHTML=`<div class="tn">${esc(r.n)}</div><div class="tm">${sources}<br>${esc(r.cat||"")}</div>${chips.length?`<div class="tk">${chips.map(t=>`<span>${esc(t)}</span>`).join("")}</div>`:""}${paras}${recipe}`;
   tip.hidden=false;cur=el;
   el.setAttribute("aria-describedby", tip.id);
   place();
@@ -298,6 +304,9 @@ function renderCatalog() {
     const description = translateCurrency(record.d);
     const cells = record.c.map(translateCurrency);
     const tags = (record.k || []).map(tag => TAG[tag] || tag);
+    const recipe = record.receita
+      ? [`CD ${record.receita.cd}`, "Ofício (cozinheiro)", translateCurrency(record.receita.custo), ...record.receita.ingredientes]
+      : [];
     return {
       ...record,
       i,
@@ -306,7 +315,7 @@ function renderCatalog() {
       d: description,
       c: cells,
       hn: norm([n, x].join(" ")),
-      h: norm([n, x, description, record.price, ...tags, ...cells].join(" ")),
+      h: norm([n, x, description, record.price, ...tags, ...cells, ...recipe].join(" ")),
     };
   });
   build();

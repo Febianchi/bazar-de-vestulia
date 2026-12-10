@@ -8,6 +8,10 @@ Deuses de Arton e Ameaças de Arton.
 - **Cidade** reúne estalagens, estábulos, serviços de magia, melhorias e materiais especiais.
 - **Empório do Ithelos** reúne itens mágicos específicos, encantos e maldições. A entrada fica no símbolo dourado abaixo do título.
 
+Em **Bazar → Alimentação**, as receitas de culinária avançada de *Heróis de Arton*
+(pp. 305–309) incluem CD, ingredientes e custo de preparo. O preço da tabela corresponde
+à compra de uma porção pronta.
+
 Passe o mouse, toque ou use o teclado para focar o nome de uma entrada e consultar sua descrição.
 
 ## Presets
@@ -34,6 +38,7 @@ com confirmação. Os controles ficam nas abas de catálogo.
 ```
 dados/data1.py   armas, munições, armaduras e escudos, itens gerais
 dados/data2.py   alquimia, esotéricos, vestuário, alimentação, animais e veículos, serviços
+dados/culinaria.py  pratos, receitas e ingredientes da culinária avançada
 dados/data3.py   itens superiores: melhorias e materiais especiais
 dados/data4.py   poções e pergaminhos; itens mágicos específicos
 dados/data5.py   encantos e maldições (armas, armaduras, esotéricos, acessórios)
