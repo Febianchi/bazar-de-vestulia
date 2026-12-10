@@ -80,14 +80,11 @@ Uma categoria ou grupo novo também precisa de uma tabela (ou de um nome no `dat
 ### Google Apps Script (`google_host`)
 
 O Apps Script hospeda o site e usa uma planilha privada do Google Sheets para guardar
-os presets publicados. No campo **Código de acesso**, o **código da mesa** abre o catálogo
-como **Jogador** e a **chave do mestre** abre direto como **Mestre**, com acesso à edição
-e à publicação de presets. Use **Sair do Bazar** no canto superior direito para voltar à
-tela de entrada. Como mestre, o botão **Publicar para a mesa** fica abaixo das abas e
-é habilitado ao selecionar um rascunho com a planilha disponível.
-A chave do mestre fica na memória da página e precisa ser digitada novamente após uma
-recarga. O navegador pode lembrar o código da mesa até fechar a aba. Cada recarga busca
-a versão publicada mais recente.
+os presets publicados. Quem abre o link entra direto como **Jogador**. Para criar,
+editar e publicar presets, clique em **Entrar como mestre** no canto superior direito e
+informe a chave. O botão **Sair do modo mestre** volta ao modo Jogador. A chave fica na
+memória da página, e cada recarga volta ao modo Jogador e busca os presets publicados
+mais recentes.
 
 **Preparar a conta**
 
@@ -97,14 +94,12 @@ a versão publicada mais recente.
 2. Crie um projeto independente em [Google Apps Script](https://script.google.com/home/projects/create).
    Em **Configurações do projeto**, copie o **ID do script**. Esse ID vai no `.clasp.json`.
 3. Ainda em **Configurações do projeto → Propriedades do script**, adicione `PLANILHA_ID`
-   com o ID ou o link completo da planilha, `CODIGO_MESA` com o segredo para leitura e `CHAVE_MESTRE` com
-   outro segredo para entrar como mestre. O código da mesa aceita de 7 a 256 caracteres e a
-   chave do mestre aceita de 20 a 256. Use letras, números, `_` ou `-` em ambos. Você
-   pode gerar dois valores aleatórios com o comando abaixo. Envie apenas o `CODIGO_MESA`
-   aos jogadores.
+   com o ID ou o link completo da planilha e `CHAVE_MESTRE` com o segredo para entrar
+   como mestre. A chave aceita de 20 a 256 caracteres entre letras, números, `_` e `-`.
+   Você pode gerar uma chave com o comando abaixo.
 
    ```bash
-   python -c "import secrets; print(secrets.token_urlsafe(24)); print(secrets.token_urlsafe(24))"
+   python -c "import secrets; print(secrets.token_urlsafe(24))"
    ```
 
 **Enviar o código**
@@ -133,13 +128,11 @@ comando gerou. Use-o somente no projeto dedicado ao Bazar.
 
 1. No editor Apps Script, clique em **Implantar → Nova implantação → Aplicativo da Web**.
 2. Escolha **Executar como: eu** e **Quem pode acessar: qualquer pessoa**. Essa opção
-   permite abrir a tela de acesso pelo link. O servidor exige o código da mesa para
-   entregar o catálogo, o mapa e os presets. Se todos os jogadores usarem contas Google,
-   também é possível escolher **Qualquer pessoa com uma conta do Google**.
+   dá acesso de jogador pelo link aos visitantes sem uma conta Google ativa.
 3. Clique em **Implantar**, autorize o acesso à planilha e copie a URL que termina em
-   `/exec`. Compartilhe a URL e o código da mesa. Para publicar, entre com a chave do
-   mestre, crie um preset e clique em **Publicar para a mesa**.
-4. Para conferir, abra a URL em uma janela anônima. Entre como jogador e recarregue
+   `/exec`. Compartilhe a URL com os jogadores. Para publicar, clique em **Entrar como mestre**,
+   informe a chave, crie um preset e clique em **Publicar para a mesa**.
+4. Para conferir, abra a URL em uma janela anônima e recarregue
    depois da publicação. O preset aparece em **Publicados para a mesa**.
 
 Se o Bazar indicar que a planilha está indisponível, crie um arquivo de script temporário
@@ -158,8 +151,7 @@ o arquivo temporário depois do teste, antes de publicar uma nova versão.
 Para atualizar o site, rode `python apps_script/preparar.py` na raiz do repositório e
 repita o `clasp push` em `apps_script/dist`. Em **Implantar → Gerenciar implantações**,
 edite a implantação existente e selecione **Nova versão** para manter o mesmo link e
-a mesma planilha. Rotacione o `CODIGO_MESA` nas propriedades do script se precisar
-revogar o acesso pelo código anterior. Rascunhos de outro endereço ficam no navegador
+a mesma planilha. Rascunhos de outro endereço ficam no navegador
 associados àquele endereço e publicações da versão SQLite ficam no banco anterior.
 
 [Documentação do Google sobre aplicativos da Web](https://developers.google.com/apps-script/guides/web)

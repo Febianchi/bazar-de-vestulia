@@ -1,7 +1,6 @@
 function configurePresets(tables, { baseRecords, formatCurrency, currentPanel, emporiumOpen, onChange }) {
   const storageKey = "bazar-vestulia-presets-v1";
   const host = globalThis.vestuliaHost;
-  const hostedRole = host ? (host.master === true ? "mestre" : "jogador") : "";
   const api = "api/presets";
   const publishedKey = id => `publicado:${id}`;
   const role = document.getElementById("papel");
@@ -32,9 +31,9 @@ function configurePresets(tables, { baseRecords, formatCurrency, currentPanel, e
   const submitPublication = publishForm.querySelector("[type=submit]");
   const cancelPublication = publishForm.querySelector("[data-close]");
   const publicationKey = publishForm.elements.chave;
-  role.hidden = Boolean(hostedRole);
-  publicationKey.disabled = Boolean(hostedRole);
-  publicationKey.closest("label").hidden = Boolean(hostedRole);
+  role.hidden = Boolean(host);
+  publicationKey.disabled = Boolean(host);
+  publicationKey.closest("label").hidden = Boolean(host);
   const customFields = document.getElementById("item-custom");
   const groupField = document.getElementById("grupo-campo");
   const itemFields = document.getElementById("item-campos");
@@ -96,9 +95,9 @@ function configurePresets(tables, { baseRecords, formatCurrency, currentPanel, e
   }
 
   const local = () => state.presets.find(preset => preset.id === state.active);
-  const isMaster = (current = state) => (hostedRole || current.role) === "mestre";
+  const isMaster = (current = state) => host ? host.master === true : current.role === "mestre";
   const canEdit = () => isMaster() && Boolean(local());
-  const showDrafts = () => !hostedRole || isMaster();
+  const showDrafts = () => !host || isMaster();
   const selection = () => !isMaster() && published.has(publishedKey(state.active)) ? publishedKey(state.active) : state.active;
   const active = () => published.get(selection()) || (showDrafts() ? local() : null);
   const selectedPublication = () => published.get(selection()) || published.get(publishedKey(state.active));
@@ -132,10 +131,10 @@ function configurePresets(tables, { baseRecords, formatCurrency, currentPanel, e
     compareButton.disabled = !catalogReady;
     renameButton.hidden = deleteButton.hidden = !hasDraft || !isUnpublished(state.active);
     unpublishButton.hidden = !isMaster() || !publishingEnabled || !selectedPublication();
-    publishButton.hidden = !isMaster() || (!hostedRole && (!hasDraft || !publishingEnabled));
+    publishButton.hidden = !isMaster() || (!host && (!hasDraft || !publishingEnabled));
     publishButton.disabled = !hasDraft || !publishingEnabled || !catalogReady;
     publishButton.textContent = published.has(publishedKey(state.active)) ? "Republicar para a mesa" : "Publicar para a mesa";
-    publishHelp.hidden = !hostedRole || publishButton.hidden || !publishButton.disabled;
+    publishHelp.hidden = !host || publishButton.hidden || !publishButton.disabled;
     if (publishHelp.hidden) {
       publishHelp.textContent = "";
     } else {
@@ -332,10 +331,17 @@ function configurePresets(tables, { baseRecords, formatCurrency, currentPanel, e
   }
 
   role.addEventListener("change", () => {
-    if (hostedRole) return;
+    if (host) return;
     const value = role.value;
     change(current => { current.role = value; });
   });
+  if (host) {
+    document.addEventListener("papel-alterado", () => {
+      if (!listingFailed) status.textContent = "";
+      updateControls();
+      onChange();
+    });
+  }
   selected.addEventListener("change", () => {
     const value = selected.value;
     change(current => { current.active = value; });
@@ -440,7 +446,7 @@ function configurePresets(tables, { baseRecords, formatCurrency, currentPanel, e
     removal = { preset, unpublish };
     removeForm.reset();
     const key = removeForm.elements.chave;
-    key.disabled = Boolean(hostedRole) || !unpublish;
+    key.disabled = Boolean(host) || !unpublish;
     key.closest("label").hidden = key.disabled;
     removeStatus.hidden = true;
     document.getElementById("titulo-remover").textContent = `${unpublish ? "Despublicar" : "Excluir"} ${preset.name}`;

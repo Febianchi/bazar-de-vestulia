@@ -4,8 +4,7 @@ const MAX_BYTES = 256 * 1024;
 const TAMANHO_CELULA = 40000;
 const CELULAS = Math.ceil(Math.ceil(MAX_BYTES / 3) * 4 / TAMANHO_CELULA);
 const ID_VALIDO = /^[a-z0-9-]{1,80}$/;
-const CHAVE_VALIDA = /^[A-Za-z0-9_-]{7,256}$/;
-const MINIMO_CHAVE_MESTRE = 20;
+const CHAVE_VALIDA = /^[A-Za-z0-9_-]{20,256}$/;
 
 function doGet() {
   return HtmlService.createHtmlOutputFromFile("Acesso")
@@ -13,24 +12,19 @@ function doGet() {
     .addMetaTag("viewport", "width=device-width, initial-scale=1");
 }
 
-function carregarBazar(codigo) {
-  const acesso = autorizarAcesso_(codigo);
+function carregarBazar() {
   const data = Utilities.base64Decode(lerFragmentos_(PACOTE));
-  const pacote = JSON.parse(Utilities.ungzip(Utilities.newBlob(data, "application/gzip")).getDataAsString("UTF-8"));
-  pacote.master = acesso.mestre;
-  pacote.url = ScriptApp.getService().getUrl();
-  return pacote;
+  return JSON.parse(Utilities.ungzip(Utilities.newBlob(data, "application/gzip")).getDataAsString("UTF-8"));
 }
 
-function carregarParteMapa(codigo, parte) {
-  autorizarAcesso_(codigo);
+function carregarParteMapa(parte) {
   if (!Number.isInteger(parte) || parte < 0 || parte >= MAPA.length) throw new Error("Parte do mapa inválida.");
   return lerFragmentos_(MAPA[parte]);
 }
 
-function listarPresets(codigo) {
-  const { config } = autorizarAcesso_(codigo);
-  const sheet = abrirPlanilha_(config.PLANILHA_ID).getSheetByName(ABA_PRESETS);
+function listarPresets() {
+  const id = PropertiesService.getScriptProperties().getProperty("PLANILHA_ID");
+  const sheet = abrirPlanilha_(id).getSheetByName(ABA_PRESETS);
   if (!sheet || sheet.getLastRow() < 2) return { publishing: true, presets: [] };
   const rows = sheet.getRange(2, 1, sheet.getLastRow() - 1, CELULAS + 1).getValues();
   const presets = rows.filter(row => String(row[0]).startsWith("preset:")).map(lerPresetPublicado_);
@@ -42,9 +36,13 @@ function lerPresetPublicado_(row) {
   return JSON.parse(Utilities.newBlob(Utilities.base64Decode(data)).getDataAsString("UTF-8"));
 }
 
-function publicarPreset(codigo, preset) {
-  const { config, mestre } = autorizarAcesso_(codigo);
-  if (!mestre) throw new Error("A chave do mestre é necessária para publicar.");
+function entrarComoMestre(chave) {
+  autorizarMestre_(chave);
+  return true;
+}
+
+function publicarPreset(chave, preset) {
+  const config = autorizarMestre_(chave);
   if (!presetValido_(preset)) throw new Error("O preset contém dados inválidos.");
 
   const data = Utilities.newBlob(JSON.stringify(preset), "application/json").getBytes();
@@ -77,9 +75,8 @@ function publicarPreset(codigo, preset) {
   });
 }
 
-function despublicarPreset(codigo, id) {
-  const { config, mestre } = autorizarAcesso_(codigo);
-  if (!mestre) throw new Error("A chave do mestre é necessária para despublicar.");
+function despublicarPreset(chave, id) {
+  const config = autorizarMestre_(chave);
   if (!idValido_(id)) throw new Error("O identificador do preset é inválido.");
 
   return alterarPublicacoes_(() => {
@@ -114,16 +111,11 @@ function lerFragmentos_(parts) {
   return parts.map(read => read()).join("");
 }
 
-function autorizarAcesso_(codigo) {
+function autorizarMestre_(chave) {
   const config = PropertiesService.getScriptProperties().getProperties();
-  if (!config.PLANILHA_ID || !validaChave_(config.CODIGO_MESA) || !validaChave_(config.CHAVE_MESTRE)
-      || config.CHAVE_MESTRE.length < MINIMO_CHAVE_MESTRE
-      || config.CODIGO_MESA === config.CHAVE_MESTRE) {
-    throw new Error("O mestre ainda precisa configurar o Bazar.");
-  }
-  if (chaveConfere_(codigo, config.CHAVE_MESTRE)) return { config, mestre: true };
-  if (chaveConfere_(codigo, config.CODIGO_MESA)) return { config, mestre: false };
-  throw new Error("Código de acesso inválido.");
+  if (!validaChave_(config.CHAVE_MESTRE)) throw new Error("Configure a propriedade CHAVE_MESTRE no Apps Script.");
+  if (!chaveConfere_(chave, config.CHAVE_MESTRE)) throw new Error("Chave do mestre inválida.");
+  return config;
 }
 
 function idPlanilha_(configurado) {

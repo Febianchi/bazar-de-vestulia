@@ -28,7 +28,7 @@
     <option value="jogador">Jogador</option>
     <option value="mestre">Mestre</option>
   </select>
-  <a class="catalog-exit" id="sair-do-bazar" target="_top" hidden>Sair do Bazar</a>
+  <button type="button" class="catalog-access" id="acesso-mestre" hidden>Entrar como mestre</button>
   <div class="wrap hin">
     <div class="hero-brand">
       <h1 tabindex="-1">
@@ -653,6 +653,18 @@
 </footer>
 
 <div id="tip" role="tooltip" hidden></div>
+
+<dialog class="preset-dialog" id="dialogo-mestre" aria-labelledby="titulo-mestre">
+  <form id="form-mestre">
+    <h2 id="titulo-mestre">Entrar como mestre</h2>
+    <label>Chave do mestre <input name="chave" type="password" autocomplete="off" required maxlength="256" autofocus></label>
+    <p id="mestre-status" role="alert" hidden></p>
+    <div class="preset-actions">
+      <button type="button" data-close>Cancelar</button>
+      <button type="submit">Entrar</button>
+    </div>
+  </form>
+</dialog>
 
 <dialog class="preset-dialog" id="dialogo-preset" aria-labelledby="titulo-preset">
   <form id="form-preset">

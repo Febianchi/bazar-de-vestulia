@@ -8,10 +8,7 @@
     body { margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 16px; box-sizing: border-box; }
     main { width: min(100%, 400px); box-sizing: border-box; padding: 24px; border: 1px solid #717e66; border-radius: 8px; background: #23312c; }
     h1 { margin-top: 0; font: 600 clamp(25px, 7vw, 36px) Georgia, serif; }
-    form { display: grid; gap: 12px; }
-    label { display: grid; gap: 5px; }
-    input, button { font: inherit; padding: 8px 12px; border: 1px solid #9ca989; border-radius: 5px; }
-    button { background: #dfc794; color: #18231e; font-weight: 700; cursor: pointer; }
+    button { font: inherit; margin-top: 12px; padding: 8px 12px; border: 1px solid #9ca989; border-radius: 5px; background: #dfc794; color: #18231e; font-weight: 700; cursor: pointer; }
     :focus-visible { outline: 2px solid #ebd298; outline-offset: 3px; }
     #acesso-status { margin-bottom: 0; }
     #acesso-status:empty { display: none; }
@@ -20,17 +17,12 @@
 <body>
   <main>
     <h1>Bazar de Vestulia</h1>
-    <form id="acesso-form">
-      <label>Código de acesso <input type="password" name="codigo" autocomplete="off" required maxlength="256"></label>
-      <button type="submit">Entrar</button>
-    </form>
-    <p id="acesso-status" role="status"></p>
+    <p id="acesso-status" role="status">Abrindo o catálogo…</p>
+    <button type="button" id="acesso-tentar" hidden>Tentar novamente</button>
   </main>
   <script>
-    const form = document.getElementById("acesso-form");
     const accessStatus = document.getElementById("acesso-status");
-    const enter = form.querySelector("button");
-    const sessionKey = "bazar-vestulia-codigo-mesa";
+    const retryAccess = document.getElementById("acesso-tentar");
 
     function rpc(method, ...args) {
       return new Promise((resolve, reject) => {
@@ -38,7 +30,7 @@
       });
     }
 
-    function loadMap(loadPart, bundle) {
+    function loadMap(totalParts) {
       const image = document.querySelector(".map-art");
       const retry = document.createElement("button");
       retry.type = "button";
@@ -49,7 +41,7 @@
       async function load() {
         retry.hidden = true;
         try {
-          const parts = await Promise.all(Array.from({ length: bundle.mapParts }, (_, index) => loadPart(index)));
+          const parts = await Promise.all(Array.from({ length: totalParts }, (_, index) => rpc("carregarParteMapa", index)));
           image.src = "data:image/webp;base64," + parts.join("");
         } catch {
           retry.hidden = false;
@@ -59,63 +51,97 @@
       load();
     }
 
-    function mount(bundle, code) {
-      let credential = code;
-      const call = (method, ...args) => rpc(method, credential, ...args);
+    function masterAccess() {
+      const button = document.getElementById("acesso-mestre");
+      const dialog = document.getElementById("dialogo-mestre");
+      const form = document.getElementById("form-mestre");
+      const status = document.getElementById("mestre-status");
+      const submit = form.querySelector('[type="submit"]');
+      let credential = "";
+      let validating = null;
+
+      function updateRole(key) {
+        credential = key;
+        button.textContent = key ? "Sair do modo mestre" : "Entrar como mestre";
+        document.dispatchEvent(new Event("papel-alterado"));
+      }
+
+      button.hidden = false;
+      button.addEventListener("click", () => {
+        if (credential) {
+          updateRole("");
+        } else {
+          dialog.showModal();
+        }
+      });
+      form.querySelector("[data-close]").addEventListener("click", () => dialog.close());
+      dialog.addEventListener("close", () => {
+        validating = null;
+        submit.disabled = false;
+        status.hidden = true;
+        form.reset();
+      });
+      form.addEventListener("submit", async event => {
+        event.preventDefault();
+        if (validating || !dialog.open) return;
+        const key = form.elements.chave.value.trim();
+        const attempt = rpc("entrarComoMestre", key);
+        validating = attempt;
+        submit.disabled = true;
+        status.hidden = true;
+        try {
+          if (await attempt !== true) throw new Error("Chave do mestre inválida.");
+          if (validating !== attempt || !dialog.open) return;
+          updateRole(key);
+          dialog.close();
+        } catch (error) {
+          if (validating !== attempt || !dialog.open) return;
+          status.textContent = error?.message || "Não foi possível validar a chave. Tente novamente.";
+          status.hidden = false;
+        } finally {
+          if (validating === attempt) {
+            validating = null;
+            submit.disabled = false;
+          }
+        }
+      });
+
+      return {
+        get master() { return Boolean(credential); },
+        publishPreset: preset => rpc("publicarPreset", credential, preset),
+        unpublishPreset: id => rpc("despublicarPreset", credential, id),
+      };
+    }
+
+    function mount(bundle) {
       const style = document.createElement("style");
       style.textContent = bundle.css;
       document.getElementById("acesso-css").replaceWith(style);
       document.documentElement.lang = "pt-BR";
       document.body.innerHTML = bundle.html;
-      globalThis.vestuliaHost = {
-        master: bundle.master === true,
+      globalThis.vestuliaHost = Object.assign(masterAccess(), {
         loadItems: async () => bundle.items,
-        listPresets: () => call("listarPresets"),
-        publishPreset: preset => call("publicarPreset", preset),
-        unpublishPreset: id => call("despublicarPreset", id),
-      };
-      const exit = document.getElementById("sair-do-bazar");
-      exit.href = bundle.url;
-      exit.hidden = false;
-      exit.addEventListener("click", () => {
-        credential = "";
-        try { sessionStorage.removeItem(sessionKey); } catch {}
+        listPresets: () => rpc("listarPresets"),
       });
       const script = document.createElement("script");
       script.textContent = bundle.js;
       document.body.append(script);
-      loadMap(index => call("carregarParteMapa", index), bundle);
+      loadMap(bundle.mapParts);
     }
 
-    async function signIn(code) {
-      enter.disabled = true;
+    async function openCatalog() {
+      retryAccess.hidden = true;
       accessStatus.textContent = "Abrindo o catálogo…";
       try {
-        const bundle = await rpc("carregarBazar", code);
-        try {
-          if (bundle.master) sessionStorage.removeItem(sessionKey);
-          else sessionStorage.setItem(sessionKey, code);
-        } catch {}
-        form.reset();
-        mount(bundle, code);
+        mount(await rpc("carregarBazar"));
       } catch (error) {
-        const message = error?.message || "Tente novamente em instantes.";
-        if (message.includes("Código de acesso inválido")) {
-          try { sessionStorage.removeItem(sessionKey); } catch {}
-        }
-        accessStatus.textContent = message;
-        enter.disabled = false;
+        accessStatus.textContent = error?.message || "Não foi possível abrir o catálogo.";
+        retryAccess.hidden = false;
       }
     }
 
-    form.addEventListener("submit", event => {
-      event.preventDefault();
-      signIn(form.elements.codigo.value.trim());
-    });
-    try {
-      const code = sessionStorage.getItem(sessionKey);
-      if (code) signIn(code);
-    } catch {}
+    retryAccess.addEventListener("click", openCatalog);
+    openCatalog();
   </script>
 </body>
 </html>

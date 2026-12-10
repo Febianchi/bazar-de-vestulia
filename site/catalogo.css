@@ -111,7 +111,7 @@ body:has(#emporio:not([hidden])) .theme-switch:hover { background: #4e2c43; }
 .theme-switch svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
 .theme-switch[aria-pressed="true"] .theme-moon,
 .theme-switch[aria-pressed="false"] .theme-sun { display: none; }
-:is(.catalog-role, .catalog-exit) {
+:is(.catalog-role, .catalog-access) {
   position: absolute;
   inset: clamp(10px, 2vw, 24px) clamp(12px, 3vw, 34px) auto auto;
   z-index: 1;
@@ -123,10 +123,10 @@ body:has(#emporio:not([hidden])) .theme-switch:hover { background: #4e2c43; }
   color: #f4eed9;
   cursor: pointer;
 }
-body:has(#emporio:not([hidden])) :is(.catalog-role, .catalog-exit) { border-color: #d7a5b0; background: #392439; }
-:is(.catalog-role, .catalog-exit):focus-visible { outline-color: #f4eed9; }
-.catalog-exit { display: inline-flex; align-items: center; font-weight: 600; text-decoration: none; }
-.catalog-exit:hover { text-decoration: underline; }
+body:has(#emporio:not([hidden])) :is(.catalog-role, .catalog-access) { border-color: #d7a5b0; background: #392439; }
+:is(.catalog-role, .catalog-access):focus-visible { outline-color: #f4eed9; }
+.catalog-access { font-weight: 600; font-size: 14px; }
+.catalog-access:hover { text-decoration: underline; }
 .emporium-entry {
   position: absolute;
   top: 78%;
@@ -447,7 +447,7 @@ body:has(#mapa:not([hidden])) .sub { max-width: 70ch; font-size: 16px; text-wrap
 
 @media print {
   :root, :root[data-theme] { color-scheme: light; }
-  .bar, .toc, .theme-switch, .catalog-role, .catalog-exit, .emporium-entry, .map-controls, .item-edit, #tip, .side { display: none; }
+  .bar, .toc, .theme-switch, .catalog-role, .catalog-access, .emporium-entry, .map-controls, .item-edit, #tip, .side { display: none; }
   .map-viewport { aspect-ratio: auto; overflow: visible; }
   .map-art { width: 100%; }
   .hero, body:has(#emporio:not([hidden])) .hero { background: none; }
