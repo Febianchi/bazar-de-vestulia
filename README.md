@@ -3,8 +3,7 @@
 Catálogo de **Tormenta20** com referências ao Livro Básico, Heróis de Arton,
 Deuses de Arton e Ameaças de Arton.
 
-- **Mapa** abre o site com um mapa regional de Vestulia e controles de zoom na própria aba.
-- **Bazar** reúne equipamentos, alquimia, esotéricos, poções e pergaminhos, vestuário, alimentação, animais e veículos.
+- **Bazar** é a aba inicial e reúne equipamentos, alquimia, esotéricos, poções e pergaminhos, vestuário, alimentação, animais e veículos.
 - **Cidade** reúne estalagens, estábulos, serviços de magia, melhorias e materiais especiais.
 - **Empório do Ithelos** reúne itens mágicos específicos, encantos e maldições. A entrada fica no símbolo dourado abaixo do título.
 
@@ -44,7 +43,7 @@ dados/data4.py   poções e pergaminhos; itens mágicos específicos
 dados/data5.py   encantos e maldições (armas, armaduras, esotéricos, acessórios)
 build.py         gera site/itens.json a partir dos dados e confere erros
 servidor.py      serve o catálogo e guarda os presets publicados em SQLite
-site/index.html  mapa, abas, categorias e tabelas do catálogo
+site/index.html  abas, categorias e tabelas do catálogo
 site/catalogo.css  visual e layout responsivo
 site/catalogo.js   abas, busca, filtros e pop-ups
 site/itens.json  gerado pelo build.py — não edite à mão
@@ -148,10 +147,18 @@ function testarPlanilhaNoEditor() {
 O **Registro de execução** mostra o nome da planilha ou o erro original do Google. Remova
 o arquivo temporário depois do teste, antes de publicar uma nova versão.
 
-Para atualizar o site, rode `python apps_script/preparar.py` na raiz do repositório e
-repita o `clasp push` em `apps_script/dist`. Em **Implantar → Gerenciar implantações**,
-edite a implantação existente e selecione **Nova versão** para manter o mesmo link e
-a mesma planilha. Rascunhos de outro endereço ficam no navegador
+Para atualizar o site mantendo o link `/exec`, repita o envio do código e rode os
+comandos abaixo em `apps_script/dist`. Use o ID da implantação que aparece entre
+`/s/` e `/exec` na URL atual do Bazar.
+
+```bash
+npx --yes @google/clasp@3.2.0 list-deployments &&
+read -r -p 'Cole o ID da implantação atual: ' deployment_id &&
+[[ "$deployment_id" =~ ^[A-Za-z0-9_-]+$ ]] &&
+npx --yes @google/clasp@3.2.0 update-deployment "$deployment_id"
+```
+
+Rascunhos de outro endereço ficam no navegador
 associados àquele endereço e publicações da versão SQLite ficam no banco anterior.
 
 [Documentação do Google sobre aplicativos da Web](https://developers.google.com/apps-script/guides/web)

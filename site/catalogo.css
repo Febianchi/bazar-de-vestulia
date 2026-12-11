@@ -19,7 +19,6 @@
   --ink: light-dark(#27352d, #edf0e6);
   --mut: light-dark(#515d53, #b1beb1);
   --accent: light-dark(#334f3c, #b0c9a7);
-  --slate: light-dark(#303b49, #344354);
   --highlight: light-dark(#82734b, #bbaa7d);
   --filigree: light-dark(#8e7543, #c7ad74);
   --line: light-dark(#bcc5b5, #4b5b4e);
@@ -236,48 +235,6 @@ body:has(#emporio:not([hidden])) :is(.catalog-role, .catalog-access) { border-co
 .toc:not(:has(a:not([hidden]))) { display: none; }
 
 .panel { min-height: 6rem; }
-.map-panel { padding-top: clamp(14px, 2vw, 24px); }
-body:has(#mapa:not([hidden])) .hin { min-height: 0; padding-block: 12px 16px; gap: 0; }
-body:has(#mapa:not([hidden])) .hero-brand { width: min(100%, 275px); }
-body:has(#mapa:not([hidden])) .sub { max-width: 70ch; font-size: 16px; text-wrap: balance; }
-.region-map {
-  margin: 0;
-  overflow: hidden;
-  border: 1px solid var(--highlight);
-  border-radius: 6px;
-  background: var(--slate);
-  box-shadow: 0 5px 19px #1c27331f;
-}
-.map-heading {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 2px 16px;
-  padding: 10px clamp(13px, 2vw, 24px);
-  border-bottom: 3px double #ad9868;
-  color: #f4eed9;
-}
-.map-heading h2 { margin: 0; font: 700 clamp(23px, 3vw, 35px)/1.05 var(--display); }
-.map-controls { display: flex; align-items: center; gap: 6px; }
-.map-controls button {
-  min-width: 40px;
-  min-height: 40px;
-  padding: 0 9px;
-  color: inherit;
-  background: #ffffff12;
-  border: 1px solid #c6b995;
-  border-radius: 4px;
-}
-.map-controls button:hover:not(:disabled) { background: #ffffff2b; }
-.map-controls button:disabled { opacity: .55; cursor: default; }
-.map-controls button:focus-visible { outline-color: #f4eed9; }
-.map-controls output { min-width: 5ch; text-align: center; font-variant-numeric: tabular-nums; }
-.map-viewport { aspect-ratio: 3508 / 2480; overflow: auto; }
-.map-viewport:focus-visible { outline-color: #f4eed9; outline-offset: -3px; }
-.map-viewport.is-zoomed { cursor: grab; }
-.map-viewport.is-dragging { cursor: grabbing; }
-.map-art { display: block; width: var(--map-width, 100%); height: auto; user-select: none; }
 
 .sec { padding-top: clamp(18px, 3vw, 34px); }
 .section-rule {
@@ -394,7 +351,7 @@ body:has(#mapa:not([hidden])) .sub { max-width: 70ch; font-size: 16px; text-wrap
 
 @media screen and (min-width: 1280px) {
   :root { --navigation-height: var(--bar-height, 125px); }
-  main.wrap:has(.panel:not(.map-panel):not([hidden])) {
+  main.wrap {
     display: grid;
     width: min(100%, 1440px);
     grid-template-columns: 192px minmax(0, 1fr);
@@ -422,7 +379,6 @@ body:has(#mapa:not([hidden])) .sub { max-width: 70ch; font-size: 16px; text-wrap
 @media (max-width: 600px) {
   .hero { background-position: center, 58% 54%; }
   .hin { min-height: 245px; padding-block: 54px 24px; }
-  body:has(#mapa:not([hidden])) .hin { padding-block-start: 50px; }
   .sub { max-width: 34ch; }
   .districts { gap: clamp(16px, 8vw, 36px); }
   .districts button { min-height: 54px; font-size: clamp(16px, 4.2vw, 22px); }
@@ -447,9 +403,7 @@ body:has(#mapa:not([hidden])) .sub { max-width: 70ch; font-size: 16px; text-wrap
 
 @media print {
   :root, :root[data-theme] { color-scheme: light; }
-  .bar, .toc, .theme-switch, .catalog-role, .catalog-access, .emporium-entry, .map-controls, .item-edit, #tip, .side { display: none; }
-  .map-viewport { aspect-ratio: auto; overflow: visible; }
-  .map-art { width: 100%; }
+  .bar, .toc, .theme-switch, .catalog-role, .catalog-access, .emporium-entry, .item-edit, #tip, .side { display: none; }
   .hero, body:has(#emporio:not([hidden])) .hero { background: none; }
   .hero .hero-brand { width: 245px; }
   .wordmark { filter: brightness(.25) grayscale(1); }

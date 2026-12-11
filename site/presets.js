@@ -108,7 +108,7 @@ function configurePresets(tables, { baseRecords, formatCurrency, currentPanel, e
   function updateControls() {
     role.value = isMaster() ? "mestre" : "jogador";
     const drafts = showDrafts() ? state.presets : [];
-    bar.hidden = currentPanel() === "mapa" || (!isMaster() && !drafts.length && !published.size && !listingFailed);
+    bar.hidden = !isMaster() && !drafts.length && !published.size && !listingFailed;
     selected.replaceChildren(new Option("Catálogo original", ""));
     const groups = [
       ["Publicados para a mesa", [...published].map(([key, preset]) => new Option(preset.name, key))],

@@ -30,27 +30,6 @@
       });
     }
 
-    function loadMap(totalParts) {
-      const image = document.querySelector(".map-art");
-      const retry = document.createElement("button");
-      retry.type = "button";
-      retry.textContent = "Tentar carregar o mapa novamente";
-      retry.hidden = true;
-      image.closest("figure").append(retry);
-
-      async function load() {
-        retry.hidden = true;
-        try {
-          const parts = await Promise.all(Array.from({ length: totalParts }, (_, index) => rpc("carregarParteMapa", index)));
-          image.src = "data:image/webp;base64," + parts.join("");
-        } catch {
-          retry.hidden = false;
-        }
-      }
-      retry.addEventListener("click", load);
-      load();
-    }
-
     function masterAccess() {
       const button = document.getElementById("acesso-mestre");
       const dialog = document.getElementById("dialogo-mestre");
@@ -126,7 +105,6 @@
       const script = document.createElement("script");
       script.textContent = bundle.js;
       document.body.append(script);
-      loadMap(bundle.mapParts);
     }
 
     async function openCatalog() {

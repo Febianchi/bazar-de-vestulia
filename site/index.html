@@ -44,9 +44,8 @@
 
 <div class="bar">
   <div class="wrap">
-    <div class="districts" role="tablist" aria-label="Mapa e distritos de Vestulia">
-      <button type="button" role="tab" id="aba-mapa" aria-selected="true" aria-controls="mapa">Mapa</button>
-      <button type="button" role="tab" id="aba-bazar" aria-selected="false" aria-controls="bazar" tabindex="-1">Bazar</button>
+    <div class="districts" role="tablist" aria-label="Distritos de Vestulia">
+      <button type="button" role="tab" id="aba-bazar" aria-selected="true" aria-controls="bazar">Bazar</button>
       <button type="button" role="tab" id="aba-cidade" aria-selected="false" aria-controls="cidade" tabindex="-1">Cidade</button>
     </div>
     <div class="preset-bar" id="presets" hidden>
@@ -62,7 +61,7 @@
       <span id="publicar-ajuda" hidden></span>
       <span id="preset-status" role="status"></span>
     </div>
-    <div class="ctl" hidden>
+    <div class="ctl">
       <label class="srch"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="m15.5 15.5 5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><input id="q" type="search" placeholder="Buscar item, efeito ou perícia" autocomplete="off" spellcheck="false" aria-label="Buscar no catálogo"></label>
       <div class="bks" role="group" aria-label="Filtrar por livro">
         <button type="button" class="bk" data-b="LB" aria-pressed="true">Básico</button>
@@ -77,7 +76,7 @@
 </div>
 
 <main class="wrap">
-  <nav class="toc" aria-label="Categorias" hidden>
+  <nav class="toc" aria-label="Categorias">
     <a href="#armas">Armas <i></i></a>
     <a href="#armaduras">Armaduras <i></i></a>
     <a href="#itens-gerais">Itens Gerais <i></i></a>
@@ -94,24 +93,7 @@
   </nav>
   <p class="none" id="none" hidden>Nenhum resultado nesta aba. <button type="button" id="clr">Limpar busca e filtros</button></p>
 
-  <div class="panel map-panel" id="mapa" role="tabpanel" aria-labelledby="aba-mapa" tabindex="0">
-    <figure class="region-map">
-      <figcaption class="map-heading">
-        <h2>Mapa da região de Vestulia</h2>
-        <div class="map-controls" role="group" aria-label="Zoom do mapa">
-          <button type="button" id="map-zoom-out" aria-label="Diminuir zoom" aria-controls="map-view" disabled>−</button>
-          <output id="map-zoom-level" aria-label="Ampliação atual">100%</output>
-          <button type="button" id="map-zoom-in" aria-label="Aumentar zoom" aria-controls="map-view">+</button>
-          <button type="button" id="map-zoom-fit" aria-controls="map-view" disabled>Ajustar</button>
-        </div>
-      </figcaption>
-      <div class="map-viewport" id="map-view" role="region" aria-label="Área do mapa" tabindex="0">
-        <img class="map-art" src="assets/mapa-regional-vestulia.webp" width="3508" height="2480" alt="Mapa da região de Vestulia, com povoações, estradas, rios, florestas e montanhas." draggable="false">
-      </div>
-    </figure>
-  </div>
-
-  <div class="panel" id="bazar" role="tabpanel" aria-labelledby="aba-bazar" tabindex="0" hidden>
+  <div class="panel" id="bazar" role="tabpanel" aria-labelledby="aba-bazar" tabindex="0">
     <section class="sec" id="armas">
       <div class="section-rule" aria-hidden="true">
         <svg class="section-rule-wing" viewBox="0 0 300 64" preserveAspectRatio="none" focusable="false">
@@ -736,6 +718,5 @@
 
 <script src="presets.js"></script>
 <script src="catalogo.js"></script>
-<script src="mapa.js"></script>
 </body>
 </html>
