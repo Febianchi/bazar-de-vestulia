@@ -3,7 +3,8 @@
 Catálogo de **Tormenta20** com referências ao Livro Básico, Heróis de Arton,
 Deuses de Arton e Ameaças de Arton.
 
-- **Bazar** é a aba inicial e reúne equipamentos, alquimia, esotéricos, poções e pergaminhos, vestuário, alimentação, animais e veículos.
+- **Mapa** abre o site com um mapa regional de Vestulia e controles de zoom na própria aba.
+- **Bazar** reúne equipamentos, alquimia, esotéricos, poções e pergaminhos, vestuário, alimentação, animais e veículos.
 - **Cidade** reúne estalagens, estábulos, serviços de magia, melhorias e materiais especiais.
 - **Empório do Ithelos** reúne itens mágicos específicos, encantos e maldições. A entrada fica no símbolo dourado abaixo do título.
 
@@ -43,7 +44,7 @@ dados/data4.py   poções e pergaminhos; itens mágicos específicos
 dados/data5.py   encantos e maldições (armas, armaduras, esotéricos, acessórios)
 build.py         gera site/itens.json a partir dos dados e confere erros
 servidor.py      serve o catálogo e guarda os presets publicados em SQLite
-site/index.html  abas, categorias e tabelas do catálogo
+site/index.html  mapa, abas, categorias e tabelas do catálogo
 site/catalogo.css  visual e layout responsivo
 site/catalogo.js   abas, busca, filtros e pop-ups
 site/itens.json  gerado pelo build.py — não edite à mão

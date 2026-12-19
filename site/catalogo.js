@@ -16,9 +16,10 @@ const tip=$("#tip"),q=$("#q"),qd=$("#qd"),cnt=$("#cnt"),none=$("#none"),tables=$
 const tabs = $$(".districts [role=tab]");
 const panels = $$(".panel");
 const bar = $(".bar");
-const bazar = $("#bazar");
+const map = $("#mapa");
 const emporium = $("#emporio");
 const emporiumEntry = $("#entrada-emporio");
+const toolbar = $(".ctl");
 const categoryNav = $(".toc");
 const categories = new Map(secs.map(section => [section.id, $(`.toc a[href="#${section.id}"]`)]));
 const searchLabels = {
@@ -26,7 +27,7 @@ const searchLabels = {
   cidade: "Buscar serviço, melhoria ou material",
   emporio: "Buscar item mágico, encanto ou efeito",
 };
-let activePanel = bazar;
+let activePanel = panels[0];
 let emporiumDiscovered = false;
 let loaded = false;
 let sourceRecords = [];
@@ -113,7 +114,7 @@ function build(){
 }
 
 function apply(){
-  if (!loaded) return;
+  if (!loaded || activePanel === map) return;
   const terms=norm(translateCurrency(q.value)).trim().split(/\s+/).filter(Boolean),deep=qd.checked;
   let shown = 0;
   let total = 0;
@@ -155,9 +156,14 @@ function apply(){
 
 function selectPanel(panel) {
   activePanel = panel;
+  presets.updateControls();
+  const isMap = panel === map;
   const isEmporium = panel === emporium;
   emporiumEntry.setAttribute("aria-expanded", isEmporium);
-  q.placeholder = searchLabels[panel.id];
+  toolbar.hidden = isMap;
+  categoryNav.hidden = isMap;
+  if (isMap) none.hidden = true;
+  else q.placeholder = searchLabels[panel.id];
 
   for (const tab of tabs) {
     const selected = tab.id === panel.getAttribute("aria-labelledby");
@@ -176,10 +182,10 @@ function selectPanel(panel) {
 
 function openHash() {
   const target = document.getElementById(location.hash.slice(1));
-  const panel = target?.closest(".panel") || bazar;
-  if (location.hash === "#mapa" || (panel === emporium && !emporiumDiscovered)) {
-    history.replaceState(null, "", "#bazar");
-    selectPanel(bazar);
+  const panel = target?.closest(".panel") || panels[0];
+  if (panel === emporium && !emporiumDiscovered) {
+    history.replaceState(null, "", "#mapa");
+    selectPanel(map);
     return;
   }
   selectPanel(panel);
@@ -322,7 +328,6 @@ const loadItems = globalThis.vestuliaHost?.loadItems || (() =>
 loadItems().then(d=>{
   sourceRecords = d;
   loaded = true;
-  presets.updateControls();
   renderCatalog();
   openHash();
 }).catch(err=>{
