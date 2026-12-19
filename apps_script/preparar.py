@@ -1,4 +1,8 @@
-"""Empacota o site e seus recursos para publicar pelo clasp."""
+"""Empacota o site e seus recursos para publicar pelo clasp.
+
+O pacote fica sem a aba do mapa: a imagem tem cerca de 2,4 MB e pesaria demais no
+Apps Script. No GitHub Pages o mapa continua disponível como arquivo estático.
+"""
 
 import base64
 import gzip
@@ -17,7 +21,7 @@ ROOT = HERE.parent
 SITE = ROOT / "site"
 DIST = HERE / "dist"
 SOURCE_CHUNK = 140_000
-MAP_RPC_CHUNK = 660_000
+MAP_BLOCK = re.compile(r"[ \t]*<!-- mapa:inicio -->\n.*?<!-- mapa:fim -->\n", re.S)
 
 
 def read(name):
@@ -42,6 +46,15 @@ def chunks(content, size):
     return [content[index:index + size] for index in range(0, len(content), size)]
 
 
+def without_map(body):
+    """Remove os trechos de site/index.html entre <!-- mapa:inicio --> e <!-- mapa:fim -->."""
+    body = MAP_BLOCK.sub("", body)
+    if any(marker in body for marker in ("mapa:inicio", "mapa:fim", 'id="mapa"', 'aria-controls="mapa"')):
+        raise SystemExit("site/index.html: a aba e o painel do mapa precisam ficar entre "
+                         "<!-- mapa:inicio --> e <!-- mapa:fim -->, cada um em sua própria linha.")
+    return body
+
+
 def inline_assets(body):
     symbols = []
     for name in ("entrelacos", "separadores"):
@@ -50,22 +63,18 @@ def inline_assets(body):
         svg = re.sub(r'\b(id="|href="#)([\w-]+)"', rf'\g<1>{name}-\2"', svg)
         body = body.replace(f'href="assets/{name}.svg#', f'href="#{name}-')
         symbols.append(svg)
-    body = body.replace(' src="assets/mapa-regional-vestulia.webp"', "")
     body = re.sub(r'src="(assets/[^"\n]+)"', lambda match: 'src="' + data_url(match[1]) + '"', body)
     return "\n".join([*symbols, body])
 
 
-def write_asset_functions(prefix, parts):
-    chunks_by_function = []
-    for index, part in enumerate(parts):
-        functions = []
-        for sub_index, fragment in enumerate(chunks(part, SOURCE_CHUNK)):
-            name = f"{prefix}{index}_{sub_index}"
-            function = f"{name}_"
-            (DIST / f"{name}.js").write_text(f'function {function}() {{ return "{fragment}"; }}\n', encoding="utf-8")
-            functions.append(function)
-        chunks_by_function.append("[" + ",".join(functions) + "]")
-    return "[" + ",".join(chunks_by_function) + "]"
+def write_catalog_functions(catalog):
+    functions = []
+    for index, fragment in enumerate(chunks(catalog, SOURCE_CHUNK)):
+        name = f"DadosCatalogo{index}"
+        function = f"{name}_"
+        (DIST / f"{name}.js").write_text(f'function {function}() {{ return "{fragment}"; }}\n', encoding="utf-8")
+        functions.append(function)
+    return "[" + ",".join(functions) + "]"
 
 
 def prepare():
@@ -82,30 +91,26 @@ def prepare():
     theme = re.search(r"<script>(.*?)</script>", index, flags=re.S)[1]
     css = re.sub(r'url\("(assets/[^"\n]+)"\)', lambda match: 'url("' + data_url(match[1]) + '")', read("catalogo.css"))
     items = json.loads(read("itens.json"))
-    map_parts = chunks(b64((SITE / "assets/mapa-regional-vestulia.webp").read_bytes()), MAP_RPC_CHUNK)
     bundle = {
-        "html": inline_assets(html),
+        "html": inline_assets(without_map(html)),
         "css": css,
-        "js": "\n;\n".join([theme, *map(read, ("presets.js", "catalogo.js", "mapa.js"))]),
+        "js": "\n;\n".join([theme, *map(read, ("presets.js", "catalogo.js"))]),
         "items": items,
-        "mapParts": len(map_parts),
     }
     record_widths = {json_text([item["t"], item["n"]]): len(item["c"]) for item in items}
     table_widths = {item["t"]: len(item["c"]) for item in items}
     groups = re.findall(r'data-t="([^"]+)"(?: data-g="([^"]*)")?', index)
     table_groups = {table: unescape(group).split("|") for table, group in groups}
     catalog = b64(gzip.compress(json_text(bundle).encode("utf-8"), mtime=0))
-    core_functions = write_asset_functions("DadosCatalogo", [catalog])
-    map_functions = write_asset_functions("DadosMapa", map_parts)
+    core_functions = write_catalog_functions(catalog)
     (DIST / "Pacote.js").write_text(
         f"const REGISTROS = {json_text(record_widths)};\n"
         f"const LARGURAS = {json_text(table_widths)};\n"
         f"const GRUPOS = {json_text(table_groups)};\n"
-        f"const PACOTE = {core_functions}[0];\n"
-        f"const MAPA = {map_functions};\n",
+        f"const PACOTE = {core_functions};\n",
         encoding="utf-8",
     )
-    print(f"Pacote do Apps Script preparado em {DIST.relative_to(ROOT)} ({len(map_parts)} partes do mapa).")
+    print(f"Pacote do Apps Script preparado em {DIST.relative_to(ROOT)}.")
 
 
 if __name__ == "__main__":

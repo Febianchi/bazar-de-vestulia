@@ -17,11 +17,6 @@ function carregarBazar() {
   return JSON.parse(Utilities.ungzip(Utilities.newBlob(data, "application/gzip")).getDataAsString("UTF-8"));
 }
 
-function carregarParteMapa(parte) {
-  if (!Number.isInteger(parte) || parte < 0 || parte >= MAPA.length) throw new Error("Parte do mapa inválida.");
-  return lerFragmentos_(MAPA[parte]);
-}
-
 function listarPresets() {
   const id = PropertiesService.getScriptProperties().getProperty("PLANILHA_ID");
   const sheet = abrirPlanilha_(id).getSheetByName(ABA_PRESETS);

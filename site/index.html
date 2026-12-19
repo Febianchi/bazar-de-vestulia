@@ -45,7 +45,9 @@
 <div class="bar">
   <div class="wrap">
     <div class="districts" role="tablist" aria-label="Mapa e distritos de Vestulia">
+      <!-- mapa:inicio -->
       <button type="button" role="tab" id="aba-mapa" aria-selected="true" aria-controls="mapa">Mapa</button>
+      <!-- mapa:fim -->
       <button type="button" role="tab" id="aba-bazar" aria-selected="false" aria-controls="bazar" tabindex="-1">Bazar</button>
       <button type="button" role="tab" id="aba-cidade" aria-selected="false" aria-controls="cidade" tabindex="-1">Cidade</button>
     </div>
@@ -94,6 +96,7 @@
   </nav>
   <p class="none" id="none" hidden>Nenhum resultado nesta aba. <button type="button" id="clr">Limpar busca e filtros</button></p>
 
+  <!-- mapa:inicio -->
   <div class="panel map-panel" id="mapa" role="tabpanel" aria-labelledby="aba-mapa" tabindex="0">
     <figure class="region-map">
       <figcaption class="map-heading">
@@ -110,6 +113,7 @@
       </div>
     </figure>
   </div>
+  <!-- mapa:fim -->
 
   <div class="panel" id="bazar" role="tabpanel" aria-labelledby="aba-bazar" tabindex="0" hidden>
     <section class="sec" id="armas">
