@@ -56,6 +56,7 @@ site/itens.json  gerado pelo build.py — não edite à mão
 
 apps_script/     hospedagem no Google Apps Script (presets numa planilha do Google)
 servidor/        hospedagem com servidor Python e SQLite, também em Docker
+testes/          testes das três hospedagens: python3 testes/rodar.py
 .github/workflows/pages.yml  publicação no GitHub Pages
 ```
 
@@ -85,19 +86,9 @@ fica na própria pasta.
 | Google Apps Script | `apps_script/` | sim, numa planilha do Google | não | `clasp`, a partir da `main` |
 | Servidor Python | `servidor/` | sim, em SQLite | sim | manual, com Docker, a partir da `main` |
 
-Regras para contribuir:
-
-- **Tudo em `site/` precisa funcionar sem backend.** O GitHub Pages serve a pasta como
-  arquivos estáticos. Recursos que dependem de servidor, como os presets, só aparecem
-  quando a página encontra o `vestuliaHost` do Apps Script ou a API `api/presets` do
-  `servidor.py`.
-- O GitHub Pages publica só `site/`. Nada em `apps_script/` ou `servidor/` chega à página.
-- Os trechos de `site/index.html` entre `<!-- mapa:inicio -->` e `<!-- mapa:fim -->`
-  ficam fora do pacote do Apps Script. Mudanças no mapa precisam manter os marcadores,
-  cada um em sua própria linha. O `preparar.py` interrompe o empacotamento se o mapa
-  aparecer fora deles.
-- Há uma única branch principal, a `main`. Mudanças entram por pull request, e cada
-  hospedagem é implantada a partir dela.
+O GitHub Pages publica só `site/`, então nada em `apps_script/` ou `servidor/` chega à página.
+As regras do projeto, o fluxo de trabalho, os testes e o deploy estão no
+[CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Adicionando ou corrigindo itens
 
@@ -107,7 +98,8 @@ Regras para contribuir:
 3. Para ver a página: `cd site && python3 -m http.server` e abra http://localhost:8000.
    É assim que o GitHub Pages serve o site, sem presets. Para testar os presets, use o
    [servidor Python](#servidor-python).
-4. Abra um pull request.
+4. Rode `python3 testes/rodar.py` e abra um pull request, como descrito no
+   [CONTRIBUTING.md](CONTRIBUTING.md).
 
 Uma categoria ou grupo novo também precisa de uma tabela (ou de um nome no `data-g`) em
 `site/index.html`; o `build.py` avisa quando falta.
@@ -196,6 +188,9 @@ read -r -p 'Cole o ID da implantação atual: ' deployment_id &&
 [[ "$deployment_id" =~ ^[A-Za-z0-9_-]+$ ]] &&
 npx --yes @google/clasp@3.2.0 update-deployment "$deployment_id"
 ```
+
+Depois de implantar, marque o commit que foi ao ar com uma tag `apps-script-…`, como
+descrito em [Deploy no CONTRIBUTING.md](CONTRIBUTING.md#deploy).
 
 Rascunhos de outro endereço ficam no navegador
 associados àquele endereço e publicações da versão SQLite ficam no banco anterior.

@@ -1,0 +1,108 @@
+# Como contribuir
+
+O Bazar de Vestulia é mantido por Fernando e Enzo, com os mesmos direitos. Este guia vale
+para os dois e para qualquer agente de IA que trabalhe no repositório. A divisão entre o que
+é comum e o que é de cada hospedagem está na seção [Arquitetura do README](README.md#arquitetura).
+
+## Regras
+
+1. **A `main` só muda por pull request.** Ninguém envia commits direto para ela nem reescreve
+   o histórico dela.
+2. **Um PR só entra com o workflow Testes passando.** Não é preciso aprovação de ninguém:
+   quem abriu o PR faz o merge.
+3. **Tudo em `site/` funciona sem backend.** O GitHub Pages serve a pasta como arquivos
+   estáticos. Recursos que dependem de servidor, como os presets, só aparecem quando a página
+   encontra o `vestuliaHost` do Apps Script ou a API `api/presets` do `servidor.py`.
+4. **Cada hospedagem tem sua pasta.** O que é só do Apps Script fica em `apps_script/`, o que
+   é só do servidor Python em `servidor/` e o que é só do GitHub Pages em
+   `.github/workflows/pages.yml`. Visual, dados e comportamento comuns ficam em `site/` e `dados/`.
+5. **O `site/itens.json` é gerado.** Edite `dados/`, rode `python3 build.py` e commite os dois
+   juntos. Nunca edite o `itens.json` à mão.
+6. **O mapa fica entre marcadores.** A aba e o painel do mapa ficam entre `<!-- mapa:inicio -->`
+   e `<!-- mapa:fim -->`, cada marcador em sua própria linha, para o pacote do Apps Script sair
+   sem o mapa.
+7. **O pacote do Apps Script tem orçamento de 1.500 KB.** Aumentar o limite
+   (`LIMITE_PACOTE_KB`, em `testes/rodar.py`) exige justificativa no PR.
+8. **Testes e CI não são afrouxados para um PR passar.** Se um teste falhar, corrija o código.
+   Mudar um teste, o orçamento ou um workflow só vale quando esse é o assunto do PR, explicado
+   na descrição.
+9. **Segredos ficam fora do repositório:** `.clasp.json`, `.clasprc.json`, a `CHAVE_MESTRE`,
+   a `VESTULIA_MASTER_KEY` e o ID da planilha.
+
+Os testes verificam as regras 3, 5, 6 e 7, e a proteção da `main` garante a 1 e a 2.
+
+## Fluxo de trabalho
+
+1. **Combine no GitHub.** Abra uma Issue para o que vai fazer, ou comente numa que já existe,
+   para que os dois saibam quem está com o quê. Conversa rápida pode ser no WhatsApp, mas as
+   decisões ficam registradas na Issue ou no PR.
+2. **Crie uma branch a partir da `main` atualizada.** Uma branch por assunto, de vida curta,
+   com o tipo da mudança como prefixo:
+
+   ```bash
+   git switch main && git pull --ff-only
+   git switch -c feat/descricao-curta
+   ```
+
+3. **Faça commits no padrão [Conventional Commits](https://www.conventionalcommits.org/pt-br/v1.0.0/),
+   em português:** `tipo(escopo): descrição`, em minúsculas e no presente (`adiciona`,
+   `corrige`, `remove`), com o porquê no corpo. Um assunto por commit.
+   - Tipos: `feat`, `fix`, `refactor`, `docs`, `test`, `ci`, `chore` e `revert`.
+   - Escopos: `site`, `dados`, `apps-script`, `servidor` e `pages`. O escopo diz qual
+     hospedagem a mudança afeta. Mudanças só em testes, CI ou documentação dispensam escopo.
+4. **Rode os testes** antes de abrir o PR (veja abaixo).
+5. **Abra o PR para a `main`** e preencha o template. Com os testes passando, faça o merge com
+   **Create a merge commit**, que preserva os commits separados, e apague a branch.
+
+## Testes
+
+```bash
+python3 -m pip install -r testes/requirements.txt
+python3 -m playwright install chromium
+python3 testes/rodar.py
+```
+
+O comando exige Python 3.10+ e Node.js 20+ e leva menos de um minuto. Ele verifica os dados, o
+pacote do Apps Script e as três hospedagens num navegador: o site estático como no GitHub Pages,
+o `servidor.py` e o Apps Script. Para usar um Chrome já instalado no lugar do Chromium do
+Playwright, defina `BAZAR_CHROME` com o caminho do executável. Em caso de falha, as capturas de
+tela ficam em `testes/resultados/`.
+
+No GitHub, o workflow Testes roda o mesmo comando em todo PR e, além disso, constrói e sobe a
+imagem Docker do servidor.
+
+O Apps Script roda num emulador, o `testes/apps_script_emulador.mjs`, que reproduz
+`google.script.run`, `Utilities`, `PropertiesService`, `SpreadsheetApp` e `LockService`. Se o
+`Bazar.js` passar a usar outro serviço do Google, estenda o emulador no mesmo PR. O emulador
+não reproduz o iframe do Google, então mudanças no Apps Script ainda pedem uma conferência no
+link real depois do deploy.
+
+## Deploy
+
+| Hospedagem | Quando e como |
+|---|---|
+| GitHub Pages | Automático, a cada merge na `main`. |
+| Google Apps Script | Manual, a partir da `main`, por quem tem acesso ao projeto do Google: o bloco "Enviar o código" do README e depois o `update-deployment`. |
+| Servidor Python | Manual, com Docker, a partir da `main`, como na seção "Servidor Python" do README. |
+
+Depois de implantar o Apps Script, marque com uma tag o commit que foi ao ar, para os dois
+saberem o que está no link `/exec`:
+
+```bash
+tag="apps-script-$(date +%Y-%m-%d-%H%M)"
+git tag -a "$tag" -m "Apps Script implantado" && git push origin "$tag"
+```
+
+`git tag --list 'apps-script-*'` mostra o histórico, e a tag mais recente é a versão no ar.
+
+## Proteção da `main`
+
+Configurada em **Settings → Rules → Rulesets**, igual para todos e sem exceções:
+
+- pull request obrigatório, sem aprovações exigidas;
+- status check `testes` obrigatório;
+- sem force push e sem apagar a branch.
+
+Se o GitHub Actions estiver fora do ar e algo urgente precisar entrar, a regra pode ser
+desativada temporariamente em Settings, o que exige acesso de administrador. Registre o motivo
+no PR e reative a regra em seguida.
