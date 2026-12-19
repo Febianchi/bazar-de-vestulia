@@ -14,6 +14,11 @@ concurrency:
   group: pages
   cancel-in-progress: true
 
+env:
+  # Link /exec da implantação do Apps Script que guarda os presets (apps_script/). Vazio, o
+  # site sai só como catálogo, sem presets. Trocar o link é um PR como outro qualquer.
+  PRESETS_API_URL: ""
+
 jobs:
   deploy:
     runs-on: ubuntu-latest
@@ -27,6 +32,17 @@ jobs:
           python-version: "3.12"
       - name: Gerar itens.json e conferir os dados
         run: python build.py
+      - name: Configurar o link da API de presets
+        if: env.PRESETS_API_URL != ''
+        run: |
+          python - <<'EOF'
+          import json, os, re, sys
+          url = os.environ["PRESETS_API_URL"]
+          if not re.fullmatch(r"https://script\.google\.com/(?:a/macros/[\w.-]+|macros)/s/[\w-]+/exec", url):
+              sys.exit(f"PRESETS_API_URL precisa ser o link /exec de uma implantação do Apps Script: {url}")
+          with open("site/config.js", "w", encoding="utf-8") as arquivo:
+              arquivo.write(f"globalThis.vestuliaConfig = {json.dumps({'presetsApi': url})};\n")
+          EOF
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
