@@ -13,7 +13,6 @@ from playwright.async_api import async_playwright
 RAIZ = Path(__file__).resolve().parents[1]
 RESULTADOS = RAIZ / "testes" / "resultados"
 CHAVE_PRESETS = "bazar-vestulia-presets-v1"
-COM_MAPA = {"pages": True, "servidor": True, "apps-script": False}
 
 
 class Verificacoes:
@@ -49,29 +48,23 @@ async def aba_selecionada(pagina):
     return await pagina.evaluate("document.querySelector('.districts [aria-selected=true]')?.id")
 
 
-async def estrutura(navegador, modo, url, checar):
+async def estrutura(navegador, url, checar):
     contexto = await navegador.new_context(viewport={"width": 1280, "height": 900})
     pagina = await abrir(contexto, url)
     abas = await pagina.eval_on_selector_all(".districts [role=tab]", "abas => abas.map(aba => aba.id)")
-    esperadas = (["aba-mapa"] if COM_MAPA[modo] else []) + ["aba-bazar", "aba-cidade"]
+    esperadas = ["aba-mapa", "aba-bazar", "aba-cidade"]
     checar("abas", abas == esperadas, ", ".join(abas))
-    checar("aba inicial", await aba_selecionada(pagina) == esperadas[0], await aba_selecionada(pagina))
+    checar("o mapa é a aba inicial", await aba_selecionada(pagina) == "aba-mapa", await aba_selecionada(pagina))
 
-    if COM_MAPA[modo]:
-        await pagina.click("#aba-mapa")
-        await pagina.wait_for_function("document.querySelector('.map-art').naturalWidth > 0", timeout=30000)
-        antes = await pagina.inner_text("#map-zoom-level")
-        await pagina.click("#map-zoom-in")
-        depois = await pagina.inner_text("#map-zoom-level")
-        checar("mapa carrega e aceita zoom", antes != depois, f"{antes} → {depois}")
-    else:
-        vestigio = await pagina.evaluate("Boolean(document.querySelector('#mapa, #aba-mapa, .map-art, #map-view'))")
-        checar("nenhum vestígio do mapa na página", not vestigio)
+    await pagina.wait_for_function("document.querySelector('.map-art').naturalWidth > 0", timeout=30000)
+    antes = await pagina.inner_text("#map-zoom-level")
+    await pagina.click("#map-zoom-in")
+    depois = await pagina.inner_text("#map-zoom-level")
+    checar("mapa carrega e aceita zoom", antes != depois, f"{antes} → {depois}")
 
-    inicial = "mapa" if COM_MAPA[modo] else "bazar"
     oculto = await abrir(contexto, url.rstrip("/") + "/#emporio")
     checar("#emporio sem descobrir o Empório abre a aba inicial",
-           await aba_selecionada(oculto) == f"aba-{inicial}" and oculto.url.endswith(f"#{inicial}"),
+           await aba_selecionada(oculto) == "aba-mapa" and oculto.url.endswith("#mapa"),
            f"{await aba_selecionada(oculto)}, {oculto.url.rsplit('/', 1)[-1]}")
     erros = pagina.erros + oculto.erros
     checar("sem erros de JavaScript", not erros, "; ".join(erros))
@@ -168,7 +161,7 @@ async def testar(modo, url, chave=""):
     async with async_playwright() as playwright:
         navegador = await playwright.chromium.launch(executable_path=executavel)
         try:
-            await estrutura(navegador, modo, url, checar)
+            await estrutura(navegador, url, checar)
             if modo == "pages":
                 await sem_modo_mestre(navegador, url, checar)
             else:

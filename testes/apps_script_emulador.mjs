@@ -1,9 +1,15 @@
-// Emula o suficiente do Google Apps Script para rodar o apps_script/dist gerado pelo preparar.py:
-// Utilities, PropertiesService, SpreadsheetApp (planilha em memória) e LockService, além de um
-// google.script.run que chama as funções públicas do script por HTTP.
+// Emula um aplicativo da Web do Google Apps Script implantado com "Executar como: eu" e
+// "Quem pode acessar: qualquer pessoa", rodando o apps_script/dist gerado pelo preparar.py.
 //
-// Se o Bazar.js passar a usar outro serviço do Google, estenda este emulador no mesmo PR.
-// O emulador não reproduz o iframe nem as restrições do HtmlService.
+// Como no Google:
+// - GET e POST em /exec chamam doGet(e) e doPost(e), com e.parameter e e.postData;
+// - a resposta de um ContentService sai por um redirecionamento 302 para outra URL, que a
+//   entrega com Access-Control-Allow-Origin: *; a de um HtmlService sai direto;
+// - a verificação prévia (preflight, OPTIONS) do CORS é recusada, então só requisições simples
+//   funcionam. GET /__preflights informa quantas foram recusadas.
+// Serviços emulados: ContentService, HtmlService, Utilities, PropertiesService, SpreadsheetApp
+// (planilha em memória) e LockService. Se o Bazar.js passar a usar outro serviço do Google,
+// estenda este emulador no mesmo PR.
 //
 // Uso: node testes/apps_script_emulador.mjs <dist> <porta> <chave-do-mestre> <id-da-planilha>
 import { readFileSync, readdirSync } from "node:fs";
@@ -23,6 +29,19 @@ class Blob {
   constructor(bytes) { this.bytes = bytes; }
   getBytes() { return this.bytes; }
   getDataAsString() { return toBuffer(this.bytes).toString("utf8"); }
+}
+
+class TextOutput {
+  constructor(content = "") { this.content = String(content); this.mimeType = "text/plain"; }
+  setMimeType(mimeType) { this.mimeType = mimeType; return this; }
+  getContent() { return this.content; }
+}
+
+class HtmlOutput {
+  constructor(html = "") { this.html = String(html); }
+  setTitle() { return this; }
+  addMetaTag() { return this; }
+  getContent() { return this.html; }
 }
 
 class Sheet {
@@ -57,6 +76,11 @@ const properties = { PLANILHA_ID: sheetId, CHAVE_MESTRE: masterKey };
 
 const context = vm.createContext({
   console,
+  ContentService: {
+    createTextOutput: content => new TextOutput(content),
+    MimeType: { JSON: "application/json", TEXT: "text/plain", CSV: "text/csv" },
+  },
+  HtmlService: { createHtmlOutput: html => new HtmlOutput(html) },
   Utilities: {
     base64Decode: text => toSigned(Buffer.from(text, "base64")),
     base64Encode: bytes => toBuffer(bytes).toString("base64"),
@@ -83,46 +107,77 @@ const context = vm.createContext({
 const scripts = readdirSync(dist).filter(name => name.endsWith(".js")).sort();
 for (const name of scripts) vm.runInContext(readFileSync(join(dist, name), "utf8"), context, { filename: name });
 
-const shim = `<script>
-  function runner(onSuccess, onFailure) {
-    return new Proxy({}, { get(_, name) {
-      if (name === "withSuccessHandler") return handler => runner(handler, onFailure);
-      if (name === "withFailureHandler") return handler => runner(onSuccess, handler);
-      return (...args) => fetch("/rpc/" + name, { method: "POST", body: JSON.stringify(args) })
-        .then(response => response.json())
-        .then(result => result.ok ? onSuccess?.(result.value) : onFailure?.(new Error(result.error)));
-    } });
+const echoes = new Map();
+let refusedPreflights = 0;
+const cors = { "Access-Control-Allow-Origin": "*" };
+
+function event(url, body, contentType) {
+  const parameters = {};
+  for (const [key, value] of url.searchParams) (parameters[key] ||= []).push(value);
+  const parameter = Object.fromEntries(Object.entries(parameters).map(([key, values]) => [key, values[0]]));
+  const base = { parameter, parameters, queryString: url.search.slice(1), contextPath: "", contentLength: -1 };
+  if (body === null) return base;
+  return {
+    ...base,
+    contentLength: Buffer.byteLength(body),
+    postData: { contents: body, length: Buffer.byteLength(body), type: contentType || "text/plain", name: "postData" },
+  };
+}
+
+function respond(response, output) {
+  if (output instanceof TextOutput) {
+    const id = crypto.randomUUID();
+    echoes.set(id, output);
+    response.writeHead(302, { ...cors, Location: `/macros/echo?user_content_key=${id}` });
+    return response.end();
   }
-  window.google = { script: { run: runner(null, null) } };
-</script>`;
+  if (output instanceof HtmlOutput) {
+    response.writeHead(200, { "Content-Type": "text/html; charset=utf-8" });
+    return response.end(output.getContent());
+  }
+  throw new Error("A função não devolveu um ContentService nem um HtmlService.");
+}
 
 createServer((request, response) => {
-  if (request.method === "GET" && request.url === "/") {
-    const page = readFileSync(join(dist, "Acesso.html"), "utf8").replace("<head>", "<head>" + shim);
-    response.writeHead(200, { "Content-Type": "text/html; charset=utf-8" });
-    return response.end(page);
+  const url = new URL(request.url, "http://localhost");
+  if (request.method === "OPTIONS") {
+    refusedPreflights++;
+    response.writeHead(405);
+    return response.end();
   }
-  const match = /^\/rpc\/([A-Za-z0-9]+)$/.exec(request.url);
-  if (request.method !== "POST" || !match) {
+  if (request.method === "GET" && url.pathname === "/__preflights") {
+    response.writeHead(200, { ...cors, "Content-Type": "application/json" });
+    return response.end(JSON.stringify({ recusados: refusedPreflights }));
+  }
+  if (request.method === "GET" && url.pathname === "/macros/echo") {
+    const id = url.searchParams.get("user_content_key");
+    const output = echoes.get(id);
+    echoes.delete(id);
+    if (!output) {
+      response.writeHead(404);
+      return response.end();
+    }
+    response.writeHead(200, { ...cors, "Content-Type": `${output.mimeType}; charset=utf-8` });
+    return response.end(output.getContent());
+  }
+  if (url.pathname !== "/exec" || !["GET", "POST"].includes(request.method)) {
     response.writeHead(404);
     return response.end();
   }
   let body = "";
   request.on("data", chunk => { body += chunk; });
   request.on("end", () => {
-    const name = match[1];
-    let result;
+    const handler = request.method === "GET" ? "doGet" : "doPost";
     try {
-      // Como no Apps Script, funções terminadas em _ são privadas e a página não pode chamá-las.
-      if (name.endsWith("_") || typeof context[name] !== "function") throw new Error(`Função indisponível: ${name}`);
-      const value = context[name](...JSON.parse(body || "[]"));
-      result = { ok: true, value: JSON.parse(JSON.stringify(value ?? null)) };
+      if (typeof context[handler] !== "function") throw new Error(`Função ${handler} não encontrada.`);
+      const e = event(url, request.method === "GET" ? null : body, request.headers["content-type"]);
+      respond(response, context[handler](e));
     } catch (error) {
-      result = { ok: false, error: error.message };
+      // Como o Google, um erro não tratado vira uma página HTML de erro, sem CORS.
+      response.writeHead(500, { "Content-Type": "text/html; charset=utf-8" });
+      response.end(`<p>Erro de script: ${error.message}</p>`);
     }
-    response.writeHead(200, { "Content-Type": "application/json" });
-    response.end(JSON.stringify(result));
   });
 }).listen(Number(port), "127.0.0.1", () => {
-  console.log(`Apps Script emulado em http://127.0.0.1:${port} (${scripts.join(", ")})`);
+  console.log(`Apps Script emulado em http://127.0.0.1:${port}/exec (${scripts.join(", ")})`);
 });

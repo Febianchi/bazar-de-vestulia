@@ -1,3 +1,8 @@
+// API de presets do Bazar. O site, servido pelo GitHub Pages, chama este aplicativo da Web por
+// fetch (veja site/apps-script.js): GET ?acao=presets lista os presets publicados, e POST recebe
+// um JSON em texto puro com a ação "entrar", "publicar" ou "despublicar". REGISTROS, LARGURAS e
+// GRUPOS vêm do Catalogo.js, gerado pelo apps_script/preparar.py.
+const SITE = "https://febianchi.github.io/bazar-de-vestulia/";
 const ABA_PRESETS = "Presets publicados";
 const MAX_PRESETS = 100;
 const MAX_BYTES = 256 * 1024;
@@ -6,15 +11,63 @@ const CELULAS = Math.ceil(Math.ceil(MAX_BYTES / 3) * 4 / TAMANHO_CELULA);
 const ID_VALIDO = /^[a-z0-9-]{1,80}$/;
 const CHAVE_VALIDA = /^[A-Za-z0-9_-]{20,256}$/;
 
-function doGet() {
-  return HtmlService.createHtmlOutputFromFile("Acesso")
+function doGet(e) {
+  if (e && e.parameter && e.parameter.acao === "presets") return responder_(listarPresets);
+  // O link /exec já serviu o site inteiro. Quem ainda o usa é levado ao GitHub Pages.
+  return HtmlService.createHtmlOutput(paginaDoSite_())
     .setTitle("Bazar de Vestulia")
     .addMetaTag("viewport", "width=device-width, initial-scale=1");
 }
 
-function carregarBazar() {
-  const data = Utilities.base64Decode(lerFragmentos_(PACOTE));
-  return JSON.parse(Utilities.ungzip(Utilities.newBlob(data, "application/gzip")).getDataAsString("UTF-8"));
+function doPost(e) {
+  return responder_(() => {
+    let pedido = null;
+    try {
+      pedido = JSON.parse(e && e.postData ? e.postData.contents : "");
+    } catch (error) {
+      pedido = null;
+    }
+    if (!objeto_(pedido)) throw new Error("O pedido enviado ao Apps Script é inválido.");
+    if (pedido.acao === "entrar") return entrarComoMestre(pedido.chave);
+    if (pedido.acao === "publicar") return publicarPreset(pedido.chave, pedido.preset);
+    if (pedido.acao === "despublicar") return despublicarPreset(pedido.chave, pedido.id);
+    throw new Error("Ação desconhecida.");
+  });
+}
+
+function responder_(acao) {
+  let resultado;
+  try {
+    resultado = { ok: true, valor: acao() };
+  } catch (error) {
+    resultado = { ok: false, erro: (error && error.message) || "Erro inesperado no Apps Script." };
+  }
+  return ContentService.createTextOutput(JSON.stringify(resultado)).setMimeType(ContentService.MimeType.JSON);
+}
+
+function paginaDoSite_() {
+  return `<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <base target="_top">
+  <style>
+    :root { color-scheme: dark; font: 16px/1.5 system-ui, sans-serif; background: #1a222e; color: #f3eddc; }
+    body { margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 16px; box-sizing: border-box; }
+    main { width: min(100%, 420px); box-sizing: border-box; padding: 24px; border: 1px solid #717e66; border-radius: 8px; background: #23312c; }
+    h1 { margin-top: 0; font: 600 clamp(25px, 7vw, 36px) Georgia, serif; }
+    a { color: #ebd298; font-weight: 700; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Bazar de Vestulia</h1>
+    <p>O Bazar agora abre no GitHub Pages, com o mapa e os presets publicados para a mesa.</p>
+    <p><a href="${SITE}">Abrir o Bazar de Vestulia</a></p>
+    <p>Atualize o link salvo nos favoritos.</p>
+  </main>
+</body>
+</html>`;
 }
 
 function listarPresets() {
@@ -100,10 +153,6 @@ function alterarPublicacoes_(edit) {
   } finally {
     lock.releaseLock();
   }
-}
-
-function lerFragmentos_(parts) {
-  return parts.map(read => read()).join("");
 }
 
 function autorizarMestre_(chave) {
