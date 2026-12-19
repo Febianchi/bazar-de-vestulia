@@ -37,7 +37,7 @@ jobs:
           python -m pip install -r testes/requirements.txt
           python -m playwright install --with-deps chromium
 
-      - name: Dados, pacote do Apps Script e as três hospedagens no navegador
+      - name: Dados, projeto do Apps Script e o site no navegador
         run: python testes/rodar.py
 
       - name: Imagem Docker do servidor Python

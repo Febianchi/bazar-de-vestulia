@@ -4,7 +4,6 @@ Catálogo de **Tormenta20** com referências ao Livro Básico, Heróis de Arton,
 Deuses de Arton e Ameaças de Arton.
 
 - **Mapa** abre o site com um mapa regional de Vestulia e controles de zoom na própria aba.
-  A versão do Apps Script não inclui o mapa e abre direto no Bazar.
 - **Bazar** reúne equipamentos, alquimia, esotéricos, poções e pergaminhos, vestuário, alimentação, animais e veículos.
 - **Cidade** reúne estalagens, estábulos, serviços de magia, melhorias e materiais especiais.
 - **Empório do Ithelos** reúne itens mágicos específicos, encantos e maldições. A entrada fica no símbolo dourado abaixo do título.
@@ -17,8 +16,9 @@ Passe o mouse, toque ou use o teclado para focar o nome de uma entrada e consult
 
 ## Presets
 
-Os presets aparecem nas hospedagens com servidor de presets: Apps Script ou `servidor.py`.
-No GitHub Pages o site é só o catálogo, sem o seletor Jogador/Mestre.
+Os presets aparecem quando o site tem onde guardá-los: no GitHub Pages, pela API do Apps Script
+configurada no deploy, ou no `servidor.py`. Sem nenhuma das duas, o site é só o catálogo, sem o
+modo mestre.
 
 Entre como **Mestre** para criar um preset. Em um preset ativo,
 use **Editar** na linha do item para definir disponibilidade e preço, ou **Adicionar item**
@@ -51,12 +51,14 @@ site/index.html  mapa, abas, categorias e tabelas do catálogo
 site/catalogo.css  visual e layout responsivo
 site/catalogo.js   abas, busca, filtros e pop-ups
 site/mapa.js       zoom e arraste do mapa regional
-site/presets.js    presets do mestre, ativos só com servidor de presets
+site/presets.js    presets do mestre, ativos só com uma API de presets
+site/apps-script.js  cliente da API de presets do Apps Script
+site/config.js     link da API do Apps Script; o deploy do GitHub Pages o preenche
 site/itens.json  gerado pelo build.py — não edite à mão
 
-apps_script/     hospedagem no Google Apps Script (presets numa planilha do Google)
+apps_script/     API de presets no Google Apps Script, com os presets numa planilha do Google
 servidor/        hospedagem com servidor Python e SQLite, também em Docker
-testes/          testes das três hospedagens: python3 testes/rodar.py
+testes/          testes do site, do servidor e da API do Apps Script: python3 testes/rodar.py
 .github/workflows/pages.yml  publicação no GitHub Pages
 ```
 
@@ -76,17 +78,19 @@ Os itens moram em `dados/`. Cada linha é uma tupla. Um exemplo de arma:
 
 ## Arquitetura
 
-O mesmo site atende três hospedagens. Visual, cores, tabelas, busca, mapa e outras
-melhorias de uso ficam em `site/` e valem para todas. O que é específico de cada uma
-fica na própria pasta.
+O mesmo site, em `site/`, é servido de duas formas. Visual, cores, tabelas, busca, mapa e
+outras melhorias de uso valem para as duas. O que é específico de cada peça fica na própria pasta.
 
-| Hospedagem | Código próprio | Presets | Mapa | Deploy |
-|---|---|---|---|---|
-| GitHub Pages | `.github/workflows/pages.yml` | não | sim | automático a cada push na `main` |
-| Google Apps Script | `apps_script/` | sim, numa planilha do Google | não | `clasp`, a partir da `main` |
-| Servidor Python | `servidor/` | sim, em SQLite | sim | manual, com Docker, a partir da `main` |
+| Peça | Código próprio | O que faz | Deploy |
+|---|---|---|---|
+| GitHub Pages | `.github/workflows/pages.yml` | serve o site, com o mapa | automático a cada push na `main` |
+| Google Apps Script | `apps_script/` | API de presets do GitHub Pages, com os presets numa planilha do Google | `clasp`, a partir da `main` |
+| Servidor Python | `servidor/` | serve o site e guarda os presets em SQLite, numa só máquina | manual, com Docker, a partir da `main` |
 
-O GitHub Pages publica só `site/`, então nada em `apps_script/` ou `servidor/` chega à página.
+O Apps Script não serve o site: o site chama a API por `fetch`, pelo `site/apps-script.js`,
+quando o `PRESETS_API_URL` do `pages.yml` tem o link `/exec` da implantação. Com o link
+vazio, o GitHub Pages publica só o catálogo. O Pages publica só `site/`, então nada em
+`apps_script/` ou `servidor/` chega à página.
 As regras do projeto, o fluxo de trabalho, os testes e o deploy estão no
 [CONTRIBUTING.md](CONTRIBUTING.md). Agentes de IA seguem também o [AGENTS.md](AGENTS.md).
 
@@ -108,8 +112,8 @@ Uma categoria ou grupo novo também precisa de uma tabela (ou de um nome no `dat
 
 ### Google Apps Script
 
-O Apps Script hospeda o site e usa uma planilha privada do Google Sheets para guardar
-os presets publicados. Quem abre o link entra direto como **Jogador**. Para criar,
+O Apps Script é a API de presets do site no GitHub Pages: guarda os presets publicados numa
+planilha privada do Google Sheets. Quem abre o site entra direto como **Jogador**. Para criar,
 editar e publicar presets, clique em **Entrar como mestre** no canto superior direito e
 informe a chave. O botão **Sair do modo mestre** volta ao modo Jogador. A chave fica na
 memória da página, e cada recarga volta ao modo Jogador e busca os presets publicados
@@ -151,19 +155,22 @@ printf '{"scriptId":"%s","rootDir":"."}\n' "$script_id" > .clasp.json &&
 npx --yes @google/clasp@3.2.0 push --force
 ```
 
-O `push --force` substitui os arquivos do projeto do Apps Script pelo pacote que o
-comando gerou. Use-o somente no projeto dedicado ao Bazar.
+O `push --force` substitui os arquivos do projeto do Apps Script pela API que o comando
+gerou em `apps_script/dist`: `Bazar.js`, `Catalogo.js` e `appsscript.json`. Use-o somente
+no projeto dedicado ao Bazar.
 
 **Implantar e usar**
 
 1. No editor Apps Script, clique em **Implantar → Nova implantação → Aplicativo da Web**.
 2. Escolha **Executar como: eu** e **Quem pode acessar: qualquer pessoa**. Essa opção
-   dá acesso de jogador pelo link aos visitantes sem uma conta Google ativa.
+   deixa o site chamar a API sem que os visitantes tenham uma conta Google ativa.
 3. Clique em **Implantar**, autorize o acesso à planilha e copie a URL que termina em
-   `/exec`. Compartilhe a URL com os jogadores. Para publicar, clique em **Entrar como mestre**,
-   informe a chave, crie um preset e clique em **Publicar para a mesa**.
-4. Para conferir, abra a URL em uma janela anônima e recarregue
-   depois da publicação. O preset aparece em **Publicados para a mesa**.
+   `/exec`. Abra um PR que coloque essa URL no `PRESETS_API_URL` do
+   `.github/workflows/pages.yml`. Depois do merge, o site no GitHub Pages ganha os presets.
+   Para publicar, abra o site, clique em **Entrar como mestre**, informe a chave, crie um
+   preset e clique em **Publicar para a mesa**.
+4. Para conferir, abra o site em uma janela anônima e recarregue depois da publicação.
+   O preset aparece em **Publicados para a mesa**.
 
 Se o Bazar indicar que a planilha está indisponível, crie um arquivo de script temporário
 no editor do Apps Script com a função abaixo. Salve e selecione **testarPlanilhaNoEditor**
@@ -178,8 +185,8 @@ function testarPlanilhaNoEditor() {
 O **Registro de execução** mostra o nome da planilha ou o erro original do Google. Remova
 o arquivo temporário depois do teste, antes de publicar uma nova versão.
 
-Para atualizar o site mantendo o link `/exec`, repita o envio do código e rode os
-comandos abaixo em `apps_script/dist`. Use o ID da implantação que aparece entre
+Para atualizar a API mantendo o link `/exec`, e com ele o `PRESETS_API_URL`, repita o
+envio do código e rode os comandos abaixo em `apps_script/dist`. Use o ID da implantação que aparece entre
 `/s/` e `/exec` na URL atual do Bazar.
 
 ```bash
@@ -192,16 +199,21 @@ npx --yes @google/clasp@3.2.0 update-deployment "$deployment_id"
 Depois de implantar, marque o commit que foi ao ar com uma tag `apps-script-…`, como
 descrito em [Deploy no CONTRIBUTING.md](CONTRIBUTING.md#deploy).
 
-Rascunhos de outro endereço ficam no navegador
-associados àquele endereço e publicações da versão SQLite ficam no banco anterior.
+Quem abrir o link `/exec` diretamente, como os jogadores faziam quando o Apps Script servia o
+site inteiro, vê uma página que leva ao site no GitHub Pages. Os presets já publicados ficam
+na planilha e continuam valendo. Rascunhos ainda não publicados ficam no navegador, associados
+ao endereço em que foram criados: antes de trocar a versão antiga pela API, o mestre precisa
+publicar os rascunhos que quiser manter. Publicações da versão SQLite ficam no banco dela.
 
 [Documentação do Google sobre aplicativos da Web](https://developers.google.com/apps-script/guides/web)
 
 ### GitHub Pages
 
 O workflow em `.github/workflows/pages.yml` publica a pasta `site/` no GitHub Pages
-a cada push em `main` (ative em *Settings → Pages → Source: GitHub Actions*). Essa hospedagem não tem servidor de presets, então o site abre
-direto como catálogo, sem o modo mestre.
+a cada push em `main` (ative em *Settings → Pages → Source: GitHub Actions*). Com o
+`PRESETS_API_URL` do workflow vazio, o site sai só como catálogo. Com o link `/exec` da API
+do Apps Script, o deploy gera o `site/config.js`, e o site ganha os presets e o botão
+**Entrar como mestre**.
 
 ### Servidor Python
 
