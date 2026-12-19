@@ -31,7 +31,7 @@ function configurePresets(tables, { baseRecords, formatCurrency, currentPanel, e
   const submitPublication = publishForm.querySelector("[type=submit]");
   const cancelPublication = publishForm.querySelector("[data-close]");
   const publicationKey = publishForm.elements.chave;
-  role.hidden = Boolean(host);
+  role.hidden = true;
   publicationKey.disabled = Boolean(host);
   publicationKey.closest("label").hidden = Boolean(host);
   const customFields = document.getElementById("item-custom");
@@ -62,6 +62,8 @@ function configurePresets(tables, { baseRecords, formatCurrency, currentPanel, e
     }];
   }));
   let state = load() || { role: "jogador", active: "", presets: [] };
+  // Sem Apps Script nem servidor.py, como no GitHub Pages, o catálogo funciona sem presets.
+  let presetBackend = Boolean(host);
   let sessionOnly = false;
   let editing = null;
   let dialogPresetId = "";
@@ -95,9 +97,9 @@ function configurePresets(tables, { baseRecords, formatCurrency, currentPanel, e
   }
 
   const local = () => state.presets.find(preset => preset.id === state.active);
-  const isMaster = (current = state) => host ? host.master === true : current.role === "mestre";
+  const isMaster = (current = state) => host ? host.master === true : presetBackend && current.role === "mestre";
   const canEdit = () => isMaster() && Boolean(local());
-  const showDrafts = () => !host || isMaster();
+  const showDrafts = () => host ? isMaster() : presetBackend;
   const selection = () => !isMaster() && published.has(publishedKey(state.active)) ? publishedKey(state.active) : state.active;
   const active = () => published.get(selection()) || (showDrafts() ? local() : null);
   const selectedPublication = () => published.get(selection()) || published.get(publishedKey(state.active));
@@ -160,13 +162,22 @@ function configurePresets(tables, { baseRecords, formatCurrency, currentPanel, e
       listingFailed = true;
       status.textContent = "Os presets publicados estão temporariamente indisponíveis.";
     }
+    role.hidden = Boolean(host) || !presetBackend;
     updateControls();
     onChange();
   }
 
+  // Só o servidor.py responde a api/presets com JSON, inclusive nos erros. Sem ele, como no
+  // GitHub Pages, a resposta é null e o catálogo segue sem presets.
   async function loadFromServer() {
-    const response = await fetch(api, { cache: "no-store" });
-    if (response.status === 404) return null;
+    let response;
+    try {
+      response = await fetch(api, { cache: "no-store" });
+    } catch {
+      return null;
+    }
+    if (!response.headers.get("Content-Type")?.startsWith("application/json")) return null;
+    presetBackend = true;
     if (!response.ok) throw new Error();
     return response.json();
   }

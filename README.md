@@ -17,6 +17,9 @@ Passe o mouse, toque ou use o teclado para focar o nome de uma entrada e consult
 
 ## Presets
 
+Os presets aparecem nas hospedagens com servidor de presets: Apps Script ou `servidor.py`.
+No GitHub Pages o site é só o catálogo, sem o seletor Jogador/Mestre.
+
 Entre como **Mestre** para criar um preset. Em um preset ativo,
 use **Editar** na linha do item para definir disponibilidade e preço, ou **Adicionar item**
 para incluir uma entrada própria. No modo **Jogador**, o catálogo exibe os preços do preset
@@ -168,7 +171,8 @@ associados àquele endereço e publicações da versão SQLite ficam no banco an
 ### GitHub Pages e servidor Python
 
 O workflow em `.github/workflows/pages.yml` publica o catálogo estático no GitHub Pages
-a cada push em `main`. Essa hospedagem permite usar os rascunhos locais.
+a cada push em `main`. Essa hospedagem não tem servidor de presets, então o site abre
+direto como catálogo, sem o modo mestre.
 
 ### Testar a publicação de presets localmente
 
