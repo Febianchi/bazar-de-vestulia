@@ -4,8 +4,9 @@ pdfs/
 *.pdf
 .DS_Store
 .claude/
-CLAUDE.md
+CLAUDE.local.md
 .vestulia/
 .clasp.json
 .clasprc.json
 apps_script/dist/
+testes/resultados/
