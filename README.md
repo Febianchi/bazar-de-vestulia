@@ -88,7 +88,7 @@ fica na própria pasta.
 
 O GitHub Pages publica só `site/`, então nada em `apps_script/` ou `servidor/` chega à página.
 As regras do projeto, o fluxo de trabalho, os testes e o deploy estão no
-[CONTRIBUTING.md](CONTRIBUTING.md).
+[CONTRIBUTING.md](CONTRIBUTING.md). Agentes de IA seguem também o [AGENTS.md](AGENTS.md).
 
 ## Adicionando ou corrigindo itens
 

@@ -1,8 +1,9 @@
 # Como contribuir
 
 O Bazar de Vestulia é mantido por Fernando e Enzo, com os mesmos direitos. Este guia vale
-para os dois e para qualquer agente de IA que trabalhe no repositório. A divisão entre o que
-é comum e o que é de cada hospedagem está na seção [Arquitetura do README](README.md#arquitetura).
+para os dois e para qualquer agente de IA que trabalhe no repositório. Os agentes seguem também
+o [AGENTS.md](AGENTS.md). A divisão entre o que é comum e o que é de cada hospedagem está na
+seção [Arquitetura do README](README.md#arquitetura).
 
 ## Regras
 
