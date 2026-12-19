@@ -182,10 +182,12 @@ function selectPanel(panel) {
 
 function openHash() {
   const target = document.getElementById(location.hash.slice(1));
-  const panel = target?.closest(".panel") || panels[0];
+  // O primeiro painel é a aba inicial: o mapa, quando a página o inclui, ou o Bazar.
+  const home = panels[0];
+  const panel = target?.closest(".panel") || home;
   if (panel === emporium && !emporiumDiscovered) {
-    history.replaceState(null, "", "#mapa");
-    selectPanel(map);
+    history.replaceState(null, "", `#${home.id}`);
+    selectPanel(home);
     return;
   }
   selectPanel(panel);
