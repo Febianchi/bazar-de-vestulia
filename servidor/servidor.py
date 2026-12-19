@@ -12,7 +12,7 @@ from pathlib import Path
 from wsgiref.util import FileWrapper
 
 
-ROOT = Path(__file__).resolve().parent
+ROOT = Path(__file__).resolve().parents[1]
 SITE = ROOT / "site"
 API = "/api/presets"
 MAX_BODY = 256 * 1024

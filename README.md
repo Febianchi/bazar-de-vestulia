@@ -47,7 +47,7 @@ dados/data3.py   itens superiores: melhorias e materiais especiais
 dados/data4.py   poções e pergaminhos; itens mágicos específicos
 dados/data5.py   encantos e maldições (armas, armaduras, esotéricos, acessórios)
 build.py         gera site/itens.json a partir dos dados e confere erros
-servidor.py      serve o catálogo e guarda os presets publicados em SQLite
+servidor/        servidor Python (e Dockerfile) que serve o catálogo e guarda os presets em SQLite
 site/index.html  mapa, abas, categorias e tabelas do catálogo
 site/catalogo.css  visual e layout responsivo
 site/catalogo.js   abas, busca, filtros e pop-ups
@@ -179,7 +179,7 @@ direto como catálogo, sem o modo mestre.
 ```bash
 export VESTULIA_MASTER_KEY="$(python3 -c 'import secrets; print(secrets.token_urlsafe(24))')"
 printf '%s\n' "$VESTULIA_MASTER_KEY"
-python3 servidor.py
+python3 servidor/servidor.py
 ```
 
 Abra http://localhost:3000 e use a chave exibida para publicar. O banco local fica em
@@ -188,7 +188,8 @@ continua exibindo os presets já publicados e desativa novas publicações.
 
 ### Hospedar a versão compartilhada
 
-Hospede o `Dockerfile` em um serviço com HTTPS e monte um volume persistente em
+Hospede o `servidor/Dockerfile`, com a raiz do repositório como contexto de build, em um
+serviço com HTTPS e monte um volume persistente em
 `/data`, gravável pelo UID `10001`. Configure `VESTULIA_MASTER_KEY` como segredo do
 servidor, com uma chave aleatória gerada conforme o exemplo acima, e entregue a chave
 apenas ao mestre. O app serve tanto o catálogo quanto a API. Use uma instância com o
@@ -198,7 +199,7 @@ Para subir o mesmo contêiner em um servidor Docker, com `VESTULIA_MASTER_KEY` j
 definida no ambiente e um proxy HTTPS na frente do serviço:
 
 ```bash
-docker build -t bazar-vestulia .
+docker build -f servidor/Dockerfile -t bazar-vestulia .
 docker volume create vestulia-dados
 docker run -d --name bazar-vestulia --restart unless-stopped \
   -p 127.0.0.1:3000:3000 -v vestulia-dados:/data \
