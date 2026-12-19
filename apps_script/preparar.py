@@ -22,6 +22,7 @@ SITE = ROOT / "site"
 DIST = HERE / "dist"
 SOURCE_CHUNK = 140_000
 MAP_BLOCK = re.compile(r"[ \t]*<!-- mapa:inicio -->\n.*?<!-- mapa:fim -->\n", re.S)
+MAP_MARKER = re.compile(r"<!-- mapa:(inicio|fim) -->")
 
 
 def read(name):
@@ -48,6 +49,10 @@ def chunks(content, size):
 
 def without_map(body):
     """Remove os trechos de site/index.html entre <!-- mapa:inicio --> e <!-- mapa:fim -->."""
+    markers = MAP_MARKER.findall(body)
+    if markers != ["inicio", "fim"] * (len(markers) // 2):
+        raise SystemExit("site/index.html: cada <!-- mapa:inicio --> precisa do seu <!-- mapa:fim --> "
+                         "antes do próximo trecho do mapa.")
     body = MAP_BLOCK.sub("", body)
     if any(marker in body for marker in ("mapa:inicio", "mapa:fim", 'id="mapa"', 'aria-controls="mapa"')):
         raise SystemExit("site/index.html: a aba e o painel do mapa precisam ficar entre "
