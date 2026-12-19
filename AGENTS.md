@@ -8,11 +8,13 @@ CONTRIBUTING.md, e diga isso no PR.
 ## Contexto
 
 O Bazar de Vestulia é um catálogo de Tormenta20 mantido por Fernando (`Febianchi`) e Enzo
-(`Boaweit13`), com os mesmos direitos. A mesma pasta `site/` é servida por três hospedagens:
+(`Boaweit13`), com os mesmos direitos. O site, em `site/`, é o mesmo em todo lugar:
 
-- GitHub Pages: estático, sem backend e sem presets, com o mapa;
-- Google Apps Script (`apps_script/`): presets numa planilha do Google, sem o mapa;
-- servidor Python (`servidor/`): presets em SQLite, com o mapa.
+- GitHub Pages: serve o site, com o mapa; tem presets quando o `PRESETS_API_URL` do
+  `.github/workflows/pages.yml` aponta para a API do Apps Script;
+- Google Apps Script (`apps_script/`): só a API de presets do GitHub Pages, com os presets
+  numa planilha do Google;
+- servidor Python (`servidor/`): serve o site e guarda os presets em SQLite.
 
 Você trabalha para a pessoa que te chamou, mas o repositório é dos dois. Não desfaça decisões
 do outro mantenedor sem que a pessoa peça, e explique o motivo no PR.
@@ -24,10 +26,10 @@ do outro mantenedor sem que a pessoa peça, e explique o motivo no PR.
 - Fazer o merge de um PR por conta própria. O merge é decisão de uma pessoa.
 - Editar `site/itens.json` à mão.
 - Fazer algo em `site/` depender de backend.
-- Remover os marcadores `<!-- mapa:inicio -->` e `<!-- mapa:fim -->`, juntá-los a outra linha
-  ou deixar a aba ou o painel do mapa fora deles.
-- Apagar, pular ou afrouxar testes, o orçamento do pacote (`LIMITE_PACOTE_KB`) ou um workflow
-  para um PR passar.
+- Fazer o Apps Script servir o site ou guardar arquivos dele.
+- Mandar à API do Apps Script uma requisição que exija preflight: cabeçalho próprio, corpo
+  com `Content-Type` de JSON ou método diferente de GET e POST.
+- Apagar, pular ou afrouxar testes ou um workflow para um PR passar.
 - Mudar este arquivo, o `CONTRIBUTING.md` ou o `CLAUDE.md` sem pedido explícito.
 - Mover código entre `site/`, `dados/`, `apps_script/` e `servidor/`, ou reorganizar pastas,
   sem pedido explícito.
@@ -41,8 +43,9 @@ deploy e mudar configurações do repositório no GitHub (rulesets, Pages, segre
 
 1. Comece da `main` atualizada, numa branch nova com o tipo da mudança como prefixo:
    `git fetch origin && git switch -c feat/descricao-curta origin/main`.
-2. Ponha visual, dados e comportamento comuns em `site/` ou `dados/`, funcionando nas três
-   hospedagens. O que é só de uma hospedagem vai na pasta dela.
+2. Ponha visual, dados e comportamento comuns em `site/` ou `dados/`, funcionando no GitHub
+   Pages, com e sem a API do Apps Script, e no servidor Python. O que é só de uma peça vai
+   na pasta dela.
 3. Ao mudar `dados/`, rode `python3 build.py` e commite o `site/itens.json` gerado junto.
 4. Faça commits em Conventional Commits, em português, um assunto por commit, com o porquê no
    corpo. Os tipos e escopos estão no CONTRIBUTING.md.
@@ -58,7 +61,7 @@ deploy e mudar configurações do repositório no GitHub (rulesets, Pages, segre
 
 ```bash
 python3 build.py                   # regenera site/itens.json a partir de dados/
-python3 apps_script/preparar.py    # gera o pacote do Apps Script em apps_script/dist/
+python3 apps_script/preparar.py    # gera a API do Apps Script em apps_script/dist/
 python3 -m pip install -r testes/requirements.txt && python3 -m playwright install chromium
 python3 testes/rodar.py            # todos os testes; exige Python 3.10+ e Node.js 20+
 cd site && python3 -m http.server  # o site como no GitHub Pages, em http://localhost:8000
