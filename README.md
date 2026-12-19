@@ -47,11 +47,16 @@ dados/data3.py   itens superiores: melhorias e materiais especiais
 dados/data4.py   poções e pergaminhos; itens mágicos específicos
 dados/data5.py   encantos e maldições (armas, armaduras, esotéricos, acessórios)
 build.py         gera site/itens.json a partir dos dados e confere erros
-servidor/        servidor Python (e Dockerfile) que serve o catálogo e guarda os presets em SQLite
 site/index.html  mapa, abas, categorias e tabelas do catálogo
 site/catalogo.css  visual e layout responsivo
 site/catalogo.js   abas, busca, filtros e pop-ups
+site/mapa.js       zoom e arraste do mapa regional
+site/presets.js    presets do mestre, ativos só com servidor de presets
 site/itens.json  gerado pelo build.py — não edite à mão
+
+apps_script/     hospedagem no Google Apps Script (presets numa planilha do Google)
+servidor/        hospedagem com servidor Python e SQLite, também em Docker
+.github/workflows/pages.yml  publicação no GitHub Pages
 ```
 
 Os itens moram em `dados/`. Cada linha é uma tupla. Um exemplo de arma:
@@ -68,12 +73,40 @@ Os itens moram em `dados/`. Cada linha é uma tupla. Um exemplo de arma:
 - **Moedas** usam as siglas dos livros nos dados. A interface traduz os tibares para punhos (P$), os tibares de ouro para tronos (Tr$) e os tibares de cobre para coroas (C$).
 - A ordem alfabética é feita automaticamente.
 
+## Arquitetura
+
+O mesmo site atende três hospedagens. Visual, cores, tabelas, busca, mapa e outras
+melhorias de uso ficam em `site/` e valem para todas. O que é específico de cada uma
+fica na própria pasta.
+
+| Hospedagem | Código próprio | Presets | Mapa | Deploy |
+|---|---|---|---|---|
+| GitHub Pages | `.github/workflows/pages.yml` | não | sim | automático a cada push na `main` |
+| Google Apps Script | `apps_script/` | sim, numa planilha do Google | não | `clasp`, a partir da `main` |
+| Servidor Python | `servidor/` | sim, em SQLite | sim | manual, com Docker, a partir da `main` |
+
+Regras para contribuir:
+
+- **Tudo em `site/` precisa funcionar sem backend.** O GitHub Pages serve a pasta como
+  arquivos estáticos. Recursos que dependem de servidor, como os presets, só aparecem
+  quando a página encontra o `vestuliaHost` do Apps Script ou a API `api/presets` do
+  `servidor.py`.
+- O GitHub Pages publica só `site/`. Nada em `apps_script/` ou `servidor/` chega à página.
+- Os trechos de `site/index.html` entre `<!-- mapa:inicio -->` e `<!-- mapa:fim -->`
+  ficam fora do pacote do Apps Script. Mudanças no mapa precisam manter os marcadores,
+  cada um em sua própria linha. O `preparar.py` interrompe o empacotamento se o mapa
+  aparecer fora deles.
+- Há uma única branch principal, a `main`. Mudanças entram por pull request, e cada
+  hospedagem é implantada a partir dela.
+
 ## Adicionando ou corrigindo itens
 
 1. Edite o módulo correspondente em `dados/`.
 2. Rode `python3 build.py` — ele regenera `site/itens.json` e aponta erros (campo faltando,
    preço em formato estranho, item repetido, grupo que não existe na página).
 3. Para ver a página: `cd site && python3 -m http.server` e abra http://localhost:8000.
+   É assim que o GitHub Pages serve o site, sem presets. Para testar os presets, use o
+   [servidor Python](#servidor-python).
 4. Abra um pull request.
 
 Uma categoria ou grupo novo também precisa de uma tabela (ou de um nome no `data-g`) em
@@ -81,7 +114,7 @@ Uma categoria ou grupo novo também precisa de uma tabela (ou de um nome no `dat
 
 ## Publicação
 
-### Google Apps Script (`google_host`)
+### Google Apps Script
 
 O Apps Script hospeda o site e usa uma planilha privada do Google Sheets para guardar
 os presets publicados. Quem abre o link entra direto como **Jogador**. Para criar,
@@ -112,11 +145,12 @@ Ative a [API do Apps Script](https://script.google.com/home/usersettings) na con
 criou o projeto. No primeiro uso do `clasp`, rode `npx --yes @google/clasp@3.2.0 login`
 e entre com a conta dona do projeto e da planilha. Use Python 3.10+ e Node.js 20+.
 Rode o bloco abaixo no Git Bash de dentro do repositório e cole o ID do script do Bazar
-quando solicitado.
+quando solicitado. Ele implanta a versão mais recente da `main`.
 
 ```bash
 cd "$(git rev-parse --show-toplevel)" &&
-git switch google_host &&
+git switch main &&
+git pull --ff-only &&
 python apps_script/preparar.py &&
 cd apps_script/dist &&
 read -r -p 'Cole o ID do script do Bazar: ' script_id &&
@@ -168,13 +202,15 @@ associados àquele endereço e publicações da versão SQLite ficam no banco an
 
 [Documentação do Google sobre aplicativos da Web](https://developers.google.com/apps-script/guides/web)
 
-### GitHub Pages e servidor Python
+### GitHub Pages
 
-O workflow em `.github/workflows/pages.yml` publica o catálogo estático no GitHub Pages
-a cada push em `main`. Essa hospedagem não tem servidor de presets, então o site abre
+O workflow em `.github/workflows/pages.yml` publica a pasta `site/` no GitHub Pages
+a cada push em `main` (ative em *Settings → Pages → Source: GitHub Actions*). Essa hospedagem não tem servidor de presets, então o site abre
 direto como catálogo, sem o modo mestre.
 
-### Testar a publicação de presets localmente
+### Servidor Python
+
+**Testar a publicação de presets localmente**
 
 ```bash
 export VESTULIA_MASTER_KEY="$(python3 -c 'import secrets; print(secrets.token_urlsafe(24))')"
@@ -186,7 +222,7 @@ Abra http://localhost:3000 e use a chave exibida para publicar. O banco local fi
 `.vestulia/presets.sqlite3` e sobrevive a reinícios. Sem `VESTULIA_MASTER_KEY`, o servidor
 continua exibindo os presets já publicados e desativa novas publicações.
 
-### Hospedar a versão compartilhada
+**Hospedar a versão compartilhada**
 
 Hospede o `servidor/Dockerfile`, com a raiz do repositório como contexto de build, em um
 serviço com HTTPS e monte um volume persistente em
