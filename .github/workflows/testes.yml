@@ -1,0 +1,65 @@
+name: Testes
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: testes-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  testes:
+    # O nome do job é o status check exigido pela proteção da main.
+    name: testes
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: testes/requirements.txt
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Instalar as dependências dos testes
+        run: |
+          python -m pip install -r testes/requirements.txt
+          python -m playwright install --with-deps chromium
+
+      - name: Dados, pacote do Apps Script e as três hospedagens no navegador
+        run: python testes/rodar.py
+
+      - name: Imagem Docker do servidor Python
+        run: |
+          docker build -f servidor/Dockerfile -t bazar-vestulia .
+          chave="$(python -c 'import secrets; print(secrets.token_urlsafe(24))')"
+          docker run -d --name bazar -p 127.0.0.1:3000:3000 -e VESTULIA_MASTER_KEY="$chave" bazar-vestulia
+          for tentativa in $(seq 30); do
+            curl -fsS http://127.0.0.1:3000/api/presets > presets.json && break
+            sleep 1
+          done
+          grep -q '"publishing":true' presets.json
+          curl -fsS http://127.0.0.1:3000/ | grep -q "Bazar de Vestulia"
+
+      - name: Registro do contêiner
+        if: failure()
+        run: docker logs bazar || true
+
+      - name: Guardar as capturas de tela das falhas
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: capturas-dos-testes
+          path: testes/resultados/
+          if-no-files-found: ignore
