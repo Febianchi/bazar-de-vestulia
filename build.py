@@ -14,6 +14,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE / "dados"))
 from data5 import T  # noqa: E402  (cada dataN importa e estende o T do anterior)
+from culinaria import INGREDIENTES, RECEITAS  # noqa: E402
 
 SITE = HERE / "site"
 WIDTH = {"A": 10, "M": 6, "R": 7, "G": 5, "E": 6, "P": 4, "N": 4, "S": 8, "I": 5}
@@ -36,7 +37,16 @@ def parse_src(src):
     return out
 
 
+receitas = {
+    nome: {"cd": cd, "custo": custo, "ingredientes": ingredientes}
+    for nome, _, _, _, _, _, cd, custo, ingredientes in RECEITAS
+}
+ingredientes_validos = {item[0] for item in INGREDIENTES}
 records, problems = [], []
+for nome, receita in receitas.items():
+    for ingrediente in receita["ingredientes"]:
+        if ingrediente not in ingredientes_validos:
+            problems.append(f"{nome}: ingrediente fora da tabela: {ingrediente}")
 for tkey, kind, sort, groups in T:
     for gname, rows in groups:
         if sort:
@@ -59,6 +69,8 @@ for tkey, kind, sort, groups in T:
                 if price != "—" and not re.fullmatch(r"[+]?T\$ [\d.]+(,\d+)?( por km)?", price):
                     problems.append(f"{n}: preço estranho {price!r}")
             rec = {"t": tkey, "g": gname, "n": n, "s": parse_src(src), "c": cols, "d": desc}
+            if tkey == "alimentacao" and n in receitas:
+                rec["receita"] = receitas[n]
             if x:
                 rec["x"] = x
             if tags:
