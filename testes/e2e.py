@@ -1,11 +1,14 @@
 """Testes de ponta a ponta do Bazar no navegador, um conjunto por hospedagem.
 
 O testes/rodar.py sobe cada hospedagem e chama testar(). Cada verificação corresponde
-a uma regra do CONTRIBUTING.md e não depende de itens específicos do catálogo.
+a uma regra do CONTRIBUTING.md ou a um comportamento descrito no README e não depende de
+itens específicos do catálogo.
 """
 
 import json
 import os
+import re
+import unicodedata
 from pathlib import Path
 
 from playwright.async_api import async_playwright
@@ -13,6 +16,8 @@ from playwright.async_api import async_playwright
 RAIZ = Path(__file__).resolve().parents[1]
 RESULTADOS = RAIZ / "testes" / "resultados"
 CHAVE_PRESETS = "bazar-vestulia-presets-v1"
+LIVROS = ("LB", "HA", "DA", "AM")
+ALCANCES = ("curto", "medio", "longo")
 
 
 class Verificacoes:
@@ -154,6 +159,135 @@ async def fluxo_do_mestre(navegador, modo, url, chave, checar):
     await jogadores.close()
 
 
+def normalizar(texto):
+    return "".join(c for c in unicodedata.normalize("NFD", texto) if not unicodedata.combining(c)).lower()
+
+
+def valor_para_ordenar(tipo, registro, coluna):
+    """O valor de uma célula pelas regras do README. None ("—" ou fora da escala) conta como o menor."""
+    if tipo == "source":
+        return min(LIVROS.index(livro) for livro, _ in registro["s"])
+    texto = registro["c"][coluna - 1]
+    opcao = texto.split(" · ")[0]
+    if tipo == "price":
+        numero = re.search(r"\d[\d.]*(?:,\d+)?", texto)
+        return float(numero[0].replace(".", "").replace(",", ".")) if numero else None
+    if tipo in ("number", "penalty"):
+        numero = re.search(r"[+–-]?\d+(?:,\d+)?", texto)
+        if not numero:
+            return None
+        valor = float(numero[0].replace("–", "-").replace(",", "."))
+        return abs(valor) if tipo == "penalty" else valor
+    if tipo == "damage":
+        dado = re.search(r"(\d+)d(\d+)", texto)
+        return int(dado[1]) * (int(dado[2]) + 1) / 2 if dado else None
+    if tipo == "critical":
+        # x2 < 19 < 18 < x3 < 19/x3 < x4 < 18/x4: primeiro o multiplicador, depois a margem.
+        margem, multiplicador = re.match(r"\d+", opcao), re.search(r"x(\d+)", opcao)
+        if not margem and not multiplicador:
+            return None
+        return (int(multiplicador[1]) if multiplicador else 2, -(int(margem[0]) if margem else 20))
+    if tipo == "range":
+        alcance = normalizar(re.split(r" · |/", texto)[0]).strip()
+        return ALCANCES.index(alcance) if alcance in ALCANCES else None
+    return normalizar(texto) if re.search(r"[^\W\d_]", texto) else None
+
+
+def desempate(registro):
+    """Empates: Básico, Heróis, Deuses e Ameaças, nessa ordem, e então o nome."""
+    nome = f"{registro['n']}~{registro['x']}" if registro.get("x") else registro["n"]
+    return valor_para_ordenar("source", registro, 0), normalizar(nome)
+
+
+def fora_de_ordem(linhas, direcao):
+    """O primeiro par fora de ordem num bloco, ou None. Cada linha é (nome, valor, desempate)."""
+    def chave(valor):
+        return (0,) if valor is None else (1, valor)
+    for (nome_a, valor_a, desempate_a), (nome_b, valor_b, desempate_b) in zip(linhas, linhas[1:]):
+        a, b = chave(valor_a), chave(valor_b)
+        if (a == b and desempate_a > desempate_b) or (a != b and (a > b) == (direcao == 1)):
+            return f"{nome_a} antes de {nome_b}"
+    return None
+
+
+async def linhas_da_tabela(pagina, tabela):
+    """[bloco, índice no itens.json] de cada item, na ordem em que a tabela os mostra."""
+    return await pagina.evaluate("""t => {
+      let bloco = "";
+      const linhas = [];
+      for (const tr of document.querySelector(`table[data-t="${t}"]`).tBodies[0].rows) {
+        if (tr.classList.contains("gr")) bloco = tr.textContent;
+        else if (tr.dataset.i) linhas.push([bloco, Number(tr.dataset.i)]);
+      }
+      return linhas;
+    }""", tabela)
+
+
+def por_bloco(linhas):
+    blocos = {}
+    for bloco, indice in linhas:
+        blocos.setdefault(bloco, []).append(indice)
+    return blocos
+
+
+async def ordenacao(navegador, url, checar):
+    """Cada coluna ordenável, em todas as tabelas: crescente, decrescente e de volta à ordem original."""
+    itens = json.loads((RAIZ / "site" / "itens.json").read_text(encoding="utf-8"))
+    contexto = await navegador.new_context(viewport={"width": 1280, "height": 900})
+    pagina = await abrir(contexto, url)
+    await pagina.wait_for_function("document.querySelectorAll('#bazar tbody tr[data-i]').length > 0")
+    await pagina.click("#aba-bazar")
+    colunas = await pagina.eval_on_selector_all(
+        "table[data-t] th[data-sort]",
+        "celulas => celulas.map(th => [th.closest('table').dataset.t, th.cellIndex, th.dataset.sort])")
+    fora, sem_voltar, aria_errado = [], [], []
+    for tabela, coluna, tipo in colunas:
+        original = await linhas_da_tabela(pagina, tabela)
+        for direcao, esperado in ((1, "ascending"), (-1, "descending"), (0, None)):
+            aria = await pagina.evaluate("""([t, coluna]) => {
+              const celulas = document.querySelector(`table[data-t="${t}"]`).tHead.rows[0].cells;
+              celulas[coluna].querySelector("button").click();
+              return [...celulas].map(celula => celula.getAttribute("aria-sort"));
+            }""", [tabela, coluna])
+            if aria != [esperado if indice == coluna else None for indice in range(len(aria))]:
+                aria_errado.append(f"{tabela}[{coluna}]")
+            linhas = await linhas_da_tabela(pagina, tabela)
+            if not direcao:
+                if linhas != original:
+                    sem_voltar.append(f"{tabela}[{coluna}]")
+                continue
+            blocos = por_bloco(linhas)
+            if list(blocos) != list(por_bloco(original)) or any(
+                    sorted(blocos[bloco]) != sorted(indices) for bloco, indices in por_bloco(original).items()):
+                fora.append(f"{tabela}[{coluna}]: itens trocaram de bloco")
+                continue
+            for indices in blocos.values():
+                problema = fora_de_ordem([(itens[i]["n"], valor_para_ordenar(tipo, itens[i], coluna),
+                                           desempate(itens[i])) for i in indices], direcao)
+                if problema:
+                    fora.append(f"{tabela}[{coluna}] {'crescente' if direcao == 1 else 'decrescente'}: {problema}")
+    checar("cada coluna ordena os itens dentro dos blocos, com empates por livro e nome",
+           colunas and not fora, "; ".join(fora[:3]) or f"{len(colunas)} colunas")
+    checar("o terceiro clique volta à ordem original", colunas and not sem_voltar, ", ".join(sem_voltar[:5]))
+    checar("aria-sort acompanha a coluna e a direção", colunas and not aria_errado, ", ".join(aria_errado[:5]))
+
+    botao = pagina.locator("#bazar th[data-sort] button").first
+    await botao.click()
+    await botao.click()
+    tabela = await botao.evaluate("botao => botao.closest('table').dataset.t")
+    antes = await linhas_da_tabela(pagina, tabela)
+    de_novo = await abrir(contexto, url)
+    await de_novo.wait_for_function("document.querySelectorAll('#bazar tbody tr[data-i]').length > 0")
+    depois = await linhas_da_tabela(de_novo, tabela)
+    aria = await de_novo.evaluate(
+        "t => document.querySelector(`table[data-t='${t}'] th[aria-sort]`)?.getAttribute('aria-sort')", tabela)
+    checar("a ordem escolhida continua depois de recarregar", antes == depois and aria == "descending",
+           f"{tabela}: {aria}")
+    erros = pagina.erros + de_novo.erros
+    checar("sem erros de JavaScript ao ordenar", not erros, "; ".join(erros))
+    await contexto.close()
+
+
 async def testar(modo, url, chave=""):
     """Roda as verificações de uma hospedagem e devolve a lista de (descrição, passou)."""
     checar = Verificacoes(modo)
@@ -164,6 +298,7 @@ async def testar(modo, url, chave=""):
             await estrutura(navegador, url, checar)
             if modo == "pages":
                 await sem_modo_mestre(navegador, url, checar)
+                await ordenacao(navegador, url, checar)
             else:
                 await fluxo_do_mestre(navegador, modo, url, chave, checar)
         except Exception as erro:
