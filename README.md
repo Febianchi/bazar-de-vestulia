@@ -14,6 +14,21 @@ Em **Bazar → Alimentação**, as receitas de culinária avançada de *Heróis 
 
 Passe o mouse, toque ou use o teclado para focar o nome de uma entrada e consultar sua descrição.
 
+Clique no cabeçalho de uma coluna para ordenar a tabela por ela. O primeiro clique ordena
+do menor para o maior, o segundo inverte e o terceiro volta à ordem original. Os itens só
+trocam de lugar dentro do seu bloco: em Armas Mágicas, por exemplo, os Itens Menores
+continuam antes dos Médios e dos Maiores. O navegador guarda a ordem escolhida.
+
+- **Empates** seguem a ordem dos livros (Básico, Heróis, Deuses, Ameaças) e, no mesmo livro, o nome.
+- **Sem valor (—)** conta como o menor: vem primeiro na ordem crescente e por último na decrescente.
+- **Dano** usa a primeira notação (`1d8/1d10` conta como `1d8`), comparada pela média.
+- **Crítico** vale primeiro pelo multiplicador e depois pela margem:
+  `x2`, `19`, `18`, `x3`, `19/x3`, `x4`, `18/x4`.
+- **Alcance** vai de curto a longo; *Especial* (um cone de 6 m) vem antes de curto.
+- **Penalidade de armadura** vai da menor para a maior: `0`, `–1`, `–2`…
+- **Tipo** e **Usada em** seguem a ordem alfabética, e **Fonte** a ordem dos livros.
+- Colunas de efeito não ordenam.
+
 ## Presets
 
 Os presets aparecem quando o site tem onde guardá-los: no GitHub Pages, pela API do Apps Script
@@ -49,7 +64,7 @@ dados/data5.py   encantos e maldições (armas, armaduras, esotéricos, acessór
 build.py         gera site/itens.json a partir dos dados e confere erros
 site/index.html  mapa, abas, categorias e tabelas do catálogo
 site/catalogo.css  visual e layout responsivo
-site/catalogo.js   abas, busca, filtros e pop-ups
+site/catalogo.js   abas, busca, filtros, ordenação e pop-ups
 site/mapa.js       zoom e arraste do mapa regional
 site/presets.js    presets do mestre, ativos só com uma API de presets
 site/apps-script.js  cliente da API de presets do Apps Script
