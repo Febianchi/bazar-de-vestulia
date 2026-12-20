@@ -318,6 +318,18 @@ body:has(#mapa:not([hidden])) .sub { max-width: 70ch; font-size: 16px; text-wrap
 }
 .tb th { padding: 11px 10px; color: #fff3da; background: var(--table-head); text-align: center; vertical-align: bottom; white-space: nowrap; font-weight: 600; }
 .tb th:first-child { text-align: left; font-size: 16px; }
+.tb th[data-sort] { cursor: pointer; }
+.sort { display: inline-flex; align-items: center; gap: 3px; padding: 0; border: 0; background: none; color: inherit; white-space: inherit; }
+.sort:focus-visible { outline: none; }
+.tb th:has(.sort:focus-visible) { outline: 2px solid #fff3da; outline-offset: -4px; }
+/* A seta ocupa o espaçamento da célula, para o cabeçalho não ficar mais largo. */
+.sort-icon { flex: none; width: 7px; height: 11px; margin-right: -10px; fill: currentColor; }
+.sort-icon path { opacity: .4; }
+.tb [aria-sort="ascending"] .sort-up, .tb [aria-sort="descending"] .sort-down { opacity: 1; }
+.tb [aria-sort="ascending"] .sort-down, .tb [aria-sort="descending"] .sort-up { opacity: 0; }
+@media (hover: hover) {
+  .tb th[data-sort]:hover { background: color-mix(in srgb, var(--table-head) 84%, #fff3da); }
+}
 .tb td { padding: 8px 10px; text-align: center; white-space: nowrap; }
 .tb td:first-child { min-width: 155px; text-align: left; white-space: normal; }
 .tb td.w { white-space: normal; }
@@ -434,6 +446,8 @@ body:has(#mapa:not([hidden])) .sub { max-width: 70ch; font-size: 16px; text-wrap
   .tb { font-size: 13px; }
   .tb th { padding: 8px 5px; }
   .tb th:first-child { padding-left: 7px; white-space: normal; font-size: 14px; }
+  .sort { gap: 1px; }
+  .sort-icon { width: 4px; height: 7px; margin-right: -5px; }
   .tb td { padding: 6px 5px; }
   .tb td:first-child { padding-left: 7px; min-width: 101px; }
   .tb td.ef { min-width: 126px; }
@@ -447,7 +461,7 @@ body:has(#mapa:not([hidden])) .sub { max-width: 70ch; font-size: 16px; text-wrap
 
 @media print {
   :root, :root[data-theme] { color-scheme: light; }
-  .bar, .toc, .theme-switch, .catalog-role, .catalog-access, .emporium-entry, .map-controls, .item-edit, #tip, .side { display: none; }
+  .bar, .toc, .theme-switch, .catalog-role, .catalog-access, .emporium-entry, .map-controls, .item-edit, .sort-icon, #tip, .side { display: none; }
   .map-viewport { aspect-ratio: auto; overflow: visible; }
   .map-art { width: 100%; }
   .hero, body:has(#emporio:not([hidden])) .hero { background: none; }
