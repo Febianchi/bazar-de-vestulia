@@ -81,8 +81,147 @@ try{const s=JSON.parse(localStorage.getItem("bazar-vestulia")||"null");if(s&&Arr
 const abbr=v=>v.replace(/corte/gi,"C").replace(/impacto/gi,"I").replace(/perfuração/gi,"P");
 const badges=s=>s.map(([b,p])=>`<span class="b ${b}" title="${esc(BK[b][1])}, p. ${p}"><span class="bl">${BK[b][0]}</span><span class="bs">${b}</span> ${p}</span>`).join("");
 
-function build(){
-  for(const tb of tables){
+// Ordenação por coluna. O cabeçalho de cada coluna ordenável vira um botão: o primeiro clique
+// ordena do menor para o maior, o segundo inverte e o terceiro volta à ordem do catálogo. Só os
+// itens de cada bloco mudam de lugar; os blocos (como Itens Menores, Médios e Maiores) e as
+// tabelas ficam onde estão. Empates seguem a ordem dos livros e, no mesmo livro, o nome.
+const SORTABLE = {
+  "Preço": "price",
+  "Dano": "damage",
+  "Crítico": "critical",
+  "Alcance": "range",
+  "Tipo": "text",
+  "Usada em": "text",
+  "Espaços": "number",
+  "Bônus na Defesa": "number",
+  "Penalidade de Armadura": "penalty",
+};
+const RANGES = { curto: 1, medio: 2, longo: 3 };
+const BOOK_ORDER = Object.keys(BK);
+const SORT_ICON = '<svg class="sort-icon" viewBox="0 0 8 13" aria-hidden="true" focusable="false"><path class="sort-up" d="M4 0l4 5H0z"/><path class="sort-down" d="M0 8h8l-4 5z"/></svg>';
+const sortOrder = new Map();
+const firstOption = text => text.split(" · ")[0];
+const columnLabel = cell => (cell.querySelector(".lg") || cell).textContent.trim();
+// Cada função dá o valor de uma célula para comparar. Sem valor (null), como "—", conta como o menor.
+const sortValue = {
+  // P$ 1.500, +P$ 300, Tr$ 2 ou C$ 5, em punhos: 1 Tr$ vale 10 P$, e 1 P$ vale 10 C$.
+  price(text) {
+    const match = /(?:(Tr|P|T|C)\$\s*)?(\d{1,3}(?:\.\d{3})+|\d+)(?:,(\d+))?(?:\s*(Tr|P|T|C)\$)?/.exec(text);
+    if (!match) return null;
+    const amount = Number(`${match[2].replaceAll(".", "")}.${match[3] || 0}`);
+    return amount * ({ Tr: 10, C: 0.1 }[match[1] || match[4]] || 1);
+  },
+  number(text) {
+    const match = /[+–−-]?\d+(?:,\d+)?/.exec(text);
+    return match ? Number(match[0].replace(/[–−]/, "-").replace(",", ".")) : null;
+  },
+  // Da menor penalidade para a maior: 0, –1, –2… A penalidade "–2 a –10" conta como –2.
+  penalty(text) {
+    const value = sortValue.number(text);
+    return value === null ? null : Math.abs(value);
+  },
+  // A média da primeira notação: 1d8/1d10 conta como 1d8.
+  damage(text) {
+    const match = /(\d+)d(\d+)/.exec(text);
+    return match ? match[1] * (Number(match[2]) + 1) / 2 : null;
+  },
+  // O multiplicador pesa mais e, com o mesmo, a margem maior ganha: x2 < 19 < 18 < x3 < 19/x3 < x4 < 18/x4.
+  critical(text) {
+    const option = firstOption(text);
+    const margin = /\b\d{1,2}\b/.exec(option);
+    const multiplier = /x(\d+)/i.exec(option);
+    if (!margin && !multiplier) return null;
+    return (multiplier ? Number(multiplier[1]) : 2) * 100 - (margin ? Number(margin[0]) : 20);
+  },
+  // De curto a longo. Corpo a corpo (—) e alcances fora da escala, como Especial, ficam antes de curto.
+  range: text => RANGES[norm(firstOption(text).split("/")[0]).trim()] ?? null,
+  text: text => /\p{L}/u.test(text) ? norm(text) : null,
+};
+// Itens do mestre não têm livro e vêm depois de Ameaças.
+const bookRank = record => record.s.length
+  ? Math.min(...record.s.map(([book]) => BOOK_ORDER.indexOf(book)))
+  : BOOK_ORDER.length;
+const nameKey = record => norm(record.x ? `${record.n}~${record.x}` : record.n);
+const compareValues = (a, b) => a === b ? 0 : a === null ? -1 : b === null ? 1 : a < b ? -1 : 1;
+
+for (const table of tables) {
+  for (const cell of [...table.tHead.rows[0].cells].slice(1)) {
+    // Em Materiais Especiais, cada coluna é o preço do material para um tipo de item.
+    const kind = cell.classList.contains("src") ? "source"
+      : table.dataset.t === "materiais" ? "price"
+      : SORTABLE[columnLabel(cell)];
+    if (!kind) continue;
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "sort";
+    button.append(...cell.childNodes);
+    button.insertAdjacentHTML("beforeend", SORT_ICON);
+    cell.dataset.sort = kind;
+    cell.append(button);
+  }
+  table.tHead.addEventListener("click", event => {
+    const cell = event.target.closest("th[data-sort]");
+    if (cell) changeSort(table, cell.cellIndex);
+  });
+}
+try {
+  const saved = JSON.parse(localStorage.getItem("bazar-vestulia") || "null")?.o || {};
+  for (const table of tables) {
+    const [column, direction] = Array.isArray(saved[table.dataset.t]) ? saved[table.dataset.t] : [];
+    if (Number.isInteger(column) && table.tHead.rows[0].cells[column]?.dataset.sort && Math.abs(direction) === 1) {
+      sortOrder.set(table.dataset.t, { column, direction });
+    }
+  }
+} catch {}
+for (const table of tables) updateSortHeaders(table);
+
+function updateSortHeaders(table) {
+  const order = sortOrder.get(table.dataset.t);
+  for (const cell of table.tHead.rows[0].cells) {
+    if (!cell.dataset.sort) continue;
+    const active = order?.column === cell.cellIndex;
+    if (active) cell.setAttribute("aria-sort", order.direction === 1 ? "ascending" : "descending");
+    else cell.removeAttribute("aria-sort");
+    cell.querySelector(".sort").title = !active ? `Ordenar por ${columnLabel(cell)}`
+      : order.direction === 1 ? "Inverter a ordem" : "Voltar à ordem original";
+  }
+}
+
+function changeSort(table, column) {
+  const key = table.dataset.t;
+  const current = sortOrder.get(key);
+  if (current?.column !== column) sortOrder.set(key, { column, direction: 1 });
+  else if (current.direction === 1) current.direction = -1;
+  else sortOrder.delete(key);
+  updateSortHeaders(table);
+  savePreferences();
+  if (!loaded) return;
+  hide();
+  build([table]);
+  apply();
+}
+
+function sortRecords(table, records) {
+  const order = sortOrder.get(table.dataset.t);
+  if (!order) return records;
+  const kind = table.tHead.rows[0].cells[order.column].dataset.sort;
+  const value = kind === "source" ? bookRank : record => sortValue[kind](record.c[order.column - 1] || "");
+  return records
+    .map(record => [value(record), record])
+    .sort(([a, first], [b, second]) => order.direction * compareValues(a, b)
+      || bookRank(first) - bookRank(second)
+      || compareValues(nameKey(first), nameKey(second))
+      || first.i - second.i)
+    .map(([, record]) => record);
+}
+
+function savePreferences() {
+  const order = Object.fromEntries([...sortOrder].map(([table, { column, direction }]) => [table, [column, direction]]));
+  try { localStorage.setItem("bazar-vestulia", JSON.stringify({ b: [...books], d: qd.checked, o: order })); } catch {}
+}
+
+function build(list = tables){
+  for(const tb of list){
     const key=tb.dataset.t,groups=(tb.dataset.g||"").split("|").filter(Boolean),w=+tb.dataset.w||0,e=+tb.dataset.e||0,ncol=tb.tHead.rows[0].cells.length,cat=tb.dataset.c||"";
     const recs=R.filter(r=>r.t===key),arm=key.startsWith("arm-");
     const panel = tb.closest(".panel");
@@ -106,8 +245,8 @@ function build(){
       return `<tr data-i="${r.i}"><td><span class="nm" tabindex="0" data-i="${r.i}">${esc(r.n)}</span>${r.x?`<span class="x">${esc(r.x)}</span>`:""}${dc}${price}${status}${edit}<span class="bm">${b}</span></td>${r.c.map(cell).join("")}<td class="src">${b}</td></tr>`;
     };
     let h="";
-    if(groups.length){for(const g of groups){const rs=recs.filter(r=>r.g===g);if(rs.length)h+=`<tr class="gr"><td colspan="${ncol}">${esc(g)}</td></tr>`+rs.map(row).join("")}}
-    else h=recs.map(row).join("");
+    if(groups.length){for(const g of groups){const rs=sortRecords(tb,recs.filter(r=>r.g===g));if(rs.length)h+=`<tr class="gr"><td colspan="${ncol}">${esc(g)}</td></tr>`+rs.map(row).join("")}}
+    else h=sortRecords(tb,recs).map(row).join("");
     tb.tBodies[0].innerHTML=h;
   }
   for(const tr of $$("tbody tr[data-i]"))R[tr.dataset.i].el=tr;
@@ -151,7 +290,7 @@ function apply(){
     : `${shown} de ${total} resultados`;
   none.hidden=shown>0;
   if(cur&&cur.closest("[hidden]"))hide();
-  try{localStorage.setItem("bazar-vestulia",JSON.stringify({b:[...books],d:qd.checked}))}catch(e){}
+  savePreferences();
 }
 
 function selectPanel(panel) {
