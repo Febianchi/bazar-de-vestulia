@@ -17,7 +17,7 @@ concurrency:
 env:
   # Link /exec da implantação do Apps Script que guarda os presets (apps_script/). Vazio, o
   # site sai só como catálogo, sem presets. Trocar o link é um PR como outro qualquer.
-  PRESETS_API_URL: ""
+  PRESETS_API_URL: "https://script.google.com/macros/s/AKfycbwjMnjmwA0rs8JqY9S92eIe2Yxnjh7bCkrV00stmRLQliUp7YwNhV8ctdaTjocS2dkG/exec"
 
 jobs:
   deploy:
