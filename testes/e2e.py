@@ -108,6 +108,29 @@ async def sem_modo_mestre(navegador, url, checar):
     await contexto.close()
 
 
+async def regras_do_bazar(navegador, url, checar):
+    """As regras de moedas, venda e carga abrem a aba Bazar, antes das armas, e a busca não as esconde."""
+    contexto = await navegador.new_context(viewport={"width": 1280, "height": 900})
+    pagina = await abrir(contexto, url)
+    await pagina.wait_for_function("document.querySelectorAll('#bazar tbody tr[data-i]').length > 0")
+    await pagina.click("#aba-bazar")
+    fora_do_topo = []
+    for largura in (360, 768, 1280):
+        await pagina.set_viewport_size({"width": largura, "height": 900})
+        no_topo = await pagina.evaluate("""() => {
+          const bloco = document.querySelector("#regras-do-bazar")?.closest("#bazar > *");
+          const armas = document.querySelector("#armas").getBoundingClientRect();
+          return Boolean(bloco?.offsetHeight) && bloco.getBoundingClientRect().bottom <= armas.top;
+        }""")
+        if not no_topo:
+            fora_do_topo.append(f"{largura} px")
+    checar("as regras do bazar vêm antes das armas em todas as larguras", not fora_do_topo, ", ".join(fora_do_topo))
+    await pagina.fill("#q", "nenhuma arma tem este texto")
+    await pagina.wait_for_function("document.querySelector('#armas').hidden")
+    checar("as regras do bazar continuam à vista numa busca sem armas", await pagina.is_visible("#regras-do-bazar"))
+    await contexto.close()
+
+
 async def fluxo_do_mestre(navegador, modo, url, chave, checar):
     contexto = await navegador.new_context(viewport={"width": 1280, "height": 900})
     pagina = await abrir(contexto, url)
@@ -298,6 +321,7 @@ async def testar(modo, url, chave=""):
             await estrutura(navegador, url, checar)
             if modo == "pages":
                 await sem_modo_mestre(navegador, url, checar)
+                await regras_do_bazar(navegador, url, checar)
                 await ordenacao(navegador, url, checar)
             else:
                 await fluxo_do_mestre(navegador, modo, url, chave, checar)
