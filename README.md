@@ -13,6 +13,7 @@ Em **Bazar → Alimentação**, as receitas de culinária avançada de *Heróis 
 à compra de uma porção pronta.
 
 Passe o mouse, toque ou use o teclado para focar o nome de uma entrada e consultar sua descrição.
+Ao navegar com o Tab, um contorno mostra onde está o foco, inclusive no painel de cada aba.
 
 Clique no cabeçalho de uma coluna para ordenar a tabela por ela. O primeiro clique ordena
 do menor para o maior, o segundo inverte e o terceiro volta à ordem original. Os itens só
