@@ -230,6 +230,8 @@ function build(list = tables){
       const txt=p=>arm&&j===1?esc(p).replace(/\//g,"/​"):esc(p);
       let h=v.includes(" · ")?v.split(" · ").map(p=>`<span class="hy">${txt(p)}</span>`).join(""):txt(v);
       if(arm&&j+1===w&&v!=="—")h=`<span class="lg">${esc(v)}</span><span class="sm">${esc(abbr(v))}</span>`;
+      // São cinco colunas de preço: no celular, o valor fica embaixo da moeda para todas caberem.
+      if(key==="materiais")h=h.replace("$ ",'$ <br class="sm">');
       return `<td${cls?` class="${cls}"`:""}>${h}</td>`;
     };
     const row=r=>{
@@ -375,6 +377,24 @@ const navigationObserver = new ResizeObserver(updateNavigationOffsets);
 navigationObserver.observe(bar);
 navigationObserver.observe(categoryNav);
 openHash();
+
+// O celular não mostra a barra de rolagem das tabelas mais largas que a tela. Estas classes dizem
+// ao CSS para que lado a tabela continua. Até 8 px, só o espaçamento da última coluna fica de fora.
+function markHiddenColumns(box) {
+  const hidden = box.scrollWidth - box.clientWidth;
+  box.classList.toggle("more-left", hidden > 8 && box.scrollLeft > 1);
+  box.classList.toggle("more-right", hidden > 8 && hidden - box.scrollLeft > 1);
+}
+// O aviso muda a altura da caixa observada, então ele só entra no quadro seguinte.
+const tableObserver = new ResizeObserver(entries => requestAnimationFrame(() => {
+  for (const { target } of entries) markHiddenColumns(target.closest(".scroll"));
+}));
+for (const table of tables) {
+  const box = table.parentElement;
+  tableObserver.observe(box);
+  tableObserver.observe(table);
+  box.addEventListener("scroll", () => markHiddenColumns(box), { passive: true });
+}
 
 function show(el){
   const r=R[el.dataset.i];if(!r)return;

@@ -288,6 +288,65 @@ async def ordenacao(navegador, url, checar):
     await contexto.close()
 
 
+async def tabelas_na_tela(pagina, largura):
+    """[tabela, se há texto cortado à direita, se o aviso aparece, a máscara da borda] das tabelas à vista."""
+    await pagina.wait_for_timeout(300)
+    return await pagina.evaluate("""largura => [...document.querySelectorAll(".scroll")]
+      .filter(caixa => caixa.offsetParent)
+      .map(caixa => {
+        const borda = Math.min(largura, caixa.getBoundingClientRect().right);
+        const conteudo = document.createRange();
+        const cortada = [...caixa.querySelectorAll("th, td")].some(celula => {
+          if (!celula.offsetParent) return false;
+          conteudo.selectNodeContents(celula);
+          return conteudo.getBoundingClientRect().right > borda + 1;
+        });
+        return [caixa.querySelector("table").dataset.t, cortada,
+                getComputedStyle(caixa, "::before").content !== "none", getComputedStyle(caixa).maskImage];
+      })""", largura)
+
+
+async def celular(navegador, url, checar):
+    """Numa tela de 360 px, cada tabela mostra todas as colunas ou avisa que continua para o lado."""
+    largura = 360
+    contexto = await navegador.new_context(viewport={"width": largura, "height": 800},
+                                           is_mobile=True, has_touch=True)
+    # O Chromium não repassa ao Playwright os erros do ResizeObserver, só ao evento error da página.
+    await contexto.add_init_script(
+        "window.errosDaJanela = []; addEventListener('error', evento => errosDaJanela.push(evento.message))")
+    pagina = await abrir(contexto, url)
+    await pagina.wait_for_function("document.querySelectorAll('#bazar tbody tr[data-i]').length > 0")
+    tabelas, paginas_largas = [], []
+    for aba in ("#aba-cidade", "#entrada-emporio", "#aba-bazar"):
+        await pagina.click(aba)
+        tabelas += await tabelas_na_tela(pagina, largura)
+        if await pagina.evaluate("document.documentElement.scrollWidth") > largura:
+            paginas_largas.append(aba)
+    erradas = [tabela for tabela, cortada, aviso, mascara in tabelas if not cortada == aviso == (mascara != "none")]
+    com_aviso = [tabela for tabela, _, aviso, _ in tabelas if aviso]
+    checar(f"a {largura} px, cada tabela mostra todas as colunas ou avisa que continua para o lado",
+           tabelas and not erradas,
+           ", ".join(erradas) or f"{len(tabelas)} tabelas, com aviso: {', '.join(com_aviso) or 'nenhuma'}")
+    checar(f"a {largura} px, a página não rola para o lado", not paginas_largas, ", ".join(paginas_largas))
+
+    # Um texto mais largo que a tela, como um preset pode ter, na primeira tabela da aba Bazar.
+    caixa = pagina.locator("#bazar .scroll").first
+    await caixa.evaluate("""caixa => {
+      caixa.querySelector("tr[data-i]").cells[1].textContent = "9".repeat(80);
+      caixa.scrollLeft = 0;
+    }""")
+    _, cortada, aviso, no_inicio = (await tabelas_na_tela(pagina, largura))[0]
+    await caixa.evaluate("caixa => { caixa.scrollLeft = caixa.scrollWidth; }")
+    _, cortada_no_fim, aviso_no_fim, no_fim = (await tabelas_na_tela(pagina, largura))[0]
+    checar("uma tabela mais larga que a tela avisa e esmaece do lado em que continua",
+           cortada and not cortada_no_fim and aviso and aviso_no_fim
+           and "none" not in (no_inicio, no_fim) and no_inicio != no_fim,
+           f"início: {no_inicio.split(',')[0]}, fim: {no_fim.split(',')[0]}")
+    erros = pagina.erros + await pagina.evaluate("errosDaJanela")
+    checar("sem erros de JavaScript no celular", not erros, "; ".join(erros))
+    await contexto.close()
+
+
 async def testar(modo, url, chave=""):
     """Roda as verificações de uma hospedagem e devolve a lista de (descrição, passou)."""
     checar = Verificacoes(modo)
@@ -299,6 +358,7 @@ async def testar(modo, url, chave=""):
             if modo == "pages":
                 await sem_modo_mestre(navegador, url, checar)
                 await ordenacao(navegador, url, checar)
+                await celular(navegador, url, checar)
             else:
                 await fluxo_do_mestre(navegador, modo, url, chave, checar)
         except Exception as erro:

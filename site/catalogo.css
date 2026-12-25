@@ -33,6 +33,7 @@
   --DA: light-dark(#6f4f5e, #d9b8c6);
   --AM: light-dark(#775936, #d8bc94);
   --display: "Cormorant Garamond", Georgia, serif;
+  --gutter: clamp(16px, 4vw, 60px);
 }
 :root:has(#emporio:not([hidden])) {
   --bg: light-dark(#f3e9f0, #211623);
@@ -59,7 +60,7 @@ body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.5 "Sour
 button, input, select, textarea { font: inherit; }
 button { cursor: pointer; }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
-.wrap { width: min(100%, 1280px); margin-inline: auto; padding-inline: clamp(16px, 4vw, 60px); }
+.wrap { width: min(100%, 1280px); margin-inline: auto; padding-inline: var(--gutter); }
 
 .hero {
   position: relative;
@@ -443,20 +444,41 @@ body:has(#mapa:not([hidden])) .sub { max-width: 70ch; font-size: 16px; text-wrap
   .bk { min-height: 37px; }
   .chk { min-height: 32px; }
   .section-rule .section-rule-wing { stroke-width: 1.9; }
+  /* As tabelas vão de borda a borda da tela, para todas as colunas caberem a partir de 360 px.
+     O texto da primeira coluna continua alinhado ao título da seção. A última coluna à vista é a
+     penúltima da tabela, porque aqui a fonte fica embaixo do nome. */
+  .frame { margin-inline: calc(-1 * var(--gutter)); }
+  .frame .note { margin-inline: var(--gutter); }
   .tb { font-size: 13px; }
-  .tb th { padding: 8px 5px; }
-  .tb th:first-child { padding-left: 7px; white-space: normal; font-size: 14px; }
+  .tb th { padding: 8px 4px; }
+  .tb th:first-child { white-space: normal; font-size: 14px; }
   .sort { gap: 1px; }
   .sort-icon { width: 4px; height: 7px; margin-right: -5px; }
-  .tb td { padding: 6px 5px; }
-  .tb td:first-child { padding-left: 7px; min-width: 101px; }
+  .tb td { padding: 6px 4px; }
+  .tb td:first-child { min-width: 0; }
   .tb td.ef { min-width: 126px; }
+  .tb tr > :first-child, .tb tr.gr > td { padding-left: var(--gutter); }
+  .tb tr > :nth-last-child(2) { padding-right: 8px; }
   .tb td.dn { white-space: normal; }
   .hy, .bm { display: block; }
   .hy + .hy::before { content: none; }
   .bm { margin-top: 4px; }
   .src, .lg { display: none; }
   .sm, .mob { display: inline; }
+  /* Se ainda assim a tabela passar da tela, um aviso fica acima dela e a borda esmaece do lado
+     em que ela continua. */
+  :is(.more-left, .more-right)::before {
+    content: "Deslize para o lado para ver todas as colunas.";
+    position: sticky;
+    left: 0;
+    display: block;
+    padding: 6px var(--gutter);
+    color: var(--mut);
+    font-size: 14px;
+  }
+  .more-left { mask-image: linear-gradient(to right, transparent, #000 28px); }
+  .more-right { mask-image: linear-gradient(to left, transparent, #000 28px); }
+  .more-left.more-right { mask-image: linear-gradient(to right, transparent, #000 28px, #000 calc(100% - 28px), transparent); }
 }
 
 @media print {
