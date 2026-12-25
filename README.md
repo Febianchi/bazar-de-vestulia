@@ -13,6 +13,7 @@ Em **Bazar → Alimentação**, as receitas de culinária avançada de *Heróis 
 à compra de uma porção pronta.
 
 Passe o mouse, toque ou use o teclado para focar o nome de uma entrada e consultar sua descrição.
+Ao navegar com o Tab, um contorno mostra onde está o foco, inclusive no painel de cada aba.
 
 No celular, as tabelas vão de borda a borda e cabem inteiras em telas a partir de 360 px de
 largura. Se uma não couber, como numa tela menor ou num preset com preços longos, um aviso

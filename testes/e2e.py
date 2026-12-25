@@ -76,6 +76,33 @@ async def estrutura(navegador, url, checar):
     await contexto.close()
 
 
+async def contorno_dos_paineis(navegador, url, checar):
+    """O painel de uma aba só ganha contorno quando o foco chega a ele pelo Tab."""
+    contexto = await navegador.new_context(viewport={"width": 1280, "height": 900})
+
+    async def contornados(pagina):
+        return await pagina.eval_on_selector_all(
+            ".panel", "paineis => paineis.filter(p => getComputedStyle(p).outlineStyle !== 'none').map(p => p.id)")
+
+    mapa = await abrir(contexto, url.rstrip("/") + "/#mapa")
+    bazar = await abrir(contexto, url.rstrip("/") + "/#bazar")
+    com_contorno = await contornados(mapa) + await contornados(bazar)
+    checar("abrir o link de uma aba não contorna o painel", not com_contorno, ", ".join(com_contorno))
+
+    await bazar.keyboard.press("Tab")
+    await bazar.click("#bazar h2 >> visible=true >> nth=0")
+    await bazar.keyboard.press("ArrowDown")
+    com_contorno = await contornados(bazar)
+    checar("clicar no painel e rolar com o teclado não o contorna", not com_contorno, ", ".join(com_contorno))
+
+    await bazar.keyboard.press("Tab")
+    await bazar.keyboard.press("Shift+Tab")
+    com_contorno = await contornados(bazar)
+    checar("chegar ao painel pelo Tab mostra o contorno", com_contorno == ["bazar"],
+           await bazar.evaluate("document.activeElement.id || document.activeElement.className"))
+    await contexto.close()
+
+
 async def sem_modo_mestre(navegador, url, checar):
     contexto = await navegador.new_context(viewport={"width": 1280, "height": 900})
     pagina = await abrir(contexto, url)
@@ -379,6 +406,7 @@ async def testar(modo, url, chave=""):
         try:
             await estrutura(navegador, url, checar)
             if modo == "pages":
+                await contorno_dos_paineis(navegador, url, checar)
                 await sem_modo_mestre(navegador, url, checar)
                 await regras_do_bazar(navegador, url, checar)
                 await ordenacao(navegador, url, checar)
