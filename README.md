@@ -14,6 +14,10 @@ Em **Bazar → Alimentação**, as receitas de culinária avançada de *Heróis 
 
 Passe o mouse, toque ou use o teclado para focar o nome de uma entrada e consultar sua descrição.
 
+No celular, as tabelas vão de borda a borda e cabem inteiras em telas a partir de 360 px de
+largura. Se uma não couber, como numa tela menor ou num preset com preços longos, um aviso
+aparece acima dela e a borda esmaece do lado em que ela continua.
+
 Clique no cabeçalho de uma coluna para ordenar a tabela por ela. O primeiro clique ordena
 do menor para o maior, o segundo inverte e o terceiro volta à ordem original. Os itens só
 trocam de lugar dentro do seu bloco: em Armas Mágicas, por exemplo, os Itens Menores
