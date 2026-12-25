@@ -230,6 +230,8 @@ function build(list = tables){
       const txt=p=>arm&&j===1?esc(p).replace(/\//g,"/​"):esc(p);
       let h=v.includes(" · ")?v.split(" · ").map(p=>`<span class="hy">${txt(p)}</span>`).join(""):txt(v);
       if(arm&&j+1===w&&v!=="—")h=`<span class="lg">${esc(v)}</span><span class="sm">${esc(abbr(v))}</span>`;
+      // São cinco colunas de preço: no celular, o valor fica embaixo da moeda para todas caberem.
+      if(key==="materiais")h=h.replace("$ ",'$ <br class="sm">');
       return `<td${cls?` class="${cls}"`:""}>${h}</td>`;
     };
     const row=r=>{
