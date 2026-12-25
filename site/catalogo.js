@@ -378,6 +378,24 @@ navigationObserver.observe(bar);
 navigationObserver.observe(categoryNav);
 openHash();
 
+// O celular não mostra a barra de rolagem das tabelas mais largas que a tela. Estas classes dizem
+// ao CSS para que lado a tabela continua. Até 8 px, só o espaçamento da última coluna fica de fora.
+function markHiddenColumns(box) {
+  const hidden = box.scrollWidth - box.clientWidth;
+  box.classList.toggle("more-left", hidden > 8 && box.scrollLeft > 1);
+  box.classList.toggle("more-right", hidden > 8 && hidden - box.scrollLeft > 1);
+}
+// O aviso muda a altura da caixa observada, então ele só entra no quadro seguinte.
+const tableObserver = new ResizeObserver(entries => requestAnimationFrame(() => {
+  for (const { target } of entries) markHiddenColumns(target.closest(".scroll"));
+}));
+for (const table of tables) {
+  const box = table.parentElement;
+  tableObserver.observe(box);
+  tableObserver.observe(table);
+  box.addEventListener("scroll", () => markHiddenColumns(box), { passive: true });
+}
+
 function show(el){
   const r=R[el.dataset.i];if(!r)return;
   cur?.removeAttribute("aria-describedby");

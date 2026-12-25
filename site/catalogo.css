@@ -465,6 +465,20 @@ body:has(#mapa:not([hidden])) .sub { max-width: 70ch; font-size: 16px; text-wrap
   .bm { margin-top: 4px; }
   .src, .lg { display: none; }
   .sm, .mob { display: inline; }
+  /* Se ainda assim a tabela passar da tela, um aviso fica acima dela e a borda esmaece do lado
+     em que ela continua. */
+  :is(.more-left, .more-right)::before {
+    content: "Deslize para o lado para ver todas as colunas.";
+    position: sticky;
+    left: 0;
+    display: block;
+    padding: 6px var(--gutter);
+    color: var(--mut);
+    font-size: 14px;
+  }
+  .more-left { mask-image: linear-gradient(to right, transparent, #000 28px); }
+  .more-right { mask-image: linear-gradient(to left, transparent, #000 28px); }
+  .more-left.more-right { mask-image: linear-gradient(to right, transparent, #000 28px, #000 calc(100% - 28px), transparent); }
 }
 
 @media print {
