@@ -363,15 +363,17 @@ body:has(#mapa:not([hidden])) .sub { max-width: 70ch; font-size: 16px; text-wrap
 .culinaria-regras dd { margin: 0; }
 .culinaria-regras .note { margin: 12px 14px; }
 .q { padding: 16px 18px; border: 1px solid var(--line); border-top: 2px solid var(--highlight); border-radius: 0 0 6px 6px; background: var(--box); font-size: 15px; }
-.q h3 { margin: 0 0 6px; color: var(--accent); font: 700 24px/1.05 var(--display); }
+.q :is(h2, h3) { margin: 0 0 6px; color: var(--accent); font: 700 24px/1.05 var(--display); }
 .q h3:not(:first-child) { margin-top: 16px; }
 .q p { margin: 0 0 8px; }
 .q p:last-child { margin: 0; }
 .q dl, .q dd { margin: 0; }
 .q dt { margin-top: 8px; font-weight: 700; }
-.facts div { display: grid; grid-template-columns: 54px 1fr; gap: 0 8px; padding: 4px 0; }
+.bazar-regras { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 32px; margin-top: clamp(18px, 3vw, 34px); }
+.facts { flex: 1 1 560px; display: grid; grid-template-columns: repeat(3, auto); gap: 0 24px; }
+.facts div { display: flex; gap: 8px; padding: 4px 0; }
 .facts dt { margin-top: 0; }
-.facts dd span { display: block; }
+.facts dd { display: flex; flex-wrap: wrap; gap: 0 14px; }
 .none { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin: 36px 0 0; padding: 18px 20px; background: var(--box); border: 1px solid var(--line); border-radius: 6px; }
 .none button { min-height: 44px; padding-inline: 14px; border-radius: 6px; border: 1px solid var(--accent); background: transparent; color: var(--accent); font-weight: 600; }
 
@@ -443,6 +445,8 @@ body:has(#mapa:not([hidden])) .sub { max-width: 70ch; font-size: 16px; text-wrap
   .srch { flex-basis: 100%; max-width: none; }
   .bk { min-height: 37px; }
   .chk { min-height: 32px; }
+  .facts { grid-template-columns: 1fr; }
+  .facts dt { flex: 0 0 54px; }
   .section-rule .section-rule-wing { stroke-width: 1.9; }
   /* As tabelas vão de borda a borda da tela, para todas as colunas caberem a partir de 360 px.
      O texto da primeira coluna continua alinhado ao título da seção. A última coluna à vista é a
