@@ -236,6 +236,9 @@ body:has(#emporio:not([hidden])) :is(.catalog-role, .catalog-access) { border-co
 .toc:not(:has(a:not([hidden]))) { display: none; }
 
 .panel { min-height: 6rem; }
+/* O navegador foca o painel ao abrir /#bazar e ao receber um clique, e o Chrome o contorna mesmo
+   sem Tab. O catalogo.js mantém .tabbing na raiz enquanto é o Tab que move o foco. */
+:root:not(.tabbing) .panel:focus-visible { outline: none; }
 .map-panel { padding-top: clamp(14px, 2vw, 24px); }
 body:has(#mapa:not([hidden])) .hin { min-height: 0; padding-block: 12px 16px; gap: 0; }
 body:has(#mapa:not([hidden])) .hero-brand { width: min(100%, 275px); }

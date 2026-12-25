@@ -408,14 +408,14 @@ function place(){
   tip.style.transform=`translate(${Math.round(x)}px,${Math.round(y)}px)`;
 }
 
-document.addEventListener("pointerdown",e=>{lastPT=e.pointerType},true);
+document.addEventListener("pointerdown",e=>{lastPT=e.pointerType;root.classList.remove("tabbing")},true);
 document.addEventListener("pointerover",e=>{if(e.pointerType!=="mouse")return;const el=e.target.closest(".nm");if(el&&el!==cur)show(el)});
 document.addEventListener("pointerout",e=>{if(e.pointerType!=="mouse"||!cur)return;if(e.target.closest(".nm")===cur&&!(e.relatedTarget&&cur.contains(e.relatedTarget)))hide()});
 document.addEventListener("click",e=>{if(lastPT==="mouse")return;const el=e.target.closest(".nm");if(el){if(el===cur)hide();else show(el)}else if(cur)hide()});
 document.addEventListener("focusin",e=>{const el=e.target.closest&&e.target.closest(".nm");if(el&&lastPT==="mouse"&&el!==cur)show(el)});
 document.addEventListener("focusout",e=>{if(cur&&e.target===cur&&lastPT==="mouse")hide()});
 document.addEventListener("keydown",e=>{
-  if(e.key==="Tab")lastPT="mouse";
+  if(e.key==="Tab"){lastPT="mouse";root.classList.add("tabbing")}
   if(e.key==="Escape")hide();
 });
 addEventListener("scroll",place,{passive:true});
