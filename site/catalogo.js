@@ -27,7 +27,13 @@ const searchLabels = {
   cidade: "Buscar serviço, melhoria ou material",
   emporio: "Buscar item mágico, encanto ou efeito",
 };
+const returnLabels = {
+  mapa: "Voltar para o mapa",
+  bazar: "Voltar para o Bazar",
+  cidade: "Voltar para a Cidade",
+};
 let activePanel = panels[0];
+let emporiumOrigin = panels[0];
 let emporiumDiscovered = false;
 let loaded = false;
 let sourceRecords = [];
@@ -296,11 +302,12 @@ function apply(){
 }
 
 function selectPanel(panel) {
+  if (panel === emporium && activePanel !== emporium) emporiumOrigin = activePanel;
   activePanel = panel;
   presets.updateControls();
   const isMap = panel === map;
   const isEmporium = panel === emporium;
-  emporiumEntry.setAttribute("aria-expanded", isEmporium);
+  emporiumEntry.setAttribute("aria-label", isEmporium ? returnLabels[emporiumOrigin.id] : "Abrir Empório do Ithelos");
   toolbar.hidden = isMap;
   categoryNav.hidden = isMap;
   if (isMap) none.hidden = true;
@@ -348,9 +355,12 @@ function openTab(tab) {
 }
 
 for (const tab of tabs) tab.addEventListener("click", () => openTab(tab));
-emporiumEntry.addEventListener("click", () => {
+// O símbolo dourado abre o Empório, e a joia, quase no mesmo lugar, volta para a aba de antes. O segundo
+// clique de um clique duplo não conta: ele cairia na joia e sairia do Empório na mesma hora.
+emporiumEntry.addEventListener("click", event => {
+  if (event.detail > 1) return;
   emporiumDiscovered = true;
-  openPanel(emporium);
+  openPanel(activePanel === emporium ? emporiumOrigin : emporium);
   $(".hero h1").focus({ preventScroll: true });
   scrollTo(0, 0);
 });

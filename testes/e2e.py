@@ -76,6 +76,41 @@ async def estrutura(navegador, url, checar):
     await contexto.close()
 
 
+async def joia_do_emporio(navegador, url, checar):
+    """A joia abaixo do título do Empório volta para a aba de onde a pessoa veio."""
+    contexto = await navegador.new_context(viewport={"width": 1280, "height": 900})
+    pagina = await abrir(contexto, url)
+
+    async def clicar_na_joia():
+        titulo = await pagina.locator(".wordmark-emporium").bounding_box()
+        await pagina.mouse.click(titulo["x"] + titulo["width"] * .5, titulo["y"] + titulo["height"] * .83)
+
+    erradas = []
+    for aba in ("aba-mapa", "aba-bazar", "aba-cidade"):
+        await pagina.click(f"#{aba}")
+        await pagina.click("#entrada-emporio")
+        entrou = await pagina.is_visible("#emporio")
+        if entrou:
+            await clicar_na_joia()
+        if not entrou or await aba_selecionada(pagina) != aba:
+            erradas.append(f"{aba} → {await aba_selecionada(pagina)}")
+    # O Voltar do navegador também leva ao Empório: aqui, a pessoa vem da Cidade, não do Bazar.
+    await pagina.click("#aba-bazar")
+    await pagina.click("#entrada-emporio")
+    await pagina.click("#aba-cidade")
+    await pagina.go_back()
+    await pagina.wait_for_selector("#emporio:not([hidden])")
+    await clicar_na_joia()
+    if await aba_selecionada(pagina) != "aba-cidade":
+        erradas.append(f"Voltar a partir de aba-cidade → {await aba_selecionada(pagina)}")
+    checar("a joia do Empório volta para a aba de onde a pessoa veio", not erradas, ", ".join(erradas))
+
+    await pagina.dblclick("#entrada-emporio")
+    checar("um clique duplo no símbolo entra no Empório e fica nele", await pagina.is_visible("#emporio"))
+    checar("sem erros de JavaScript ao entrar e sair do Empório", not pagina.erros, "; ".join(pagina.erros))
+    await contexto.close()
+
+
 async def contorno_dos_paineis(navegador, url, checar):
     """O painel de uma aba só ganha contorno quando o foco chega a ele pelo Tab."""
     contexto = await navegador.new_context(viewport={"width": 1280, "height": 900})
@@ -406,6 +441,7 @@ async def testar(modo, url, chave=""):
         try:
             await estrutura(navegador, url, checar)
             if modo == "pages":
+                await joia_do_emporio(navegador, url, checar)
                 await contorno_dos_paineis(navegador, url, checar)
                 await sem_modo_mestre(navegador, url, checar)
                 await regras_do_bazar(navegador, url, checar)
