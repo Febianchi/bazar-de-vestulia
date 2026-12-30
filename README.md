@@ -6,7 +6,7 @@ Deuses de Arton e Ameaças de Arton.
 - **Mapa** abre o site com um mapa regional de Vestulia e controles de zoom na própria aba.
 - **Bazar** começa pelas regras de moedas, venda e carga e reúne equipamentos, alquimia, esotéricos, poções e pergaminhos, vestuário, alimentação, animais e veículos.
 - **Cidade** reúne estalagens, estábulos, serviços de magia, melhorias e materiais especiais.
-- **Empório do Ithelos** reúne itens mágicos específicos, encantos e maldições. A entrada fica no símbolo dourado abaixo do título.
+- **Empório do Ithelos** reúne itens mágicos específicos, encantos e maldições. A entrada fica no símbolo dourado abaixo do título, e a joia vermelha, no mesmo lugar, volta para a aba de onde você veio.
 
 Em **Bazar → Alimentação**, as receitas de culinária avançada de *Heróis de Arton*
 (pp. 305–309) incluem CD, ingredientes e custo de preparo. O preço da tabela corresponde
