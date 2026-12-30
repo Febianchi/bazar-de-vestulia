@@ -90,7 +90,7 @@ body:has(#emporio:not([hidden])) .hero {
 .wordmark { display: block; width: 100%; height: auto; filter: drop-shadow(0 3px 9px #101b16a0); }
 .sub { max-width: 50ch; margin: 0; color: #f3ecd7; font-size: clamp(15px, 1.5vw, 19px); text-shadow: 0 1px 6px #17231e; }
 .wordmark-emporium, .sub-emporium { display: none; }
-body:has(#emporio:not([hidden])) :is(.wordmark-bazar, .sub-bazar, .emporium-entry) { display: none; }
+body:has(#emporio:not([hidden])) :is(.wordmark-bazar, .sub-bazar) { display: none; }
 body:has(#emporio:not([hidden])) :is(.wordmark-emporium, .sub-emporium) { display: block; }
 .theme-switch {
   position: absolute;
@@ -141,6 +141,9 @@ body:has(#emporio:not([hidden])) :is(.catalog-role, .catalog-access) { border-co
   background: transparent;
 }
 .emporium-entry:hover { background: radial-gradient(ellipse, #e7d08338, transparent 72%); }
+/* No Empório, o botão cobre o medalhão da joia. */
+body:has(#emporio:not([hidden])) .emporium-entry { top: 80.5%; left: 50%; width: max(44px, 14%); height: max(44px, 28.5%); }
+body:has(#emporio:not([hidden])) .emporium-entry:hover { background: radial-gradient(circle, #ff6b7d4d, transparent 70%); }
 .hero button:focus-visible { outline-color: #f4eed9; }
 
 .bar { z-index: 20; background: var(--bg); border-bottom: 1px solid var(--line); }
