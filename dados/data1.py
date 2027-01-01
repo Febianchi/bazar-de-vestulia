@@ -1,6 +1,7 @@
 # Empório de Arton — dados, parte 1: armas, munições, armaduras, itens gerais.
 # Fonte: "LB" Livro Básico, "HA" Heróis de Arton, "DA" Deuses de Arton, "AM" Ameaças de Arton,
-# seguido da página impressa. Descrições: resumos de regras escritos para consulta rápida.
+# "AT" Atlas de Arton, "BE" Bestiário de Arton, seguido da página impressa. "BEb" é o brinde no
+# fim do PDF do Bestiário. Descrições: resumos de regras escritos para consulta rápida.
 #
 # Formatos de linha:
 #  A (arma):      (nome, fonte, preço, dano, crítico, alcance, tipo, espaços, tags, descrição)
