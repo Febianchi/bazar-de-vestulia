@@ -39,6 +39,8 @@ tab("arm-simples", "A", [
          "Qualquer pedaço de madeira usado para bater, de um galho a uma perna de cadeira. Não custa nada."),
         ("Lança", "LB148", "T$ 2", "1d6", "x2", "Curto", "Perfuração", "1", "Arremesso",
          "Haste com uma ponta afiada, de metal ou natural. Fácil de fazer, é muito comum entre orcs, kobolds e trogloditas. Pode ser arremessada."),
+        ("Machado de lenha", "BE71", "T$ 15", "1d6", "x3", "—", "Corte", "1", "",
+         "Ferramenta de rachar lenha que também serve de arma. Ignora 5 pontos de RD de objetos e construtos."),
         ("Maça", "LB149", "T$ 12", "1d8", "x2", "—", "Impacto", "1", "",
          "Bastão com uma cabeça pesada e cheia de saliências, que esmaga ossos. Usada por clérigos que juram não derramar sangue."),
     ]),

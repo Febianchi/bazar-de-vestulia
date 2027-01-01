@@ -97,6 +97,12 @@ tab("pocoes", "P", [
         pergaminho(5, 15, "T$ 6.750"),
     ]),
     ("Outros Itens de Uso Único", [  # quadros avulsos: itens mágicos que se gastam ao usar
+        ("Pena de Fênix~ressuscita uma criatura", "BE78", "T$ 5.000",
+         "Com a pena empunhada, gaste uma ação completa para consumi-la e ressuscitar uma criatura que esteja tocando, "
+         "como no poder Dom da Ressurreição (Tormenta20, p. 133).\n\n"
+         "Raríssima: só dá para arrancá-la no instante em que uma fênix se sacrifica, antes que o fogo consuma o corpo, "
+         "a não ser que a própria fênix a ofereça. O preço pode chegar a T$ 5.000, e vendê-la é sacrilégio para os "
+         "devotos de Thyatis."),
         ("Semente Rubra~cura 10d8+10 PV", "AM59", "T$ 3.600",
          "Alimento mágico: uma baga que só se acha em áreas de Tormenta. Quem a come cura 10d8+10 PV e deixa de estar "
          "enjoado, envenenado, exausto, fatigado e fraco, mas fica debilitado até o fim do seu próximo turno.\n\n"
@@ -665,6 +671,13 @@ add("mag-acessorios", MAI,
      "Ainda que o simples ato de portar um chifre de unicórnio não seja necessariamente maligno, muitos devotos, sobretudo de Allihanna e Marah, poderão questionar a origem do chifre. Chifres de unicórnio não podem ser fabricados, e são obtidos apenas de um unicórnio morto."),
 )
 
+# ======================== BESTIÁRIO DE ARTON — quadro avulso, junto da ficha de Judara
+add("mag-acessorios", MAI,
+    ("Amuleto de Neruíte", "BE147", "—", "Protege o sono; redução de dano psíquico 20",
+     "Pingente nascido da ascensão de Neruíte, a Deusa Menor do Sono. Não pode ser fabricado, e o livro não dá preço a ele.\n\n"
+     "Vestido, protege com magia seu sono e seus sonhos: ao descansar em condições normais ou melhores, sua recuperação de PM aumenta em um passo. Você também recebe redução de dano psíquico 20 e, diante de um efeito em que um teste de Vontade reduz a perda de PM à metade, não perde nada se passar e só perde a metade se falhar."),
+)
+
 for tabela, grupos in ITENS.items():
     tab(tabela, "I", [(cat, grupos[cat]) for cat in CATS if grupos[cat]])
 
@@ -748,5 +761,12 @@ tab("mag-corpo", "I", [
                   "Tomam o lugar dos seus olhos. Você recebe +5 em Percepção, enxerga no escuro, inclusive na escuridão "
                   "mágica, e não pode ser flanqueado. Também pode lançar Visão da Verdade. Se aprender essa magia, ela "
                   "custa –1 PM."),
+    ]),
+    ("Tatuagens", [
+        ("Tatuagem Mística", "AT479", "T$ 1.000", "+1 na Defesa, resistência a magia +2 ou uma magia",
+         "Arte dos tatuadores tamalus de Khubar, feita com Ofício (tatuador). Escolha um benefício: +1 na Defesa, "
+         "resistência a magia +2 ou lançar uma magia de 1º círculo (atributo-chave Sabedoria).\n\n"
+         "Só funciona à vista e, enquanto está exposta, ocupa o espaço de um item vestido. A primeira custa T$ 1.000, a "
+         "segunda T$ 2.000, e assim por diante."),
     ]),
 ])
