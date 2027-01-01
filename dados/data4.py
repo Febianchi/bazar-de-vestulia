@@ -5,6 +5,9 @@
 #  P (preço):        (nome, fonte, preço, descrição)
 #  I (item mágico):  (nome, fonte, preço, efeito resumido, descrição literal do livro)
 #
+# Os itens de quadros avulsos, fora dos capítulos de itens mágicos, trazem na descrição as regras
+# completas em texto próprio, e não o texto do livro.
+#
 # Itens específicos são agrupados pela categoria (menor, médio, maior), que define a CD do teste
 # de Ofício para fabricá-los (LB334). Itens litúrgicos (Deuses de Arton) levam o deus depois do "~".
 # Itens que o livro chama de acessório mas que contam como esotérico (pilão conspurcado, fragmento
@@ -92,6 +95,12 @@ tab("pocoes", "P", [
         pergaminho(3, 6, "T$ 1.080"),
         pergaminho(4, 10, "T$ 3.000"),
         pergaminho(5, 15, "T$ 6.750"),
+    ]),
+    ("Outros Itens de Uso Único", [  # quadros avulsos: itens mágicos que se gastam ao usar
+        ("Semente Rubra~cura 10d8+10 PV", "AM59", "T$ 3.600",
+         "Alimento mágico: uma baga que só se acha em áreas de Tormenta. Quem a come cura 10d8+10 PV e deixa de estar "
+         "enjoado, envenenado, exausto, fatigado e fraco, mas fica debilitado até o fim do seu próximo turno.\n\n"
+         "Quase nunca está à venda, e o preço pode chegar a T$ 3.600."),
     ]),
 ], sort=False)
 
@@ -621,6 +630,13 @@ add("mag-acessorios", MAI,
      "Esta tapeçaria velha e manchada de sangue mostra um campo de batalha, com imagens representando terreno, tropas e objetivos. Analisar a tapeçaria aguça a sua percepção estratégica — ela funciona como uma ferramenta aprimorada, fornecendo +2 em Guerra. Se você for um devoto de Arsenal, estiver em combate e gastar uma ação completa para analisar a tapeçaria, a magia do item se revela, com as imagens se movendo para representar a batalha na qual você está. Como parte da ação completa, você faz um teste de Guerra (CD 20). Se você passar, o bônus em Guerra se estende para todos os testes de perícia, seus e de seus aliados em alcance curto, até o fim da cena. Se passar por 20 ou mais (ou seja, se somar 40 ou mais no teste de Guerra), você e seus aliados em alcance curto recebem uma ação padrão adicional, cada um em seu próximo turno (apenas uma vez por cena). Analisar a tapeçaria requer as duas mãos."),
     ("Ossos Dracônicos~Kallyadranoch", "DA56", "T$ 90.000", "+2 em Força, Carisma e na CD das habilidades",
      "Este item possui a forma de um acessório — como um colar, máscara, colete ou par de brincos — feito de ossos especialmente densos e duros. Qualquer um que toque nos ossos dracônicos sente que eles emanam uma tênue energia — calor, frio, estática ou outra, conforme a natureza do dragão a partir do qual foram feitos. A energia é desconfortável, mas não a ponto de causar dano ou impor qualquer penalidade. Se forem vestidos, os ossos dracônicos fornecem +4 em Intimidação e –2 em Diplomacia. Se forem vestidos por um devoto de Kallyadranoch, emprestam o poder armazenado neles, fornecendo também +2 em Força, +2 em Carisma e +2 na CD de todas as habilidades do devoto."),
+)
+
+# Quadro avulso, junto da ficha dos muhir. O livro a chama de armadura específica maior.
+add("mag-armaduras", MAI,
+    ("Armadura dos Neladriel", "DA282", "T$ 65.000", "Meia armadura de mitral que conta como leve",
+     "Meia armadura reforçada guardiã de mitral, de placas levíssimas. Conta como armadura leve para somar sua Destreza à Defesa e para usar habilidades que uma armadura pesada impede, como Escaramuça e Evasão.\n\n"
+     "Só os muhir têm uma, além dos heróis que a ganharam de presente dos celestiais."),
 )
 
 # ======================== AMEAÇAS DE ARTON — novos itens mágicos (p. 402–403; artefatos ficam de fora)

@@ -176,6 +176,8 @@ tab("arm-exoticas", "A", [
          "Clava cultivada por druidas a partir de sementes especiais, que cria um elo com quem a empunha. Você aplica sua Sabedoria ao dano (se já faz isso por outra habilidade, recebe +2 no dano). Druidas a usam como arma simples."),
         ("Espada bastarda", "LB147", "T$ 35", "1d10/1d12", "19", "—", "Corte", "1", "Adaptável",
          "Maior e mais pesada que a espada longa, tradicional entre os cavaleiros de Bielefeld. Com uma mão exige treinamento exótico; com as duas, pode ser usada como arma marcial."),
+        ("Espada-calibre", "DA268", "T$ 1.000", "1d8 · 2d6", "19 · 19/x3", "— · Curto", "Corte · Perfuração", "1", "Híbrida|Adaptável (corpo a corpo)|Recarga: padrão",
+         "Espada de lâmina pesada com uma pistola acoplada. Modo corpo a corpo: arma adaptável (1d8, ou 1d10 com as duas mãos; 19; corte); ao atacar, você pode disparar a bala e, se acertar, causa +2d6 de perfuração. Modo arma de fogo: 2d6 de perfuração, 19/x3, alcance curto — exige também proficiência com armas de fogo."),
         ("Espada canora", "HA217", "T$ 50", "1d6", "19", "—", "Perfuração", "1", "Ágil",
          "Lâmina com frestas que soam como música quando brandida. Conta como instrumento musical para bardos."),
         ("Espada vespa", "AM392", "T$ 75", "2d4", "18", "—", "Corte ou perfuração", "1", "",

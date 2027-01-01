@@ -54,6 +54,8 @@ tab("alquimia", "E", [
          "Bastões ou grânulos que perfumam o ambiente e aproximam os deuses. Gasto como parte de uma Missa, dá 2 PM temporários a cada participante."),
         ("Lucidílico", "DA52", "T$ 30", "0,5", "Par: ação de movimento extra; ímpar: –1 PM",
          "Líquido de cores e texturas em movimento, atribuído a devotos de Nimb. Beber é ação padrão; ao beber e no início de cada turno, role um dado: ímpar, perde 1 PM; par, ganha uma ação de movimento extra (a cada três pares seguidos, pode ser padrão). Dura a cena ou até você ficar sem PM."),
+        ("Saliva ácida", "DA256", "T$ 150", "0,5", "Arma ou munição causa +1d8 de dano de ácido",
+         "Secreção esverdeada do jhumariel, um abissal. Só se consegue tirando do cadáver dele: nenhum alquimista a fabrica. Uma dose cobre uma arma corpo a corpo ou 20 munições (ação padrão), que causam +1d8 de dano de ácido até o fim da cena."),
         ("Santa granada de mão", "DA52", "T$ 150", "0,5", "6d12 de luz em mortos-vivos e abissais",
          "Fé e ciência numa granada. Empunhe, acenda o pavio (ação de movimento) e arremesse num ponto em alcance curto (ação padrão): mortos-vivos e abissais a até 3 m sofrem 6d12 de luz (Reflexos CD Sab reduz à metade). Só devotos de deuses que canalizam energia positiva podem fabricá-la."),
         # Ameaças de Arton
