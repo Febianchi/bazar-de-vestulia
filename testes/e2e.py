@@ -16,7 +16,7 @@ from playwright.async_api import async_playwright
 RAIZ = Path(__file__).resolve().parents[1]
 RESULTADOS = RAIZ / "testes" / "resultados"
 CHAVE_PRESETS = "bazar-vestulia-presets-v1"
-LIVROS = ("LB", "HA", "DA", "AM")
+LIVROS = ("LB", "HA", "DA", "AM", "AT", "BE")
 ALCANCES = ("curto", "medio", "longo")
 
 
@@ -193,6 +193,36 @@ async def regras_do_bazar(navegador, url, checar):
     await contexto.close()
 
 
+async def filtro_de_livros(navegador, url, checar):
+    """Cada livro tem um botão no filtro, e um livro que entra depois no catálogo começa ligado."""
+    contexto = await navegador.new_context(viewport={"width": 1280, "height": 900})
+    pagina = await abrir(contexto, url)
+
+    async def livros(pagina, seletor):
+        return await pagina.eval_on_selector_all(seletor, "botoes => botoes.map(botao => botao.dataset.b)")
+
+    botoes = await livros(pagina, ".bk")
+    checar("cada livro tem um botão no filtro", botoes == list(LIVROS), ", ".join(botoes))
+
+    # O que o navegador guardava quando o catálogo tinha só quatro livros, com Ameaças desligado.
+    await pagina.evaluate(
+        "localStorage.setItem('bazar-vestulia', JSON.stringify({ b: ['LB', 'HA', 'DA'], d: true, o: {} }))")
+    antigo = await abrir(contexto, url)
+    ligados = await livros(antigo, ".bk[aria-pressed=true]")
+    checar("um livro que não havia no filtro salvo começa ligado",
+           ligados == [livro for livro in LIVROS if livro != "AM"], ", ".join(ligados))
+
+    await antigo.click("#aba-bazar")
+    await antigo.click(f".bk[data-b={LIVROS[-1]}]")
+    de_novo = await abrir(contexto, url)
+    ligados = await livros(de_novo, ".bk[aria-pressed=true]")
+    checar("um livro desligado continua desligado ao recarregar",
+           ligados == [livro for livro in LIVROS[:-1] if livro != "AM"], ", ".join(ligados))
+    erros = pagina.erros + antigo.erros + de_novo.erros
+    checar("sem erros de JavaScript no filtro de livros", not erros, "; ".join(erros))
+    await contexto.close()
+
+
 async def fluxo_do_mestre(navegador, modo, url, chave, checar):
     contexto = await navegador.new_context(viewport={"width": 1280, "height": 900})
     pagina = await abrir(contexto, url)
@@ -279,7 +309,7 @@ def valor_para_ordenar(tipo, registro, coluna):
 
 
 def desempate(registro):
-    """Empates: Básico, Heróis, Deuses e Ameaças, nessa ordem, e então o nome."""
+    """Empates: a ordem dos livros, que é a de LIVROS, e então o nome."""
     nome = f"{registro['n']}~{registro['x']}" if registro.get("x") else registro["n"]
     return valor_para_ordenar("source", registro, 0), normalizar(nome)
 
@@ -445,6 +475,7 @@ async def testar(modo, url, chave=""):
                 await contorno_dos_paineis(navegador, url, checar)
                 await sem_modo_mestre(navegador, url, checar)
                 await regras_do_bazar(navegador, url, checar)
+                await filtro_de_livros(navegador, url, checar)
                 await ordenacao(navegador, url, checar)
                 await celular(navegador, url, checar)
             else:

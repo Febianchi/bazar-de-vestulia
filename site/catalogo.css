@@ -32,6 +32,8 @@
   --HA: light-dark(#435770, #b2c5d7);
   --DA: light-dark(#6f4f5e, #d9b8c6);
   --AM: light-dark(#775936, #d8bc94);
+  --AT: light-dark(#675c00, #d6c65a);
+  --BE: light-dark(#19665f, #86cfc5);
   --display: "Cormorant Garamond", Georgia, serif;
   --gutter: clamp(16px, 4vw, 60px);
 }
@@ -229,6 +231,8 @@ body:has(#emporio:not([hidden])) .emporium-entry:hover { background: radial-grad
 .bk[data-b="HA"] { --c: var(--HA); }
 .bk[data-b="DA"] { --c: var(--DA); }
 .bk[data-b="AM"] { --c: var(--AM); }
+.bk[data-b="AT"] { --c: var(--AT); }
+.bk[data-b="BE"] { --c: var(--BE); }
 .bk[aria-pressed="true"] { color: var(--c); background: color-mix(in srgb, var(--c) 11%, var(--box)); border-color: color-mix(in srgb, var(--c) 46%, var(--line)); }
 .chk { display: flex; align-items: center; gap: 7px; min-height: 38px; color: var(--mut); font-size: 14px; cursor: pointer; }
 .chk input { width: 17px; height: 17px; margin: 0; accent-color: var(--accent); }
@@ -352,6 +356,8 @@ body:has(#mapa:not([hidden])) .sub { max-width: 70ch; font-size: 16px; text-wrap
 .b.HA { --c: var(--HA); }
 .b.DA { --c: var(--DA); }
 .b.AM { --c: var(--AM); }
+.b.AT { --c: var(--AT); }
+.b.BE { --c: var(--BE); }
 .b.b-custom { --c: var(--accent); }
 .item-price { margin-left: 6px; white-space: nowrap; color: var(--accent); }
 .recipe-cd { margin-left: 6px; white-space: nowrap; color: var(--accent); font-size: 13px; font-weight: 600; }

@@ -54,6 +54,8 @@ tab("alquimia", "E", [
          "Bastões ou grânulos que perfumam o ambiente e aproximam os deuses. Gasto como parte de uma Missa, dá 2 PM temporários a cada participante."),
         ("Lucidílico", "DA52", "T$ 30", "0,5", "Par: ação de movimento extra; ímpar: –1 PM",
          "Líquido de cores e texturas em movimento, atribuído a devotos de Nimb. Beber é ação padrão; ao beber e no início de cada turno, role um dado: ímpar, perde 1 PM; par, ganha uma ação de movimento extra (a cada três pares seguidos, pode ser padrão). Dura a cena ou até você ficar sem PM."),
+        ("Saliva ácida", "DA256", "T$ 150", "0,5", "Arma ou munição causa +1d8 de dano de ácido",
+         "Secreção esverdeada do jhumariel, um abissal. Só se consegue tirando do cadáver dele: nenhum alquimista a fabrica. Uma dose cobre uma arma corpo a corpo ou 20 munições (ação padrão), que causam +1d8 de dano de ácido até o fim da cena."),
         ("Santa granada de mão", "DA52", "T$ 150", "0,5", "6d12 de luz em mortos-vivos e abissais",
          "Fé e ciência numa granada. Empunhe, acenda o pavio (ação de movimento) e arremesse num ponto em alcance curto (ação padrão): mortos-vivos e abissais a até 3 m sofrem 6d12 de luz (Reflexos CD Sab reduz à metade). Só devotos de deuses que canalizam energia positiva podem fabricá-la."),
         # Ameaças de Arton
@@ -139,6 +141,9 @@ tab("alquimia", "E", [
          "Glândulas usadas como catalisador: +1 na CD dos testes de Fortitude contra suas magias."),
         ("Raio cristalizado", "AM397", "T$ 150", "0,5", "Magias de eletricidade: dados de dano +1 categoria",
          "Eletricidade de elementais solidificada em pequenos cristais. Os dados de dano de magias de eletricidade sobem uma categoria (até d12)."),
+        # Bestiário de Arton
+        ("Língua amaldiçoada", "BE79", "T$ 150", "0,5", "+2 na CD de necromancia; Rogar Maldição –2 PM",
+         "Língua esbranquiçada que só se obtém do cadáver de uma fera-da-desgraça: não pode ser fabricada. +2 na CD de magias de necromancia. Se a magia for Rogar Maldição, ela também custa –2 PM."),
     ]),
     ("Alquímicos — Venenos", [
         # Livro Básico
@@ -180,6 +185,11 @@ tab("alquimia", "E", [
          "Veneno leve, produzido por várias criaturas: efeito brando, mas que não pode ser resistido."),
         ("Veneno batráquio", "AM397", "T$ 30", "0,5", "Contato: perde 1d12 PV e fica enjoada por 1 rodada (perde 1d6 PV)",
          "Gosma feita da saliva de sapos gigantes, que machuca e enjoa."),
+        # Bestiário de Arton
+        ("Bomba óssea", "BEb2", "T$ 30", "0,5", "Em 3 m: perde 4d4 PV e fica sangrando (metade dos PV; CD Des)",
+         "Frasco com veneno e farelo de osso. Arremesse num ponto em alcance curto (ação padrão): criaturas a até 3 m perdem 4d4 PV por veneno e ficam sangrando (Fortitude CD Des reduz à metade e evita a condição). Só driggs com o poder Artesão de Ossos a fabricam, e raramente a vendem fora das suas aldeias. Está no Baú Secreto dos Monstros, o brinde do livro."),
+        ("Veneno ósseo", "BE61", "T$ 20", "0,5", "Inalação: perde 4d4 PV e fica sangrando (perde 2d4 PV)",
+         "Pó fino de ossos tratados, que corrói o nariz e abre sangramentos. Vem das técnicas e dos dons dos driggs: nenhum outro alquimista consegue fabricá-lo."),
     ]),
 ])
 
@@ -390,6 +400,14 @@ tab("alimentacao", "E", [
          "Omelete de ovos de pragas monstruosas (ou de feras dracônicas, nas versões finas). +2 nas rolagens de dano e –2 em perícias de Sabedoria. Com ovos de dragão vira +5 e –5 — e uma mamãe dragoa furiosa no seu encalço."),
         ("Sashimi de kraken", "AM398", "T$ 60", "—", "+2 em Diplomacia e 5 PM temporários",
          "Iguaria dos grandes chefs de Tamu-ra, difícil de achar longe do mar. +2 em Diplomacia e 5 PM temporários."),
+        ("Assado deheoni", "AT464", "T$ 10", "—", "Rola de novo um teste recém-feito (exceto de ataque)",
+         "Frango marinado em suco de laranja e assado sem pressa, tradicional no dia de Leen. Uma vez até o fim do dia, role de novo um teste recém-feito (exceto de ataque) e fique com o segundo resultado."),
+        ("Buquê de Thantalla", "AT464", "T$ 150", "—", "Recupera +1 PM sempre que recuperar PM",
+         "Merengue com creme de limão e flores comestíveis, que talvez venha do Reino das Fadas. Todo efeito que recupere seus PM recupera 1 PM a mais."),
+        ("Macarrão de caravana", "AT464", "T$ 5", "—", "+2 contra marcha forçada e jornadas pelos ermos",
+         "Massa com um molho que aguenta dias de estrada sem estragar. +2 em testes de Fortitude contra marcha forçada e em testes contra o perigo complexo jornada pelos ermos."),
+        ("Mel de abelha-grifo", "BE20", "T$ 43", "0,5", "+2 no limite de PM",
+         "Mel saboroso que nunca estraga. Uma porção conta como prato especial e aumenta seu limite de PM em +2. Não dá para produzi-lo: vem das colmeias de abelhas-grifo ou de mercadores com coragem para colhê-lo."),
     ]),
     ("Pratos Especiais Divinos", [
         ("Abraço da noite~Tenebra", "DA52", "T$ 3", "—", "Usa Carícia Sombria uma vez (ou com 4d6)",

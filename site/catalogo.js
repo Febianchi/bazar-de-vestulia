@@ -1,4 +1,4 @@
-const BK={LB:["Básico","Tormenta20 — Livro Básico"],HA:["Heróis","Heróis de Arton"],DA:["Deuses","Deuses de Arton"],AM:["Ameaças","Ameaças de Arton"]};
+const BK={LB:["Básico","Tormenta20 — Livro Básico"],HA:["Heróis","Heróis de Arton"],DA:["Deuses","Deuses de Arton"],AM:["Ameaças","Ameaças de Arton"],AT:["Atlas","Atlas de Arton"],BE:["Bestiário","Bestiário de Arton"]};
 const TAG={"Arremesso":"Arremessável"};
 const CURRENCIES = {
   T: { symbol: "P$", names: ["punho", "punhos"] },
@@ -82,7 +82,15 @@ themeButton.addEventListener("click", () => {
 systemTheme.addEventListener("change", updateThemeButton);
 updateThemeButton();
 
-try{const s=JSON.parse(localStorage.getItem("bazar-vestulia")||"null");if(s&&Array.isArray(s.b)){books.clear();s.b.forEach(b=>{if(BK[b])books.add(b)});qd.checked=s.d!==false}}catch(e){}
+// O filtro salvo guarda os livros ligados (b) e os que havia no catálogo (l). Assim, um livro que
+// entrou depois começa ligado. Sem a lista, o filtro é de quando havia só os quatro primeiros.
+try {
+  const saved = JSON.parse(localStorage.getItem("bazar-vestulia") || "null");
+  if (Array.isArray(saved?.b)) {
+    for (const book of saved.l || ["LB", "HA", "DA", "AM"]) if (!saved.b.includes(book)) books.delete(book);
+    qd.checked = saved.d !== false;
+  }
+} catch {}
 
 const abbr=v=>v.replace(/corte/gi,"C").replace(/impacto/gi,"I").replace(/perfuração/gi,"P");
 const badges=s=>s.map(([b,p])=>`<span class="b ${b}" title="${esc(BK[b][1])}, p. ${p}"><span class="bl">${BK[b][0]}</span><span class="bs">${b}</span> ${p}</span>`).join("");
@@ -143,7 +151,7 @@ const sortValue = {
   range: text => RANGES[norm(firstOption(text).split("/")[0]).trim()] ?? null,
   text: text => /\p{L}/u.test(text) ? norm(text) : null,
 };
-// Itens do mestre não têm livro e vêm depois de Ameaças.
+// Itens do mestre não têm livro e vêm depois de todos.
 const bookRank = record => record.s.length
   ? Math.min(...record.s.map(([book]) => BOOK_ORDER.indexOf(book)))
   : BOOK_ORDER.length;
@@ -223,7 +231,7 @@ function sortRecords(table, records) {
 
 function savePreferences() {
   const order = Object.fromEntries([...sortOrder].map(([table, { column, direction }]) => [table, [column, direction]]));
-  try { localStorage.setItem("bazar-vestulia", JSON.stringify({ b: [...books], d: qd.checked, o: order })); } catch {}
+  try { localStorage.setItem("bazar-vestulia", JSON.stringify({ b: [...books], l: BOOK_ORDER, d: qd.checked, o: order })); } catch {}
 }
 
 function build(list = tables){

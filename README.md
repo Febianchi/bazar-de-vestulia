@@ -1,16 +1,19 @@
 # Bazar de Vestulia
 
 Catálogo de **Tormenta20** com referências ao Livro Básico, Heróis de Arton,
-Deuses de Arton e Ameaças de Arton.
+Deuses de Arton, Ameaças de Arton, Atlas de Arton e Bestiário de Arton.
 
 - **Mapa** abre o site com um mapa regional de Vestulia e controles de zoom na própria aba.
 - **Bazar** começa pelas regras de moedas, venda e carga e reúne equipamentos, alquimia, esotéricos, poções e pergaminhos, vestuário, alimentação, animais e veículos.
 - **Cidade** reúne estalagens, estábulos, serviços de magia, melhorias e materiais especiais.
-- **Empório do Ithelos** reúne itens mágicos específicos, encantos e maldições. A entrada fica no símbolo dourado abaixo do título, e a joia vermelha, no mesmo lugar, volta para a aba de onde você veio.
+- **Empório do Ithelos** reúne itens mágicos específicos, modificações corporais, encantos e maldições. A entrada fica no símbolo dourado abaixo do título, e a joia vermelha, no mesmo lugar, volta para a aba de onde você veio.
 
 Em **Bazar → Alimentação**, as receitas de culinária avançada de *Heróis de Arton*
 (pp. 305–309) incluem CD, ingredientes e custo de preparo. O preço da tabela corresponde
 à compra de uma porção pronta.
+
+Os botões com os nomes dos livros filtram as tabelas, e o navegador guarda a escolha. Um livro
+que entra depois no catálogo começa ligado.
 
 Passe o mouse, toque ou use o teclado para focar o nome de uma entrada e consultar sua descrição.
 Ao navegar com o Tab, um contorno mostra onde está o foco, inclusive no painel de cada aba.
@@ -24,7 +27,7 @@ do menor para o maior, o segundo inverte e o terceiro volta à ordem original. O
 trocam de lugar dentro do seu bloco: em Armas Mágicas, por exemplo, os Itens Menores
 continuam antes dos Médios e dos Maiores. O navegador guarda a ordem escolhida.
 
-- **Empates** seguem a ordem dos livros (Básico, Heróis, Deuses, Ameaças) e, no mesmo livro, o nome.
+- **Empates** seguem a ordem dos livros (Básico, Heróis, Deuses, Ameaças, Atlas, Bestiário) e, no mesmo livro, o nome.
 - **Sem valor (—)** conta como o menor: vem primeiro na ordem crescente e por último na decrescente.
 - **Dano** usa a primeira notação (`1d8/1d10` conta como `1d8`), comparada pela média.
 - **Crítico** vale primeiro pelo multiplicador e depois pela margem:
@@ -64,7 +67,7 @@ dados/data1.py   armas, munições, armaduras e escudos, itens gerais
 dados/data2.py   alquimia, esotéricos, vestuário, alimentação, animais e veículos, serviços
 dados/culinaria.py  pratos, receitas e ingredientes da culinária avançada
 dados/data3.py   itens superiores: melhorias e materiais especiais
-dados/data4.py   poções e pergaminhos; itens mágicos específicos
+dados/data4.py   poções e pergaminhos; itens mágicos específicos; modificações corporais
 dados/data5.py   encantos e maldições (armas, armaduras, esotéricos, acessórios)
 build.py         gera site/itens.json a partir dos dados e confere erros
 site/index.html  mapa, abas, categorias e tabelas do catálogo
@@ -90,7 +93,8 @@ Os itens moram em `dados/`. Cada linha é uma tupla. Um exemplo de arma:
 ```
 
 - **Fonte:** `LB` Livro Básico, `HA` Heróis de Arton, `DA` Deuses de Arton, `AM` Ameaças de Arton,
-  seguido da página impressa (`LB147`). Item em dois livros: `LB163+HA243`.
+  `AT` Atlas de Arton, `BE` Bestiário de Arton, seguido da página impressa (`LB147`). Item em dois
+  livros: `LB163+HA243`. O brinde no fim do PDF do Bestiário recomeça a numeração: `BEb2` aparece como B2.
 - **Nome com `~`:** o texto depois do `~` aparece pequeno ao lado do nome (`"Abraço da noite~Tenebra"`).
 - **Formato de cada tabela** está explicado no topo do módulo de dados correspondente.
 - **Moedas** usam as siglas dos livros nos dados. A interface traduz os tibares para punhos (P$), os tibares de ouro para tronos (Tr$) e os tibares de cobre para coroas (C$).
@@ -127,6 +131,10 @@ As regras do projeto, o fluxo de trabalho, os testes e o deploy estão no
 
 Uma categoria ou grupo novo também precisa de uma tabela (ou de um nome no `data-g`) em
 `site/index.html`; o `build.py` avisa quando falta.
+
+A API do Apps Script confere os presets com o catálogo de quando foi implantada. Depois do merge
+de itens, grupos ou categorias novos, [atualize a API](#google-apps-script): até lá, ela recusa
+os presets que mexem neles.
 
 ## Publicação
 

@@ -1,9 +1,12 @@
-# Itens mágicos: poções e pergaminhos (aba Bazar) e itens mágicos específicos (aba Empório do
-# Ithelos), do Livro Básico, Heróis de Arton, Deuses de Arton e Ameaças de Arton.
+# Itens mágicos: poções e pergaminhos (aba Bazar) e, na aba Empório do Ithelos, itens mágicos
+# específicos e modificações corporais.
 # Artefatos ficam de fora: não têm preço nem podem ser fabricados.
 #
 #  P (preço):        (nome, fonte, preço, descrição)
 #  I (item mágico):  (nome, fonte, preço, efeito resumido, descrição literal do livro)
+#
+# Os itens de quadros avulsos, fora dos capítulos de itens mágicos, trazem na descrição as regras
+# completas em texto próprio, e não o texto do livro.
 #
 # Itens específicos são agrupados pela categoria (menor, médio, maior), que define a CD do teste
 # de Ofício para fabricá-los (LB334). Itens litúrgicos (Deuses de Arton) levam o deus depois do "~".
@@ -92,6 +95,18 @@ tab("pocoes", "P", [
         pergaminho(3, 6, "T$ 1.080"),
         pergaminho(4, 10, "T$ 3.000"),
         pergaminho(5, 15, "T$ 6.750"),
+    ]),
+    ("Outros Itens de Uso Único", [  # quadros avulsos: itens mágicos que se gastam ao usar
+        ("Pena de Fênix~ressuscita uma criatura", "BE78", "T$ 5.000",
+         "Com a pena empunhada, gaste uma ação completa para consumi-la e ressuscitar uma criatura que esteja tocando, "
+         "como no poder Dom da Ressurreição (Tormenta20, p. 133).\n\n"
+         "Raríssima: só dá para arrancá-la no instante em que uma fênix se sacrifica, antes que o fogo consuma o corpo, "
+         "a não ser que a própria fênix a ofereça. O preço pode chegar a T$ 5.000, e vendê-la é sacrilégio para os "
+         "devotos de Thyatis."),
+        ("Semente Rubra~cura 10d8+10 PV", "AM59", "T$ 3.600",
+         "Alimento mágico: uma baga que só se acha em áreas de Tormenta. Quem a come cura 10d8+10 PV e deixa de estar "
+         "enjoado, envenenado, exausto, fatigado e fraco, mas fica debilitado até o fim do seu próximo turno.\n\n"
+         "Quase nunca está à venda, e o preço pode chegar a T$ 3.600."),
     ]),
 ], sort=False)
 
@@ -623,6 +638,13 @@ add("mag-acessorios", MAI,
      "Este item possui a forma de um acessório — como um colar, máscara, colete ou par de brincos — feito de ossos especialmente densos e duros. Qualquer um que toque nos ossos dracônicos sente que eles emanam uma tênue energia — calor, frio, estática ou outra, conforme a natureza do dragão a partir do qual foram feitos. A energia é desconfortável, mas não a ponto de causar dano ou impor qualquer penalidade. Se forem vestidos, os ossos dracônicos fornecem +4 em Intimidação e –2 em Diplomacia. Se forem vestidos por um devoto de Kallyadranoch, emprestam o poder armazenado neles, fornecendo também +2 em Força, +2 em Carisma e +2 na CD de todas as habilidades do devoto."),
 )
 
+# Quadro avulso, junto da ficha dos muhir. O livro a chama de armadura específica maior.
+add("mag-armaduras", MAI,
+    ("Armadura dos Neladriel", "DA282", "T$ 65.000", "Meia armadura de mitral que conta como leve",
+     "Meia armadura reforçada guardiã de mitral, de placas levíssimas. Conta como armadura leve para somar sua Destreza à Defesa e para usar habilidades que uma armadura pesada impede, como Escaramuça e Evasão.\n\n"
+     "Só os muhir têm uma, além dos heróis que a ganharam de presente dos celestiais."),
+)
+
 # ======================== AMEAÇAS DE ARTON — novos itens mágicos (p. 402–403; artefatos ficam de fora)
 add("mag-armas", MED,
     ("Pistola Demoníaca", "AM403", "T$ 72.250", "Sempre carregada; impulso homicida",
@@ -649,5 +671,102 @@ add("mag-acessorios", MAI,
      "Ainda que o simples ato de portar um chifre de unicórnio não seja necessariamente maligno, muitos devotos, sobretudo de Allihanna e Marah, poderão questionar a origem do chifre. Chifres de unicórnio não podem ser fabricados, e são obtidos apenas de um unicórnio morto."),
 )
 
+# ======================== BESTIÁRIO DE ARTON — quadro avulso, junto da ficha de Judara
+add("mag-acessorios", MAI,
+    ("Amuleto de Neruíte", "BE147", "—", "Protege o sono; redução de dano psíquico 20",
+     "Pingente nascido da ascensão de Neruíte, a Deusa Menor do Sono. Não pode ser fabricado, e o livro não dá preço a ele.\n\n"
+     "Vestido, protege com magia seu sono e seus sonhos: ao descansar em condições normais ou melhores, sua recuperação de PM aumenta em um passo. Você também recebe redução de dano psíquico 20 e, diante de um efeito em que um teste de Vontade reduz a perda de PM à metade, não perde nada se passar e só perde a metade se falhar."),
+)
+
 for tabela, grupos in ITENS.items():
     tab(tabela, "I", [(cat, grupos[cat]) for cat in CATS if grupos[cat]])
+
+# ---------------------------------------------------------------- MODIFICAÇÕES CORPORAIS
+# O que se compra para pôr no próprio corpo. Não são itens mágicos específicos nem têm categoria.
+# As regras comuns a todos os implantes, ou a todos os simbiontes, vão no fim de cada descrição.
+IMPLANTE = ("Implante. Conta como poder. Cada um impõe –2 em Adestramento, Diplomacia e Fortitude. O máximo é um por "
+            "ponto de Constituição (mínimo 1). O preço inclui a cirurgia na clínica do Grêmio dos Médicos Monstros e "
+            "cai pela metade se você levar a parte da criatura.\n\n"
+            "Cirurgia. Leva um dia. A recuperação é um teste estendido de Fortitude (CD 25, 3 sucessos), com um "
+            "teste por dia. Na falha total, o corpo rejeita o implante: ou ele é retirado, e se perde, ou o paciente "
+            "morre.")
+SIMBIONTE = ("Simbionte. Ocupa o espaço de um item vestido e conta como dois poderes da Tormenta. Ao recebê-lo, faça um "
+             "teste de Constituição (CD 10, +1 por outro poder da Tormenta que já tenha). Se falhar, ele não funciona, "
+             "mas ocupa o espaço mesmo assim e custa 1 ponto de Carisma. Não há como removê-lo, e é raro achar um à "
+             "venda.")
+
+
+def implante(nome, preco, efeito, descricao):
+    return (nome, "HA150", preco, efeito, f"{descricao}\n\n{IMPLANTE}")
+
+
+def simbionte(nome, preco, efeito, descricao):
+    return (nome, "AM61", preco, efeito, f"{descricao}\n\n{SIMBIONTE}")
+
+
+tab("mag-corpo", "I", [
+    ("Implantes dos Médicos Monstros", [
+        implante("Asas", "T$ 20.000", "Voo igual ao deslocamento base; vulnerável no ar",
+                 "Você voa com deslocamento igual ao seu deslocamento base, mas fica vulnerável enquanto voa."),
+        implante("Braço de Ogro", "T$ 36.000", "+2 em Força; alcance natural +1,5m",
+                 "Toma o lugar de um dos seus braços. Você recebe +2 em Força, e seu alcance natural com esse braço "
+                 "aumenta em +1,5m."),
+        implante("Cauda com Ferrão", "T$ 27.000", "Ferrão (1d6) como ataque extra e com veneno",
+                 "Arma natural de ferrão (1d6, x2, perfuração). Uma vez por rodada, ao agredir com outra arma, você "
+                 "pode gastar 1 PM para um ataque corpo a corpo extra com ele. Ao causar dano com o ferrão, pode "
+                 "gastar 1 PM para envenenar a vítima, que perde 1d12 PV."),
+        implante("Escamas", "T$ 12.000", "+2 na Defesa (+5 com o segundo implante)",
+                 "+2 na Defesa. Você pode receber este implante uma segunda vez, e o bônus passa a +5."),
+        implante("Garras", "T$ 27.000", "Garras (1d6) como ataque extra",
+                 "Suas mãos viram armas naturais de garra (1d6 cada, x2, corte). Uma vez por rodada, ao agredir com uma "
+                 "arma, você pode gastar 1 PM para um ataque corpo a corpo extra com uma garra que esteja livre e ainda "
+                 "não tenha atacado no turno. Se tiver habilidades que pedem uma arma secundária, como Estilo de Duas "
+                 "Armas, pode usá-las com as garras em vez disso."),
+        implante("Olho Anulador", "T$ 30.000", "Dissipar Magia num cone de 9m",
+                 "Olho de tirano ocular, posto no peito. Você pode lançar Dissipar Magia, mas só num cone de 9m e com "
+                 "Vontade no lugar do teste de Misticismo."),
+        implante("Olho Desintegrador", "T$ 50.000", "Lança Desintegrar",
+                 "Olho de tirano ocular na ponta de uma haste, em geral nas costas. Você pode lançar Desintegrar "
+                 "(atributo-chave Constituição)."),
+        implante("Olho Petrificante", "T$ 18.000", "Habilidade Olhar Atordoante",
+                 "Olho de basilisco. Você recebe a habilidade Olhar Atordoante (Tormenta20, p. 29). Se já a tem, a CD "
+                 "para resistir a ela aumenta em +2."),
+        implante("Patas de Aranha", "T$ 12.000", "Escalada igual ao deslocamento base",
+                 "Dois pares de patas de aranha gigante, postos no tronco. Não atacam, mas dão deslocamento de escalada "
+                 "igual ao seu deslocamento base. Se você já tem um, ele aumenta em +6m."),
+        implante("Tentáculo com Garras", "T$ 27.000", "Tentáculo (1d4) como ataque extra; alcance +1,5m",
+                 "Arma natural de tentáculo (1d4, x2, impacto), com a qual seu alcance natural aumenta em +1,5m. Uma "
+                 "vez por rodada, ao agredir com outra arma, você pode gastar 1 PM para um ataque corpo a corpo extra "
+                 "com ele."),
+    ]),
+    ("Simbiontes do Devorador", [
+        simbionte("Armadura do Devorador", "T$ 54.000", "Armadura completa de matéria vermelha que sai do corpo",
+                  "Com uma ação livre, carapaças cobrem seu corpo e funcionam como uma armadura completa espinhosa "
+                  "selada sob medida de matéria vermelha, que não exige proficiência. Enquanto ela dura, você não "
+                  "precisa respirar. Desativá-la é outra ação livre.\n\n"
+                  "Quando você sofre dano, ela se ativa sozinha, como reação, a menos que você passe num teste de "
+                  "Vontade (CD 10 + o dano sofrido). Cada ativação custa 1d4 PV e destrói qualquer outra armadura que "
+                  "você esteja vestindo."),
+        simbionte("Asas do Devorador", "T$ 27.000", "Voo por 2 PM, sustentado",
+                  "Gaste 2 PM para abrir as asas e receber deslocamento de voo igual ao seu deslocamento em terra, com "
+                  "duração sustentada."),
+        simbionte("Flagelo do Devorador", "T$ 33.000", "Escudo leve de matéria vermelha; Jato Corrosivo",
+                  "Preso ao antebraço, conta como um escudo leve de matéria vermelha. Você também pode lançar Jato "
+                  "Corrosivo com uma ação de movimento. Se aprender essa magia, ela custa –1 PM."),
+        simbionte("Mente do Devorador", "T$ 34.000", "+1 em Inteligência e Sabedoria; uma magia de encantamento",
+                  "+1 em Inteligência e Sabedoria, cumulativo com outros itens. Ao receber o simbionte, escolha uma "
+                  "magia arcana de encantamento de 1º círculo: você pode lançá-la (atributo-chave Inteligência ou "
+                  "Sabedoria). Se aprender essa magia, ela custa –1 PM."),
+        simbionte("Olhos do Devorador", "T$ 34.000", "+5 em Percepção; vê no escuro; Visão da Verdade",
+                  "Tomam o lugar dos seus olhos. Você recebe +5 em Percepção, enxerga no escuro, inclusive na escuridão "
+                  "mágica, e não pode ser flanqueado. Também pode lançar Visão da Verdade. Se aprender essa magia, ela "
+                  "custa –1 PM."),
+    ]),
+    ("Tatuagens", [
+        ("Tatuagem Mística", "AT479", "T$ 1.000", "+1 na Defesa, resistência a magia +2 ou uma magia",
+         "Arte dos tatuadores tamalus de Khubar, feita com Ofício (tatuador). Escolha um benefício: +1 na Defesa, "
+         "resistência a magia +2 ou lançar uma magia de 1º círculo (atributo-chave Sabedoria).\n\n"
+         "Só funciona à vista e, enquanto está exposta, ocupa o espaço de um item vestido. A primeira custa T$ 1.000, a "
+         "segunda T$ 2.000, e assim por diante."),
+    ]),
+])

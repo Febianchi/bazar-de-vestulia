@@ -18,7 +18,7 @@ from culinaria import INGREDIENTES, RECEITAS  # noqa: E402
 
 SITE = HERE / "site"
 WIDTH = {"A": 10, "M": 6, "R": 7, "G": 5, "E": 6, "P": 4, "N": 4, "S": 8, "I": 5}
-BOOKS = {"LB", "HA", "DA", "AM"}
+BOOKS = {"LB", "HA", "DA", "AM", "AT", "BE"}
 
 
 def key(s):
@@ -30,10 +30,12 @@ def key(s):
 def parse_src(src):
     out = []
     for part in src.split("+"):
-        m = re.fullmatch(r"(LB|HA|DA|AM)(\d+)", part)
+        m = re.fullmatch(r"(LB|HA|DA|AM|AT|BEb?)(\d+)", part)
         if not m:
             raise ValueError(f"fonte inválida: {src}")
-        out.append([m.group(1), int(m.group(2))])
+        book, page = m.group(1), int(m.group(2))
+        # "BEb" é o brinde no fim do PDF do Bestiário, que recomeça a numeração: BEb2 aparece como B2.
+        out.append(["BE", f"B{page}"] if book == "BEb" else [book, page])
     return out
 
 
@@ -138,7 +140,7 @@ if "--check-pdf" in sys.argv:
         else:
             cols = r["c"]
         probe = compact(r["n"] + "".join(cols))
-        if not any(probe in text[b] for b, _ in r["s"]):
+        if not any(probe in text.get(b, "") for b, _ in r["s"]):
             miss.append(f"{r['s'][0][0]}  {r['n']}  {' | '.join(cols)}")
     print(f"\nsem correspondência literal no PDF: {len(miss)}")
     for m in miss:

@@ -69,6 +69,8 @@
         <button type="button" class="bk" data-b="HA" aria-pressed="true">Heróis</button>
         <button type="button" class="bk" data-b="DA" aria-pressed="true">Deuses</button>
         <button type="button" class="bk" data-b="AM" aria-pressed="true">Ameaças</button>
+        <button type="button" class="bk" data-b="AT" aria-pressed="true">Atlas</button>
+        <button type="button" class="bk" data-b="BE" aria-pressed="true">Bestiário</button>
       </div>
       <label class="chk"><input type="checkbox" id="qd" checked> Buscar nas descrições</label>
       <span class="cnt" id="cnt" aria-live="polite"></span>
@@ -321,10 +323,10 @@
         </svg>
       </div>
       <h2>Poções &amp; Pergaminhos</h2>
-      <p class="lede">Magias guardadas para uso único. Poções se bebem; óleos se aplicam num objeto; granadas se arremessam. Pergaminhos são lidos em voz alta e viram cinzas. Poções na ordem da Tabela 8-12; pergaminhos pelo custo básico de cada círculo.</p>
+      <p class="lede">Magias guardadas para uso único. Poções se bebem; óleos se aplicam num objeto; granadas se arremessam. Pergaminhos são lidos em voz alta e viram cinzas. Poções na ordem da Tabela 8-12; pergaminhos pelo custo básico de cada círculo. No fim, outros itens mágicos que se gastam ao usar.</p>
       <div class="cols">
         <div class="frame">
-          <div class="scroll"><table class="tb" data-t="pocoes" data-g="Poções|Pergaminhos" data-c="Poções &amp; Pergaminhos">
+          <div class="scroll"><table class="tb" data-t="pocoes" data-g="Poções|Pergaminhos|Outros Itens de Uso Único" data-c="Poções &amp; Pergaminhos">
             <thead><tr><th>Item</th><th>Preço</th><th class="src">Fonte</th></tr></thead>
             <tbody><tr><td class="ld" colspan="3">Carregando…</td></tr></tbody></table></div>
         </div>
@@ -512,7 +514,7 @@
           <div class="scroll"><table class="tb" data-t="materiais" data-c="Materiais Especiais">
             <thead><tr><th>Material</th><th>Arma</th><th><span class="lg">Armadura Leve</span><span class="sm">Arm.<br>Leve</span></th><th><span class="lg">Armadura Pesada</span><span class="sm">Arm.<br>Pesada</span></th><th>Escudo</th><th><span class="lg">Esotérico</span><span class="sm">Esot.</span></th><th class="src">Fonte</th></tr></thead>
             <tbody><tr><td class="ld" colspan="7">Carregando…</td></tr></tbody></table></div>
-          <p class="note">Preço dos materiais: acréscimo sobre o preço do item base, por tipo de item. “—”: material raro demais para ter preço de venda — só se obtém abatendo a criatura de origem.</p>
+          <p class="note">Preço dos materiais: acréscimo sobre o preço do item base, por tipo de item. “—”: o material não serve para esse tipo de item ou é raro demais para ter preço de venda — só se obtém abatendo a criatura de origem.</p>
         </div>
         <aside class="side">
           <div class="q">
@@ -546,7 +548,7 @@
         </svg>
       </div>
       <h2>Itens Mágicos</h2>
-      <p class="lede">Itens mágicos específicos, cada um com nome, poderes e preço próprios. Em cada tabela, os itens estão separados pela categoria — menor, médio ou maior —, que define a CD para fabricá-los. Itens litúrgicos do Deuses de Arton trazem o deus ao lado do nome.</p>
+      <p class="lede">Itens mágicos específicos, cada um com nome, poderes e preço próprios. Em cada tabela, os itens estão separados pela categoria — menor, médio ou maior —, que define a CD para fabricá-los. Itens litúrgicos do Deuses de Arton trazem o deus ao lado do nome. A última tabela é do que se põe no próprio corpo: implantes, simbiontes e tatuagens.</p>
       <div class="cols">
         <div class="frame">
           <div class="scroll"><table class="tb" data-t="mag-armas" data-g="Itens Menores — CD 30|Itens Médios — CD 40|Itens Maiores — CD 50" data-e="2" data-c="Armas Mágicas">
@@ -560,6 +562,9 @@
             <tbody></tbody></table></div>
           <div class="scroll"><table class="tb" data-t="mag-acessorios" data-g="Itens Menores — CD 30|Itens Médios — CD 40|Itens Maiores — CD 50" data-e="2" data-c="Acessórios Mágicos">
             <thead><tr><th>Acessórios Mágicos</th><th>Preço</th><th>Efeito</th><th class="src">Fonte</th></tr></thead>
+            <tbody></tbody></table></div>
+          <div class="scroll"><table class="tb" data-t="mag-corpo" data-g="Implantes dos Médicos Monstros|Simbiontes do Devorador|Tatuagens" data-e="2" data-c="Modificações Corporais">
+            <thead><tr><th>Modificações Corporais</th><th>Preço</th><th>Efeito</th><th class="src">Fonte</th></tr></thead>
             <tbody></tbody></table></div>
         </div>
         <aside class="side">
@@ -575,7 +580,7 @@
             <h3>Itens litúrgicos</h3>
             <p>Os itens com nome de deus vêm do Deuses de Arton. Só devotos do deus podem fabricá-los, e os poderes mágicos só despertam nas mãos de um devoto. Identificá-los exige Religião (devotos do deus recebem +5).</p>
             <h3>Achados, não fabricados</h3>
-            <p>Chifre de unicórnio, fragmento de filactério, grilhão de descrença e pistola demoníaca não podem ser fabricados: só se obtêm da criatura ou do pacto de origem. O preço vale para compra e venda.</p>
+            <p>Chifre de unicórnio, fragmento de filactério, grilhão de descrença e pistola demoníaca não podem ser fabricados: só se obtêm da criatura ou do pacto de origem. O preço vale para compra e venda. O amuleto de Neruíte também não pode ser fabricado, e o livro não dá preço a ele.</p>
             <h3>Esotéricos</h3>
             <p>Pilão conspurcado, fragmento de filactério e varinha da generosidade são chamados de acessórios nos livros, mas contam como esotéricos — por isso estão nessa tabela.</p>
             <h3>Artefatos</h3>
@@ -646,10 +651,12 @@
 <footer class="foot">
   <div class="wrap">
     <dl class="srcs">
-      <div><dt><span class="b LB">Básico</span></dt><dd>Tormenta20, Livro Básico — Equipamento, p. 140–167 · Itens Mágicos, p. 333–345</dd></div>
-      <div><dt><span class="b HA">Heróis</span></dt><dd>Heróis de Arton — Capítulo 3: Arsenal dos Heróis, p. 216–272</dd></div>
-      <div><dt><span class="b DA">Deuses</span></dt><dd>Deuses de Arton — Capítulo 1: Equipamentos Religiosos, p. 48–54 · Itens Litúrgicos, p. 55–59</dd></div>
-      <div><dt><span class="b AM">Ameaças</span></dt><dd>Ameaças de Arton — itens, p. 392–403</dd></div>
+      <div><dt><span class="b LB">Básico</span></dt><dd>Tormenta20, Livro Básico — Equipamento, p. 140–167 · Couro de dragão, p. 312 · Itens Mágicos, p. 333–345</dd></div>
+      <div><dt><span class="b HA">Heróis</span></dt><dd>Heróis de Arton — Implantes, p. 150 · Capítulo 3: Arsenal dos Heróis, p. 216–272</dd></div>
+      <div><dt><span class="b DA">Deuses</span></dt><dd>Deuses de Arton — Capítulo 1: Equipamentos Religiosos, p. 48–54 · Itens Litúrgicos, p. 55–59 · quadros do Capítulo 4, p. 256–282</dd></div>
+      <div><dt><span class="b AM">Ameaças</span></dt><dd>Ameaças de Arton — Semente rubra, p. 59 · Simbiontes, p. 60–61 · itens, p. 392–403</dd></div>
+      <div><dt><span class="b AT">Atlas</span></dt><dd>Atlas de Arton — pratos, p. 464 · Tatuagem mística, p. 479</dd></div>
+      <div><dt><span class="b BE">Bestiário</span></dt><dd>Bestiário de Arton — quadros junto das criaturas, p. 20–147 · Baú Secreto dos Monstros, o brinde no fim do PDF, p. B2</dd></div>
     </dl>
     <p>O número ao lado de cada livro é a página impressa onde o item é descrito. Selecione o nome de um item para ver a descrição e a referência. Tormenta20 e seus suplementos são publicados pela Jambô Editora.</p>
   </div>

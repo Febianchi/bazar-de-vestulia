@@ -1,6 +1,7 @@
 # Empório de Arton — dados, parte 1: armas, munições, armaduras, itens gerais.
 # Fonte: "LB" Livro Básico, "HA" Heróis de Arton, "DA" Deuses de Arton, "AM" Ameaças de Arton,
-# seguido da página impressa. Descrições: resumos de regras escritos para consulta rápida.
+# "AT" Atlas de Arton, "BE" Bestiário de Arton, seguido da página impressa. "BEb" é o brinde no
+# fim do PDF do Bestiário. Descrições: resumos de regras escritos para consulta rápida.
 #
 # Formatos de linha:
 #  A (arma):      (nome, fonte, preço, dano, crítico, alcance, tipo, espaços, tags, descrição)
@@ -38,6 +39,8 @@ tab("arm-simples", "A", [
          "Qualquer pedaço de madeira usado para bater, de um galho a uma perna de cadeira. Não custa nada."),
         ("Lança", "LB148", "T$ 2", "1d6", "x2", "Curto", "Perfuração", "1", "Arremesso",
          "Haste com uma ponta afiada, de metal ou natural. Fácil de fazer, é muito comum entre orcs, kobolds e trogloditas. Pode ser arremessada."),
+        ("Machado de lenha", "BE71", "T$ 15", "1d6", "x3", "—", "Corte", "1", "",
+         "Ferramenta de rachar lenha que também serve de arma. Ignora 5 pontos de RD de objetos e construtos."),
         ("Maça", "LB149", "T$ 12", "1d8", "x2", "—", "Impacto", "1", "",
          "Bastão com uma cabeça pesada e cheia de saliências, que esmaga ossos. Usada por clérigos que juram não derramar sangue."),
     ]),
@@ -176,6 +179,8 @@ tab("arm-exoticas", "A", [
          "Clava cultivada por druidas a partir de sementes especiais, que cria um elo com quem a empunha. Você aplica sua Sabedoria ao dano (se já faz isso por outra habilidade, recebe +2 no dano). Druidas a usam como arma simples."),
         ("Espada bastarda", "LB147", "T$ 35", "1d10/1d12", "19", "—", "Corte", "1", "Adaptável",
          "Maior e mais pesada que a espada longa, tradicional entre os cavaleiros de Bielefeld. Com uma mão exige treinamento exótico; com as duas, pode ser usada como arma marcial."),
+        ("Espada-calibre", "DA268", "T$ 1.000", "1d8 · 2d6", "19 · 19/x3", "— · Curto", "Corte · Perfuração", "1", "Híbrida|Adaptável (corpo a corpo)|Recarga: padrão",
+         "Espada de lâmina pesada com uma pistola acoplada. Modo corpo a corpo: arma adaptável (1d8, ou 1d10 com as duas mãos; 19; corte); ao atacar, você pode disparar a bala e, se acertar, causa +2d6 de perfuração. Modo arma de fogo: 2d6 de perfuração, 19/x3, alcance curto — exige também proficiência com armas de fogo."),
         ("Espada canora", "HA217", "T$ 50", "1d6", "19", "—", "Perfuração", "1", "Ágil",
          "Lâmina com frestas que soam como música quando brandida. Conta como instrumento musical para bardos."),
         ("Espada vespa", "AM392", "T$ 75", "2d4", "18", "—", "Corte ou perfuração", "1", "",
