@@ -30,6 +30,8 @@ do outro mantenedor sem que a pessoa peça, e explique o motivo no PR.
 - Mandar à API do Apps Script uma requisição que exija preflight: cabeçalho próprio, corpo
   com `Content-Type` de JSON ou método diferente de GET e POST.
 - Apagar, pular ou afrouxar testes ou um workflow para um PR passar.
+- Acrescentar testes a cada mudança. Confira no navegador e conte no PR. Teste novo, só quando
+  algo puder quebrar sem ninguém notar ou quando a Issue pedir.
 - Mudar este arquivo, o `CONTRIBUTING.md` ou o `CLAUDE.md` sem pedido explícito.
 - Mover código entre `site/`, `dados/`, `apps_script/` e `servidor/`, ou reorganizar pastas,
   sem pedido explícito.
