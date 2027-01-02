@@ -70,6 +70,9 @@ configurado. Para usar um Chrome já instalado no lugar do Chromium do
 Playwright, defina `BAZAR_CHROME` com o caminho do executável. Em caso de falha, as capturas de
 tela ficam em `testes/resultados/`.
 
+Não acrescente testes a cada mudança. Confira no navegador e conte no PR. Teste novo, só quando
+algo puder quebrar sem ninguém notar ou quando a Issue pedir.
+
 No GitHub, o workflow Testes roda o mesmo comando em todo PR e, além disso, constrói e sobe a
 imagem Docker do servidor.
 
