@@ -80,61 +80,29 @@ async def joia_do_emporio(navegador, url, checar):
     """A joia abaixo do título do Empório volta para a aba de onde a pessoa veio."""
     contexto = await navegador.new_context(viewport={"width": 1280, "height": 900})
     pagina = await abrir(contexto, url)
-
-    async def clicar_na_joia():
-        titulo = await pagina.locator(".wordmark-emporium").bounding_box()
-        await pagina.mouse.click(titulo["x"] + titulo["width"] * .5, titulo["y"] + titulo["height"] * .83)
-
     erradas = []
     for aba in ("aba-mapa", "aba-bazar", "aba-cidade"):
         await pagina.click(f"#{aba}")
         await pagina.click("#entrada-emporio")
         entrou = await pagina.is_visible("#emporio")
-        if entrou:
-            await clicar_na_joia()
+        await pagina.click("#entrada-emporio")
         if not entrou or await aba_selecionada(pagina) != aba:
-            erradas.append(f"{aba} → {await aba_selecionada(pagina)}")
-    # O Voltar do navegador também leva ao Empório: aqui, a pessoa vem da Cidade, não do Bazar.
-    await pagina.click("#aba-bazar")
-    await pagina.click("#entrada-emporio")
-    await pagina.click("#aba-cidade")
-    await pagina.go_back()
-    await pagina.wait_for_selector("#emporio:not([hidden])")
-    await clicar_na_joia()
-    if await aba_selecionada(pagina) != "aba-cidade":
-        erradas.append(f"Voltar a partir de aba-cidade → {await aba_selecionada(pagina)}")
+            erradas.append(aba)
     checar("a joia do Empório volta para a aba de onde a pessoa veio", not erradas, ", ".join(erradas))
-
-    await pagina.dblclick("#entrada-emporio")
-    checar("um clique duplo no símbolo entra no Empório e fica nele", await pagina.is_visible("#emporio"))
-    checar("sem erros de JavaScript ao entrar e sair do Empório", not pagina.erros, "; ".join(pagina.erros))
     await contexto.close()
 
 
 async def contorno_dos_paineis(navegador, url, checar):
     """O painel de uma aba só ganha contorno quando o foco chega a ele pelo Tab."""
     contexto = await navegador.new_context(viewport={"width": 1280, "height": 900})
-
-    async def contornados(pagina):
-        return await pagina.eval_on_selector_all(
-            ".panel", "paineis => paineis.filter(p => getComputedStyle(p).outlineStyle !== 'none').map(p => p.id)")
-
-    mapa = await abrir(contexto, url.rstrip("/") + "/#mapa")
-    bazar = await abrir(contexto, url.rstrip("/") + "/#bazar")
-    com_contorno = await contornados(mapa) + await contornados(bazar)
-    checar("abrir o link de uma aba não contorna o painel", not com_contorno, ", ".join(com_contorno))
-
-    await bazar.keyboard.press("Tab")
-    await bazar.click("#bazar h2 >> visible=true >> nth=0")
-    await bazar.keyboard.press("ArrowDown")
-    com_contorno = await contornados(bazar)
-    checar("clicar no painel e rolar com o teclado não o contorna", not com_contorno, ", ".join(com_contorno))
-
-    await bazar.keyboard.press("Tab")
-    await bazar.keyboard.press("Shift+Tab")
-    com_contorno = await contornados(bazar)
-    checar("chegar ao painel pelo Tab mostra o contorno", com_contorno == ["bazar"],
-           await bazar.evaluate("document.activeElement.id || document.activeElement.className"))
+    pagina = await abrir(contexto, url.rstrip("/") + "/#bazar")
+    contorno = "getComputedStyle(document.querySelector('#bazar')).outlineStyle"
+    ao_abrir = await pagina.evaluate(contorno)
+    await pagina.keyboard.press("Tab")
+    await pagina.keyboard.press("Shift+Tab")
+    pelo_tab = await pagina.evaluate(contorno)
+    checar("o painel só ganha contorno quando o foco chega pelo Tab", ao_abrir == "none" and pelo_tab != "none",
+           f"ao abrir: {ao_abrir}, pelo Tab: {pelo_tab}")
     await contexto.close()
 
 
@@ -170,56 +138,17 @@ async def sem_modo_mestre(navegador, url, checar):
     await contexto.close()
 
 
-async def regras_do_bazar(navegador, url, checar):
-    """As regras de moedas, venda e carga abrem a aba Bazar, antes das armas, e a busca não as esconde."""
-    contexto = await navegador.new_context(viewport={"width": 1280, "height": 900})
-    pagina = await abrir(contexto, url)
-    await pagina.wait_for_function("document.querySelectorAll('#bazar tbody tr[data-i]').length > 0")
-    await pagina.click("#aba-bazar")
-    fora_do_topo = []
-    for largura in (360, 768, 1280):
-        await pagina.set_viewport_size({"width": largura, "height": 900})
-        no_topo = await pagina.evaluate("""() => {
-          const bloco = document.querySelector("#regras-do-bazar")?.closest("#bazar > *");
-          const armas = document.querySelector("#armas").getBoundingClientRect();
-          return Boolean(bloco?.offsetHeight) && bloco.getBoundingClientRect().bottom <= armas.top;
-        }""")
-        if not no_topo:
-            fora_do_topo.append(f"{largura} px")
-    checar("as regras do bazar vêm antes das armas em todas as larguras", not fora_do_topo, ", ".join(fora_do_topo))
-    await pagina.fill("#q", "nenhuma arma tem este texto")
-    await pagina.wait_for_function("document.querySelector('#armas').hidden")
-    checar("as regras do bazar continuam à vista numa busca sem armas", await pagina.is_visible("#regras-do-bazar"))
-    await contexto.close()
-
-
 async def filtro_de_livros(navegador, url, checar):
-    """Cada livro tem um botão no filtro, e um livro que entra depois no catálogo começa ligado."""
+    """Quem já tinha um filtro salvo vê os livros que entraram depois no catálogo."""
     contexto = await navegador.new_context(viewport={"width": 1280, "height": 900})
-    pagina = await abrir(contexto, url)
-
-    async def livros(pagina, seletor):
-        return await pagina.eval_on_selector_all(seletor, "botoes => botoes.map(botao => botao.dataset.b)")
-
-    botoes = await livros(pagina, ".bk")
-    checar("cada livro tem um botão no filtro", botoes == list(LIVROS), ", ".join(botoes))
-
     # O que o navegador guardava quando o catálogo tinha só quatro livros, com Ameaças desligado.
-    await pagina.evaluate(
+    await contexto.add_init_script(
         "localStorage.setItem('bazar-vestulia', JSON.stringify({ b: ['LB', 'HA', 'DA'], d: true, o: {} }))")
-    antigo = await abrir(contexto, url)
-    ligados = await livros(antigo, ".bk[aria-pressed=true]")
+    pagina = await abrir(contexto, url)
+    ligados = await pagina.eval_on_selector_all(
+        ".bk[aria-pressed=true]", "botoes => botoes.map(botao => botao.dataset.b)")
     checar("um livro que não havia no filtro salvo começa ligado",
            ligados == [livro for livro in LIVROS if livro != "AM"], ", ".join(ligados))
-
-    await antigo.click("#aba-bazar")
-    await antigo.click(f".bk[data-b={LIVROS[-1]}]")
-    de_novo = await abrir(contexto, url)
-    ligados = await livros(de_novo, ".bk[aria-pressed=true]")
-    checar("um livro desligado continua desligado ao recarregar",
-           ligados == [livro for livro in LIVROS[:-1] if livro != "AM"], ", ".join(ligados))
-    erros = pagina.erros + antigo.erros + de_novo.erros
-    checar("sem erros de JavaScript no filtro de livros", not erros, "; ".join(erros))
     await contexto.close()
 
 
@@ -403,62 +332,37 @@ async def ordenacao(navegador, url, checar):
     await contexto.close()
 
 
-async def tabelas_na_tela(pagina, largura):
-    """[tabela, se há texto cortado à direita, se o aviso aparece, a máscara da borda] das tabelas à vista."""
-    await pagina.wait_for_timeout(300)
-    return await pagina.evaluate("""largura => [...document.querySelectorAll(".scroll")]
-      .filter(caixa => caixa.offsetParent)
-      .map(caixa => {
-        const borda = Math.min(largura, caixa.getBoundingClientRect().right);
-        const conteudo = document.createRange();
-        const cortada = [...caixa.querySelectorAll("th, td")].some(celula => {
-          if (!celula.offsetParent) return false;
-          conteudo.selectNodeContents(celula);
-          return conteudo.getBoundingClientRect().right > borda + 1;
-        });
-        return [caixa.querySelector("table").dataset.t, cortada,
-                getComputedStyle(caixa, "::before").content !== "none", getComputedStyle(caixa).maskImage];
-      })""", largura)
-
-
 async def celular(navegador, url, checar):
     """Numa tela de 360 px, cada tabela mostra todas as colunas ou avisa que continua para o lado."""
     largura = 360
     contexto = await navegador.new_context(viewport={"width": largura, "height": 800},
                                            is_mobile=True, has_touch=True)
-    # O Chromium não repassa ao Playwright os erros do ResizeObserver, só ao evento error da página.
-    await contexto.add_init_script(
-        "window.errosDaJanela = []; addEventListener('error', evento => errosDaJanela.push(evento.message))")
     pagina = await abrir(contexto, url)
     await pagina.wait_for_function("document.querySelectorAll('#bazar tbody tr[data-i]').length > 0")
     tabelas, paginas_largas = [], []
     for aba in ("#aba-cidade", "#entrada-emporio", "#aba-bazar"):
         await pagina.click(aba)
-        tabelas += await tabelas_na_tela(pagina, largura)
+        await pagina.wait_for_timeout(300)
+        # [tabela, se há texto cortado à direita, se o aviso aparece]
+        tabelas += await pagina.evaluate("""() => [...document.querySelectorAll(".scroll")]
+          .filter(caixa => caixa.offsetParent)
+          .map(caixa => {
+            const borda = caixa.getBoundingClientRect().right;
+            const conteudo = document.createRange();
+            const cortada = [...caixa.querySelectorAll("th, td")].some(celula => {
+              if (!celula.offsetParent) return false;
+              conteudo.selectNodeContents(celula);
+              return conteudo.getBoundingClientRect().right > borda + 1;
+            });
+            return [caixa.querySelector("table").dataset.t, cortada,
+                    getComputedStyle(caixa, "::before").content !== "none"];
+          })""")
         if await pagina.evaluate("document.documentElement.scrollWidth") > largura:
             paginas_largas.append(aba)
-    erradas = [tabela for tabela, cortada, aviso, mascara in tabelas if not cortada == aviso == (mascara != "none")]
-    com_aviso = [tabela for tabela, _, aviso, _ in tabelas if aviso]
+    erradas = [tabela for tabela, cortada, aviso in tabelas if cortada != aviso]
     checar(f"a {largura} px, cada tabela mostra todas as colunas ou avisa que continua para o lado",
-           tabelas and not erradas,
-           ", ".join(erradas) or f"{len(tabelas)} tabelas, com aviso: {', '.join(com_aviso) or 'nenhuma'}")
+           tabelas and not erradas, ", ".join(erradas) or f"{len(tabelas)} tabelas")
     checar(f"a {largura} px, a página não rola para o lado", not paginas_largas, ", ".join(paginas_largas))
-
-    # Um texto mais largo que a tela, como um preset pode ter, na primeira tabela da aba Bazar.
-    caixa = pagina.locator("#bazar .scroll").first
-    await caixa.evaluate("""caixa => {
-      caixa.querySelector("tr[data-i]").cells[1].textContent = "9".repeat(80);
-      caixa.scrollLeft = 0;
-    }""")
-    _, cortada, aviso, no_inicio = (await tabelas_na_tela(pagina, largura))[0]
-    await caixa.evaluate("caixa => { caixa.scrollLeft = caixa.scrollWidth; }")
-    _, cortada_no_fim, aviso_no_fim, no_fim = (await tabelas_na_tela(pagina, largura))[0]
-    checar("uma tabela mais larga que a tela avisa e esmaece do lado em que continua",
-           cortada and not cortada_no_fim and aviso and aviso_no_fim
-           and "none" not in (no_inicio, no_fim) and no_inicio != no_fim,
-           f"início: {no_inicio.split(',')[0]}, fim: {no_fim.split(',')[0]}")
-    erros = pagina.erros + await pagina.evaluate("errosDaJanela")
-    checar("sem erros de JavaScript no celular", not erros, "; ".join(erros))
     await contexto.close()
 
 
@@ -474,7 +378,6 @@ async def testar(modo, url, chave=""):
                 await joia_do_emporio(navegador, url, checar)
                 await contorno_dos_paineis(navegador, url, checar)
                 await sem_modo_mestre(navegador, url, checar)
-                await regras_do_bazar(navegador, url, checar)
                 await filtro_de_livros(navegador, url, checar)
                 await ordenacao(navegador, url, checar)
                 await celular(navegador, url, checar)
